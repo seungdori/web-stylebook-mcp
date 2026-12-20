@@ -25,7 +25,7 @@
     "Non-text color pairs (focus, control boundaries, separators): described under Components.",
     "Font stylesheet sources and licenses: not in this file; read visualContract.typography.fonts from compose_design_tokens."
   ],
-  "sourceHash": "sha256:733e0d6915144a3644c1a239cb8b1231c359af851b732147d9c14d45db3e23ed",
+  "sourceHash": "sha256:4835ecb92f32b7c3dea68e83892feb2431b2d0f60b6e416758e47cdbf04d5297",
   "primaryStyleId": "fusion-editorial-terminal",
   "colorMode": "dark",
   "warnings": [],
@@ -39,9 +39,9 @@
     "styleId": "fusion-editorial-terminal",
     "resourceUri": "webstylebook://styles/fusion-editorial-terminal",
     "signatureMoves": [
-      "editorial-ruled-contents-opening",
-      "terminal-log-hanging-margin",
-      "runtime-margin-log-lane"
+      "editorial-terminal-pinned-photo-cover",
+      "editorial-terminal-sticky-route-map",
+      "editorial-terminal-stamped-chapters"
     ]
   }
 }

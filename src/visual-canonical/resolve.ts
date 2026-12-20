@@ -1,10 +1,15 @@
 // SPDX-License-Identifier: MIT
-import type { VisualContract, VisualResolutionOptions, ResolvedVisualContract } from './types.js';
+import type { FontMetadata, VisualContract, VisualResolutionOptions, ResolvedVisualContract } from './types.js';
 import { COLOR_ROLES, TYPOGRAPHY_ROLES } from './types.js';
 import { zVisualContract, zVisualResolutionOptions, zResolvedVisualContract } from './schema.js';
 import { visualContentHash } from './hash.js';
 import { proposeContrastRepairs } from './contrast.js';
 import { HEAVY_CJK_FALLBACKS, HEAVY_DISPLAY_FACES } from './fontSources.js';
+
+/** Whether a font loads this weight: one of its static weights, or any weight in its variable axis. */
+export function declaresWeight(font: FontMetadata, weight: number): boolean {
+  return font.weights.includes(weight) || (font.weightRange !== undefined && weight >= font.weightRange[0] && weight <= font.weightRange[1]);
+}
 
 /** Browser/server shared resolver. Authored data is supplied by the catalog, never inferred from palette order. */
 export function resolveContract(input: VisualContract, options: VisualResolutionOptions = {}): ResolvedVisualContract {
@@ -86,7 +91,10 @@ export function resolveContract(input: VisualContract, options: VisualResolution
         role.fontFamily = family;
         origins[`typography.roles.${name}.fontFamily`] = 'locale';
       }
-      role.letterSpacingEm = 0;
+      // Hangul and kana fill the em box, so large CJK text is tightened about half as much as the authored Latin
+      // display and heading tracking, never loosened, and every other role keeps the default zero spacing.
+      role.letterSpacingEm =
+        name === 'display' || name === 'heading' ? Math.max(-0.03, Math.min(0, Math.round((role.letterSpacingEm / 2) * 1000) / 1000)) || 0 : 0;
       role.textTransform = 'none';
       role.wordBreak = contentLocale === 'ko' ? 'keep-all' : 'normal';
       role.lineHeight = Math.max(role.lineHeight, name === 'display' || name === 'heading' ? 1.2 : 1.65);
@@ -140,7 +148,7 @@ export function resolveContract(input: VisualContract, options: VisualResolution
       ?.trim()
       .replace(/^['"]|['"]$/g, '');
     const font = typography.fonts.find((f) => f.family === family);
-    if (font?.source === 'external' && !font.weights.includes(role.fontWeight))
+    if (font?.source === 'external' && !declaresWeight(font, role.fontWeight))
       warnings.push(`${name}: '${family}' does not declare weight ${role.fontWeight}; verify font synthesis or select an available weight.`);
   }
   const spacing = { ...base.spacing, ...overrides.spacing };

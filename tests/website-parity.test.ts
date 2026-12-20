@@ -45,7 +45,7 @@ describe('pinned website visual parity', () => {
   it('covers brutalist-grid, editorial, and mono styles from the published website revision', () => {
     expect(fixture.schema).toBe('webstylebook.website-parity-fixture.v1');
     expect(fixture.source).toBe('https://github.com/seungdori/web-stylebook');
-    expect(fixture.sourceRevision).toBe('a9d40ee81b715a8eee1c3eb621dc822a030e911d');
+    expect(fixture.sourceRevision).toBe('971a6432feacdac5f2c90fc85fac8010229dee22');
     expect(new Set(fixture.cases.map((item) => item.group))).toEqual(new Set(['brutalist-grid', 'editorial', 'mono', 'control']));
     expect(fixture.cases.some((item) => item.styleId === 'brutalist-grid')).toBe(true);
     expect(fixture.cases.some((item) => item.styleId === 'editorial-silence')).toBe(true);

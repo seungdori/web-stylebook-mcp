@@ -1653,7 +1653,7 @@
           "generic-saas-skeleton": 1,
           "icon-feature-grid": 1,
           "logo-strip": 1,
-          "quiet-utility/corner-radius": 4,
+          "quiet-utility/corner-radius": 10,
           "quiet-utility/shadow-blur": 4,
           "testimonial-carousel": 1,
           "trusted-by-band": 1

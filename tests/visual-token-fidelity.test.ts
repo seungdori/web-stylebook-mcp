@@ -86,8 +86,8 @@ describe('pinned visual contract fidelity', () => {
 
   it('preserves Brutalist text, identity accent and shadow none', () => {
     const spec = single();
-    expect(spec.colors.text.toLowerCase()).toMatch(/^#(?:111|111111)$/);
-    expect(spec.colors.accent.toLowerCase()).toBe('#d72600');
+    expect(spec.colors.text.toLowerCase()).toBe('#11110f');
+    expect(spec.colors.accent.toLowerCase()).toBe('#e13217');
     expect(Object.values(spec.shadows)).toEqual(['none', 'none', 'none']);
     expect(compose().tokens).toMatchObject({ color: { text: spec.colors.text, accent: spec.colors.accent }, shadow: spec.shadows });
   });

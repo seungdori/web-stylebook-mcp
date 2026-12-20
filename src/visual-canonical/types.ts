@@ -53,6 +53,8 @@ export interface FontMetadata {
   license: string;
   licenseUrl?: string;
   weights: number[];
+  /** A variable family's weight axis, which its stylesheet loads whole: any weight in it renders as set. */
+  weightRange?: [min: number, max: number];
   scripts: Array<'latin' | 'hangul' | 'japanese'>;
   fallback: string;
   availability: 'system-dependent' | 'requires-load' | 'unverified';

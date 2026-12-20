@@ -20,7 +20,7 @@ export const COLOR_FOUNDATIONS: DesignFoundation[] = [
   {
     id: 'contrast-legibility', category: 'color', name: L('Legibility through measured contrast', '측정 가능한 대비와 가독성', '測定できる対比と読みやすさ'),
     principle: L('Judge contrast using actual foreground/background relationships and the element’s role, not a screenshot’s apparent brightness.', '스크린샷의 밝은 인상 대신 실제 전경·배경 관계와 요소의 역할로 대비를 판단합니다.', '画像の明るい印象ではなく実際の前景と背景の関係、要素の役割から対比を判断します。'),
-    concerns: ['accessibility', 'readability', 'focus'], surfaces: ['global'], relatedPrincipleIds: ['contrast-before-scale', 'perceptual-color-ramps'], sourceIds: ['text-contrast', 'ui-contrast'],
+    concerns: ['accessibility', 'readability', 'focus'], surfaces: ['global'], relatedPrincipleIds: ['contrast-before-scale', 'perceptual-color-ramps', 'contrast-for-text-and-controls'], sourceIds: ['text-contrast', 'ui-contrast'],
     observe: [L('Inspect computed colors, opacity and backgrounds for text, focus indicators, controls and meaningful graphics in every state.', '모든 상태에서 글·포커스 표시·컨트롤·의미 그래픽의 계산된 색·투명도·배경을 확인하세요.', '全状態の文字、フォーカス表示、操作部、意味ある図の計算色、透明度、背景を確認します。')],
     decisions: [
       { when: L('Meaningful text is too faint.', '의미 있는 글이 너무 흐립니다.', '意味ある文字が薄すぎます。'), change: L('Adjust the actual color pair to the applicable text-contrast requirement; retain secondary hierarchy using spacing or weight.', '해당 텍스트 대비 기준에 맞게 색 쌍을 조정하고 보조 위계는 간격·굵기로 유지하세요.', '対象の文字対比基準に合う色の組へ調整し、補助階層は間隔や太さで保ちます。'), instead: L('Large-text eligibility and exceptions must be checked; visual enlargement alone does not automatically qualify.', '큰 글자 조건과 예외를 확인하세요. 겉으로 커 보인다고 자동 적용되지 않습니다.', '大きな文字の条件と例外を確認します。見た目の大きさだけでは該当しません。') },

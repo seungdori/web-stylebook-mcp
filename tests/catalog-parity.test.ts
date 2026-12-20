@@ -42,7 +42,7 @@ describe('bundled catalog integrity', () => {
     // Website compiler CATALOG_VERSION. The package version can move without rewriting this snapshot.
     expect(manifest.catalogVersion).toBe('0.10.1');
     expect(manifest.counts.stateRecipes).toBe(57);
-    expect(manifest.contentHash).toBe('sha256:2773e919e989c9b5def88c354bd39a6816f677ab25b085357a039e67e20123a2');
+    expect(manifest.contentHash).toBe('sha256:494a5aec22c6d2390c5d1a9a03fa22f5b3e5be0c6d6e640f53aff36d22dd666b');
     expect(manifest.contentHash).toBe(catalog.contentHash);
     expect(manifest.contentHash).toBe(repo.contentHash);
   });
@@ -69,7 +69,7 @@ describe('bundled catalog integrity', () => {
   it('passes runtime hash, locale, and reference validation', () => {
     const report = validateLoaded(repo);
     expect(report.errors, report.errors.join('\n')).toEqual([]);
-    expect(report.summary.principles).toBe(23);
+    expect(report.summary.principles).toBe(29);
     expect(report.summary.designPrinciples).toBe(repo.data.designPrinciples.length);
     expect(report.summary.designReferences).toBe(repo.data.referenceLibrary.references.length);
   });

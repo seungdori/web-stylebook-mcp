@@ -110,11 +110,12 @@ describe('defect: regressions in the follow-up', () => {
     expect(status(audit(html), 'testimonial-carousel')).toBe('found');
   });
 
-  it('neumorphism: a compiled Tailwind v4 `border-white/10` (color-mix with transparent) is still a faint border', () => {
+  // The faint-borders ban moved from neumorphism to fusion-clay-aurora (minAlpha 0.25) in the web-stylebook 971a643 redesign.
+  it('fusion-clay-aurora: a compiled Tailwind v4 `border-white/10` (color-mix with transparent) is still a faint border', () => {
     const v4 = '@layer utilities{.border{border-style:var(--tw-border-style);border-width:1px}.border-white\\/10{border-color:color-mix(in srgb,#fff 10%,transparent)}}@property --tw-border-style{syntax:"*";inherits:false;initial-value:solid}';
     const html = page('<section><h2>Runs</h2><div class="border border-white/10 px-4"><h3>Run 42</h3><p>Finished in 3 minutes with 12 output files.</p></div></section>');
-    expect(status(audit(html, [], 'neumorphism'), 'neumorphism/faint-borders')).toBe('found');
-    expect(status(audit(html, [v4], 'neumorphism'), 'neumorphism/faint-borders')).toBe('found');
+    expect(status(audit(html, [], 'fusion-clay-aurora'), 'fusion-clay-aurora/faint-borders')).toBe('found');
+    expect(status(audit(html, [v4], 'fusion-clay-aurora'), 'fusion-clay-aurora/faint-borders')).toBe('found');
   });
 
   it('does not call a centered hero an all-text stack when its hand-built product mock is marked aria-hidden', () => {
@@ -209,8 +210,8 @@ describe('verified: follow-up fixes that hold', () => {
     ['.btn{border-width:1px;border-style:solid;border-color:transparent}', 'absent'],
     ['.btn{border:1px solid rgba(0,0,0,.05)}', 'found'],
     ['.btn{border:1px solid;border-color:rgba(0,0,0,.05)}', 'found'],
-  ])('neumorphism faint borders: %s is %s', (css, expected) => {
-    expect(status(audit(buttons, [css], 'neumorphism'), 'neumorphism/faint-borders')).toBe(expected);
+  ])('fusion-clay-aurora faint borders: %s is %s', (css, expected) => {
+    expect(status(audit(buttons, [css], 'fusion-clay-aurora'), 'fusion-clay-aurora/faint-borders')).toBe(expected);
   });
 
   const faq = (rowClass: string) => page(`<section><h2>Questions</h2>${['Can I cancel?', 'Do you store card data?', 'Is there a free plan?']
@@ -245,8 +246,8 @@ describe('verified: follow-up fixes that hold', () => {
       for (let i = 1; i <= steps; i++) css += `--v${i}:var(--v${i - 1});`;
       return `${css}} .btn{border:1px solid var(--v${steps})}`;
     };
-    expect(status(audit(buttons, [chain(60)], 'neumorphism'), 'neumorphism/faint-borders')).toBe('found');
-    expect(status(audit(buttons, [chain(70)], 'neumorphism'), 'neumorphism/faint-borders')).toBe('absent');
+    expect(status(audit(buttons, [chain(60)], 'fusion-clay-aurora'), 'fusion-clay-aurora/faint-borders')).toBe('found');
+    expect(status(audit(buttons, [chain(70)], 'fusion-clay-aurora'), 'fusion-clay-aurora/faint-borders')).toBe('absent');
   });
 
   it('audits fan-out above a chain that stays inside the depth limit in bounded time', () => {

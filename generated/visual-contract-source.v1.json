@@ -4,13 +4,13 @@
   "license": "MIT",
   "policy": "Generated source copy. Edit the website source, regenerate its artifact, then run visual:sync. No site UI, font files, images, or third-party reference content is included.",
   "files": {
-    "src/visual/types.ts": "sha256:27d2b6042e774237c85d8c6cc9c2d767ee850d94a215f5bea3b89f1707afebeb",
+    "src/visual/types.ts": "sha256:047c3361ff86fde7509c0ecbf1f915a6c4c0f659fd168af675caebda04bd1998",
     "src/visual/hash.ts": "sha256:7dab83cbfc0e1d832969c2ed24c57f8bc4f23c977e0abd3959b2d88c80b8315b",
-    "src/visual/schema.ts": "sha256:5f5fe2d3f6f32ef23741fb3d2d31a0e6352a42ed13af759968e88055ef6283a8",
-    "src/visual/resolve.ts": "sha256:cef03a55fd3d60cfba62fad9b4fe6f4665957ac541fffabfdd23cec037aef023",
+    "src/visual/schema.ts": "sha256:9af9156088771a6baa044fc865ac64ab3c7f8571b1dafda0d78d8f34402b911d",
+    "src/visual/resolve.ts": "sha256:46433166136fc333014f51b656c47cafbc8d9291af5695b1a6459bacd5b419ae",
     "src/visual/contrast.ts": "sha256:85ea88a1b075318fd09e6e62fad3a8d72c9029c4a248c01a506cfe8f09cfa803",
     "src/visual/export.ts": "sha256:ab6ad05785b494f4de353dcdc3efa5d8579787d094bbef8195f5cab231461d45",
-    "src/visual/fontSources.ts": "sha256:62700c3d54172e21bb3255d3538d0fee78ec7af336e656512d9d00684e89e00d",
+    "src/visual/fontSources.ts": "sha256:08fe61191cd9228d5dee96b1b9f07eac23b416f454b167129dbe49f7590d414f",
     "src/utils/zod.ts": "sha256:620ad4562fd004a38869c788c8cf09edee3199ccf8bc47438bd58f2e67de087a",
     "src/visual/LICENSE": "sha256:ea2dd4bc356f09d85e1553f6bbf1140acf61db824e256c35f01ee2db6a3858ab"
   },
@@ -20,5 +20,5 @@
       "src/visual/schema.ts": "'../utils/zod' -> 'zod'"
     }
   },
-  "artifactHash": "sha256:757b0ca084204674a22fadcc46483f0afc94d9ce9c7eefdbdfbe659bcfdac1eb"
+  "artifactHash": "sha256:f122787d700105ec1c82abeeef21eb84cb17789ffb5be3e02a5d52d558f89913"
 }

@@ -4,7 +4,7 @@ export const INTERACTION_FOUNDATIONS: DesignFoundation[] = [
   {
     id: 'action-affordance', category: 'interaction', name: L('Recognizable and operable actions', '알아보고 조작할 수 있는 행동', '認識でき操作できる動作'),
     principle: L('Appearance should suggest the actual action, while keyboard, pointer and assistive behavior support the same outcome.', '외형은 실제 행동을 암시하고 키보드·포인터·보조 기술은 같은 결과를 지원해야 합니다.', '外観は実際の操作を示し、キーボード、ポインター、支援技術が同じ結果を支えます。'),
-    concerns: ['accessibility', 'consistency', 'resilience'], surfaces: ['navigation', 'form', 'checkout', 'settings', 'developer-console', 'chat'], relatedPrincipleIds: ['iconography-has-a-job', 'multi-input-operability'], sourceIds: ['keyboard', 'target-size', 'labels'],
+    concerns: ['accessibility', 'consistency', 'resilience'], surfaces: ['navigation', 'form', 'checkout', 'settings', 'developer-console', 'chat'], relatedPrincipleIds: ['iconography-has-a-job', 'multi-input-operability', 'labels-name-the-result'], sourceIds: ['keyboard', 'target-size', 'labels'],
     observe: [L('Find clickable-looking static objects, invisible actions, ambiguous icons, tiny targets and missing focus states.', '클릭처럼 보이는 정적 요소·안 보이는 행동·모호한 아이콘·작은 대상·누락 포커스를 찾으세요.', 'クリック風の静的要素、見えない操作、曖昧なアイコン、小さい対象、欠けたフォーカスを探します。')],
     decisions: [
       { when: L('An icon or surface conceals its behavior.', '아이콘이나 표면이 행동을 알아보기 어렵게 합니다.', 'アイコンや面から操作を読み取りにくい状態です。'), change: L('Use a familiar signifier or visible label, native semantics and consistent states.', '익숙한 단서나 보이는 라벨, 기본 의미 구조와 일관된 상태를 쓰세요.', '身近な手掛かりや見えるラベル、ネイティブな意味、一貫した状態を使います。'), instead: L('Do not label every decorative icon or imply clickability for noninteractive content.', '모든 장식 아이콘에 라벨을 달거나 비조작 내용이 클릭된다고 암시하지 마세요.', '全装飾アイコンにラベルを付けたり非操作内容をクリック可能に見せません。') },
@@ -36,7 +36,7 @@ export const INTERACTION_FOUNDATIONS: DesignFoundation[] = [
   {
     id: 'error-recovery', category: 'feedback', name: L('Prevent mistakes and support recovery', '실수 예방과 복구', '誤りの予防と回復'),
     principle: L('Errors should retain useful work, explain the cause and provide a reachable recovery path.', '오류는 유용한 작업을 보존하고 원인을 설명하며 실행 가능한 복구 경로를 제공해야 합니다.', 'エラーでも有用な作業を保ち、原因を説明し到達可能な回復経路を提供します。'),
-    concerns: ['resilience', 'accessibility', 'readability'], surfaces: ['form', 'checkout', 'settings', 'chat', 'developer-console'], relatedPrincipleIds: ['recoverable-actions', 'complete-state-model'], sourceIds: ['validation', 'heuristics'],
+    concerns: ['resilience', 'accessibility', 'readability'], surfaces: ['form', 'checkout', 'settings', 'chat', 'developer-console'], relatedPrincipleIds: ['recoverable-actions', 'complete-state-model', 'errors-say-how-to-fix'], sourceIds: ['validation', 'heuristics'],
     observe: [L('Follow invalid input, failed submission, cancel and retry; note whether the original data or consequences become unclear.', '잘못된 입력·제출 실패·취소·재시도를 따라가며 원본 데이터나 결과가 불명확해지는지 보세요.', '無効入力、送信失敗、取消、再試行を追い、元データや結果が不明になるか確認します。')],
     decisions: [
       { when: L('A failed form clears input or leaves errors far from their fields.', '폼 실패가 입력을 지우거나 오류를 필드에서 멀리 둡니다.', 'フォーム失敗で入力を消すか、エラーが欄から離れています。'), change: L('Retain answers, associate field errors, and provide a summary/navigation when needed.', '답을 유지하고 필드 오류를 연결하며 필요할 때 요약·이동 수단을 제공하세요.', '回答を保ち欄エラーを関連付け、必要に応じ概要や移動手段を提供します。'), instead: L('Do not blame invalid input for a service outage, permission failure or unknown submission result.', '서비스 중단·권한 문제·불명확한 제출 결과를 잘못된 입력 탓으로 돌리지 마세요.', 'サービス停止、権限、送信結果不明を入力ミスのせいにしません。') },

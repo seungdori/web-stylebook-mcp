@@ -22,8 +22,8 @@ const STYLES: CaseSpec[] = [
   { styleId: 'terminal-core', group: 'mono', authoredFonts: true },
   { styleId: 'cyberpunk-glitch', group: 'mono', authoredFonts: true },
   { styleId: 'fusion-cyber-console', group: 'mono', authoredFonts: true },
-  { styleId: 'fusion-quiet-manifesto', group: 'mono', authoredFonts: true },
-  { styleId: 'retro-pixel', group: 'mono', authoredFonts: true },
+  { styleId: 'fusion-quiet-manifesto', group: 'editorial', authoredFonts: true },
+  { styleId: 'retro-pixel', group: 'control', authoredFonts: false },
   { styleId: 'risograph-print', group: 'mono', authoredFonts: true },
   { styleId: 'quiet-utility', group: 'control', authoredFonts: false },
 ];

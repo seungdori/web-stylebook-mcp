@@ -49,6 +49,10 @@ export const zFontMetadata = z
     license: z.string().min(1).max(512),
     licenseUrl: z.string().max(2048).url().startsWith('https://').optional(),
     weights: z.array(z.number().min(100).max(900)),
+    weightRange: z
+      .tuple([z.number().min(1).max(1000), z.number().min(1).max(1000)])
+      .refine(([min, max]) => min <= max, 'weightRange must run from the lighter weight to the heavier')
+      .optional(),
     scripts: z.array(z.enum(['latin', 'hangul', 'japanese'])),
     fallback: zFamily,
     availability: z.enum(['system-dependent', 'requires-load', 'unverified']),

@@ -264,10 +264,12 @@ describe('defect: style-specific bans that misread the page', () => {
     expect(status(result, 'zen-minimalism/crowded-grid')).not.toBe('found');
   });
 
-  it('soft-pastel: a serif display stack ("Vollkorn", Georgia, serif) satisfies the serif requirement', () => {
-    // zen-minimalism required a serif display before web-stylebook a8515dd; soft-pastel does now.
-    const result = audit(body(''), ['h1,h2{font-family:"Vollkorn", Georgia, serif} body{font-family:"Inter", sans-serif}'], 'soft-pastel');
-    expect(status(result, 'soft-pastel/typeface')).not.toBe('found');
+  it('paper-cut: a serif display stack ("Vollkorn", Georgia, serif) satisfies the serif requirement', () => {
+    // zen-minimalism required a serif display before web-stylebook a8515dd, then soft-pastel until 971a643; paper-cut does now.
+    const result = audit(body(''), ['h1,h2{font-family:"Vollkorn", Georgia, serif} body{font-family:"Inter", sans-serif}'], 'paper-cut');
+    expect(status(result, 'paper-cut/typeface')).not.toBe('found');
+    const sans = audit(body(''), ['h1,h2{font-family:"Inter", sans-serif} body{font-family:"Inter", sans-serif}'], 'paper-cut');
+    expect(status(sans, 'paper-cut/typeface')).toBe('found');
   });
 
   it('soft-pastel: a full-bleed tinted section band is not a sharp-cornered card', () => {
@@ -281,7 +283,11 @@ describe('defect: replacement guidance', () => {
     const result = auditPageStructure({ html: fixture('generic-saas-tailwind.html'), styleId: 'brutalist-grid' }, repo);
     const finding = result.findings.find((item) => item.patternId === 'closing-cta-banner')!;
     expect(finding).toBeDefined();
-    expect(finding.replaceWith.moves.length > 0 || (finding.replaceWith.archetype?.sectionOrder?.length ?? 0) > 0).toBe(true);
+    // archetype is the name of the guide field that takes the banner's place; since web-stylebook 971a643
+    // brutalist-grid has no move for the action job, so the guide's section order stands in.
+    expect(finding.replaceWith.moves).toEqual([]);
+    expect(finding.replaceWith.archetype).toBe('sectionOrder');
+    expect(result.replacements.sectionOrder?.length ?? 0).toBeGreaterThan(0);
   });
 });
 

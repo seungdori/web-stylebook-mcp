@@ -104,10 +104,17 @@ const GENERIC_SOFT_SHADOW = {
   lg: '0 12px 32px rgba(0,0,0,0.16)',
 };
 
+/**
+ * Whether a call without `contract` still takes the style's authored faces: styles whose type is their identity (editorial,
+ * mono, or a serif display face). Family defaults are sans for most families, so they would erase that identity.
+ */
 function legacyUsesAuthoredFonts(style: { id: string; styleFamilyId?: string }, contract: VisualContract): boolean {
   if (style.styleFamilyId === 'editorial' || /editorial|mono/i.test(style.id)) return true;
-  const led = `${contract.typography.roles.display.fontFamily} ${contract.typography.roles.body.fontFamily}`;
-  return /\b(?:mono(?:space)?|courier)\b/i.test(led);
+  const { display, body } = contract.typography.roles;
+  if (/\b(?:mono(?:space)?|courier)\b/i.test(`${display.fontFamily} ${body.fontFamily}`)) return true;
+  const families = display.fontFamily.split(',').map((family) => family.trim().replace(/^['"]|['"]$/g, ''));
+  // A serif generic at the end, or a first face named as a serif ("Instrument Serif" before an Inter fallback).
+  return families.at(-1)!.toLowerCase() === 'serif' || /\bserif\b/i.test(families[0]!.replace(/\bsans[- ]serif\b/gi, ''));
 }
 
 function authoredShadows(contract: VisualContract, mode: 'light' | 'dark'): Record<string, string> {

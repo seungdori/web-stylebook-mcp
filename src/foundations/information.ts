@@ -4,7 +4,7 @@ export const INFORMATION_FOUNDATIONS: DesignFoundation[] = [
   {
     id: 'scannable-content', category: 'information', name: L('Scanning and reading serve different tasks', '훑어보기와 읽기의 역할', '一覧と精読の役割'),
     principle: L('An overview should expose distinctions needed to choose; detail should retain the information needed to understand.', '개요는 선택에 필요한 차이를 드러내고 상세는 이해에 필요한 정보를 보존해야 합니다.', '概要は選択に必要な違いを示し、詳細は理解に必要な情報を保ちます。'),
-    concerns: ['scanability', 'readability', 'focus'], surfaces: ['search', 'data-table', 'content', 'chat', 'developer-console'], relatedPrincipleIds: ['core-task-first', 'attention-budget'], sourceIds: ['information-scent', 'recognition'],
+    concerns: ['scanability', 'readability', 'focus'], surfaces: ['search', 'data-table', 'content', 'chat', 'developer-console'], relatedPrincipleIds: ['core-task-first', 'attention-budget', 'numbers-compare-at-a-glance'], sourceIds: ['information-scent', 'recognition'],
     observe: [L('Identify the attributes that distinguish items; check repeated prefixes, raw prose, ambiguous truncation and remote status labels.', '항목을 구별하는 속성을 정하고 반복 접두어·원문 문장·모호한 말줄임·멀리 있는 상태를 확인하세요.', '項目を区別する属性を定め、反復接頭語、原文の長文、曖昧な省略、離れた状態を確認します。')],
     decisions: [
       { when: L('Rows require reading paragraphs just to identify the item.', '항목 식별만 하려 해도 문단을 읽어야 합니다.', '項目識別だけで段落を読む必要があります。'), change: L('Expose a faithful concise name, discriminating attributes and current state in stable positions.', '충실하고 간결한 이름·구별 속성·현재 상태를 일정한 위치에 드러내세요.', '忠実で簡潔な名前、識別属性、現在の状態を一定位置に示します。'), instead: L('Do not invent summaries or remove the original; some legal or quoted text must remain exact.', '요약을 지어내거나 원문을 제거하지 마세요. 인용 등 정확한 문구 보존이 필요한 내용이 있습니다.', '要約を捏造したり原文を除きません。引用など正確な文言が必要な内容もあります。') },
@@ -36,7 +36,7 @@ export const INFORMATION_FOUNDATIONS: DesignFoundation[] = [
   {
     id: 'labels-instructions', category: 'information', name: L('Labels, instructions and semantic structure', '라벨·안내·의미 구조', 'ラベル、説明、意味構造'),
     principle: L('People should understand the object, required input and action consequence without decoding implementation terms.', '사람이 구현 용어를 해독하지 않고 대상·필요 입력·행동 결과를 이해할 수 있어야 합니다.', '実装用語を解読せず対象、必要入力、操作結果を理解できるようにします。'),
-    concerns: ['readability', 'accessibility', 'resilience'], surfaces: ['form', 'checkout', 'settings', 'onboarding', 'search', 'chat'], relatedPrincipleIds: ['explicit-labels-and-semantics'], sourceIds: ['labels', 'heuristics'],
+    concerns: ['readability', 'accessibility', 'resilience'], surfaces: ['form', 'checkout', 'settings', 'onboarding', 'search', 'chat'], relatedPrincipleIds: ['explicit-labels-and-semantics', 'ask-only-what-people-know'], sourceIds: ['labels', 'heuristics'],
     observe: [L('Read visible labels without component names; check units, optionality, help placement and accessible names.', '컴포넌트 이름을 모르는 상태로 라벨을 읽고 단위·선택 여부·도움말 위치·접근 가능한 이름을 확인하세요.', '部品名を知らずにラベルを読み、単位、任意性、説明位置、アクセシブルな名前を確認します。')],
     decisions: [
       { when: L('A placeholder is the only visible field identification.', '플레이스홀더만 입력란을 식별합니다.', 'プレースホルダーだけで入力欄を識別します。'), change: L('Provide a persistent label and associated instructions near the field.', '지속되는 라벨과 연결된 안내를 필드 가까이에 제공하세요.', '持続するラベルと関連する説明を入力欄の近くに提供します。'), instead: L('A visibly obvious compact search may use an accessible name without another redundant label; verify the context.', '명백한 소형 검색은 중복 라벨 대신 접근 가능한 이름을 쓸 수 있으므로 맥락을 확인하세요.', '明白な小型検索では重複ラベルに代えアクセシブルな名前を使えるため文脈を確認します。') },
@@ -52,7 +52,7 @@ export const INFORMATION_FOUNDATIONS: DesignFoundation[] = [
   {
     id: 'truthful-evidence', category: 'information', name: L('Prominence matches meaning and evidence', '의미와 근거에 맞는 강조', '意味と根拠に合う強調'),
     principle: L('Give space to concrete, supported information that helps a decision; do not decorate uncertainty into certainty.', '판단에 도움이 되는 구체적이고 근거 있는 정보에 공간을 주고 불확실성을 장식으로 확신처럼 만들지 않습니다.', '判断に役立つ具体的で根拠ある情報へ空間を与え、不確実性を装飾で確実に見せません。'),
-    concerns: ['focus', 'readability', 'restraint'], surfaces: ['landing-page', 'content', 'checkout', 'chat', 'onboarding'], relatedPrincipleIds: ['evidence-near-claim', 'opening-earns-its-frame'], sourceIds: ['heuristics', 'information-scent'],
+    concerns: ['focus', 'readability', 'restraint'], surfaces: ['landing-page', 'content', 'checkout', 'chat', 'onboarding'], relatedPrincipleIds: ['evidence-near-claim', 'opening-earns-its-frame', 'terms-shown-plainly'], sourceIds: ['heuristics', 'information-scent'],
     observe: [L('For each prominent claim, identify its meaning, source, limitations and relation to the user’s decision.', '눈에 띄는 주장마다 의미·출처·한계·사용자 결정과의 관련성을 확인하세요.', '目立つ主張ごとに意味、出所、限界、利用者の判断との関係を確認します。')],
     decisions: [
       { when: L('A generic slogan occupies space needed for concrete information.', '일반적인 슬로건이 구체 정보에 필요한 공간을 차지합니다.', '一般的な標語が具体情報に必要な空間を占めます。'), change: L('Use verified product facts or an actual demonstration; retain the proposition and necessary explanation.', '확인된 제품 사실이나 실제 시연을 쓰고 제안과 필요한 설명을 유지하세요.', '確認した製品事実や実演を使い、提案と必要な説明を保ちます。'), instead: L('Expressive branding can have a purpose; do not ban heroes, photographs, centered text or cards by appearance alone.', '표현적 브랜딩에도 목적이 있습니다. 외형만으로 히어로·사진·중앙 글·카드를 금지하지 마세요.', '表現的なブランドにも目的があります。外観だけでヒーロー、写真、中央文字、カードを禁止しません。') },

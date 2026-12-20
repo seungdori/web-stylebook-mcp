@@ -92,8 +92,8 @@
         "density": "low",
         "usageFrequency": "one-off"
       },
-      "expect": { "top1": ["zen-minimalism", "editorial-silence"], "minGap": 0.01 },
-      "rationale": "Quiet, spacious, premium showcase. zen-minimalism is the only low-only density style and a curated portfolio primary; editorial-silence is the other curated primary."
+      "expect": { "top1": ["zen-minimalism", "editorial-silence", "fusion-pure-noir"], "minGap": 0.01 },
+      "rationale": "Quiet, spacious, premium showcase. zen-minimalism is the only low-only density style and a curated portfolio primary; editorial-silence is the other curated primary. Since web-stylebook 971a643 fusion-pure-noir names creative portfolios, with calm and premium tones and low density."
     },
     {
       "id": "cli-automation-console",
@@ -180,8 +180,8 @@
         "density": "medium",
         "usageFrequency": "one-off"
       },
-      "expect": { "top1": ["fusion-pure-noir", "fusion-strict-console"], "minGap": 0.02 },
-      "rationale": "Both name B2B SaaS and devtool landings in bestFor and carry technical with premium. brutalist-grid and midnight-noir list anti-tones that conflict."
+      "expect": { "top1": ["fusion-strict-console", "glass-orbit", "liquid-metal"], "minGap": 0.02 },
+      "rationale": "Since web-stylebook 971a643 no campaign style names B2B or devtool landings (fusion-pure-noir and fusion-strict-console lost them), so the campaign styles whose tones are technical and premium lead. brutalist-grid and midnight-noir list anti-tones that conflict."
     },
     {
       "id": "craft-wellness-store",

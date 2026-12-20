@@ -25,12 +25,12 @@
     "글자가 아닌 색 쌍(포커스, 조작 요소 경계, 구분선): Components에 설명했습니다.",
     "폰트 스타일시트 출처와 라이선스: 이 파일에 없습니다. compose_design_tokens의 visualContract.typography.fonts를 보세요."
   ],
-  "sourceHash": "sha256:be810518e3362f6e1261b7f1dc10186ee6eb161ea6128f9b971848cc6172fa3e",
+  "sourceHash": "sha256:11445d9e6d222a0e53f73c8975cab0d57ef956c4f71298ea02c5ae4f663b4f03",
   "primaryStyleId": "brutalist-grid",
   "colorMode": "light",
   "warnings": [
     "Locale reading adjustments are applied; verify actual glyph fallback and heading wrapping in the target browser.",
-    "light: Link text — 4.02:1; requires 4.5:1"
+    "light: Link text — 3.91:1; requires 4.5:1"
   ],
   "notes": [
     "Values resolve from the pinned website contract, locale adjustments, then validated overrides; no palette-position or family inference is used.",
@@ -42,9 +42,9 @@
     "styleId": "brutalist-grid",
     "resourceUri": "webstylebook://styles/brutalist-grid",
     "signatureMoves": [
-      "brutalist-framed-ruled-sheet",
+      "brutalist-stretched-name-photo-feature",
       "brutalist-year-bars-share-blocks",
-      "brutalist-overlapping-submit-slabs"
+      "brutalist-ruled-filter-listing"
     ]
   }
 }

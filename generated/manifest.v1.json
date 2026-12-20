@@ -1,13 +1,13 @@
 {
   "catalogVersion": "0.10.1",
-  "contentHash": "sha256:2773e919e989c9b5def88c354bd39a6816f677ab25b085357a039e67e20123a2",
+  "contentHash": "sha256:494a5aec22c6d2390c5d1a9a03fa22f5b3e5be0c6d6e640f53aff36d22dd666b",
   "counts": {
     "auditChecks": 51,
-    "components": 20,
-    "designPrinciples": 25,
+    "components": 37,
+    "designPrinciples": 31,
     "designReferences": 520,
     "motionPatterns": 29,
-    "principles": 23,
+    "principles": 29,
     "productArchetypes": 14,
     "stateRecipes": 57,
     "stateSurfaces": 5,

@@ -23,6 +23,15 @@ const JSON_MIME = 'application/json';
 function json(uri: string, value: unknown) {
   return { contents: [{ uri, mimeType: JSON_MIME, text: JSON.stringify(value, null, 2) }] };
 }
+/**
+ * Component ids the website split or renamed in the 2026-12 catalog. An old link resolves to the entries that replaced it.
+ * A Map, so a URI id such as `constructor` or `__proto__` finds nothing instead of an Object.prototype member.
+ */
+export const RETIRED_COMPONENTS: ReadonlyMap<string, readonly string[]> = new Map([
+  ['toast-snackbar', ['toast']],
+  ['badge-chip', ['badge', 'chip']],
+]);
+
 function notFound(uri: string, kind: string, id: string) {
   return { contents: [{ uri, mimeType: JSON_MIME, text: JSON.stringify({ error: `${kind} '${id}' not found` }) }] };
 }
@@ -346,7 +355,17 @@ export function registerResources(server: McpServer, repo: CatalogRepository): v
   server.registerResource('component-detail', new ResourceTemplate('webstylebook://components/{componentId}', {
     list: async () => ({ resources: repo.data.components.map((c) => ({ uri: `webstylebook://components/${c.id}`, name: c.id, mimeType: JSON_MIME })) }),
   }), { title: 'Component detail', description: 'Full detail for one component term', mimeType: JSON_MIME }, async (u, v) => {
-    const c = repo.getComponent(String(v.componentId)); return c ? json(u.href, c) : notFound(u.href, 'component', String(v.componentId));
+    const id = String(v.componentId);
+    const c = repo.getComponent(id);
+    if (c) return json(u.href, c);
+    const replacedBy = RETIRED_COMPONENTS.get(id);
+    if (!replacedBy) return notFound(u.href, 'component', id);
+    return json(u.href, {
+      id,
+      retired: true,
+      note: `'${id}' is no longer a catalog component; use ${replacedBy.map((r) => `'${r}'`).join(' and ')} instead.`,
+      replacedBy: replacedBy.map((r) => ({ uri: `webstylebook://components/${r}`, component: repo.getComponent(r) })),
+    });
   });
 
   server.registerResource(

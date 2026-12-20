@@ -21,7 +21,7 @@ describe('UX principle planner', () => {
       confidence: principle.evidence.confidence,
     }))).toEqual([
       { id: 'choice-overload', score: 9, confidence: 'contested' },
-      { id: 'hicks-law', score: 9, confidence: 'contextual' },
+      { id: 'cognitive-bias', score: 9, confidence: 'strong' },
     ]);
   });
 

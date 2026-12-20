@@ -40,7 +40,10 @@ describe('audit_page_structure fixtures', () => {
     for (const id of GLOBAL_PATTERN_IDS) {
       if (!fixture.found.includes(id)) expect(statusOf(result, id), `${id} must not be found`).not.toBe('found');
     }
-    for (const id of fixture.notFound ?? []) expect(statusOf(result, id), `${id} must not be found`).not.toBe('found');
+    for (const id of fixture.notFound ?? []) {
+      expect(statusOf(result, id), `${id} is a check of this audit (a stale ban id passes silently otherwise)`).toBeDefined();
+      expect(statusOf(result, id), `${id} must not be found`).not.toBe('found');
+    }
     const reported = result.findings.map((finding) => finding.patternId);
     for (const id of fixture.found) {
       if (fixture.superseded?.includes(id)) expect(reported).not.toContain(id);
@@ -100,12 +103,14 @@ describe('audit_page_structure fixtures', () => {
   });
 
   it('honours a style that requires a global pattern', () => {
-    expect(structureGuide('fusion-soft-inflate').allow?.['stock-photo-hero']).toMatch(/photograph|Unsplash/i);
-    const result = auditPageStructure({ html: read('stock-photo-hero.html'), styleId: 'fusion-soft-inflate' }, repo);
-    const check = result.checks.find((item) => item.patternId === 'stock-photo-hero')!;
+    // Since web-stylebook 971a643 fusion-holo-glass is the only guide with an allow entry.
+    expect(structureGuide('fusion-holo-glass').allow?.['gradient-blob-hero']).toMatch(/radial-gradient/i);
+    expect(auditPageStructure({ html: read('gradient-blob-hero.html') }, repo).findings.some((finding) => finding.patternId === 'gradient-blob-hero')).toBe(true);
+    const result = auditPageStructure({ html: read('gradient-blob-hero.html'), styleId: 'fusion-holo-glass' }, repo);
+    const check = result.checks.find((item) => item.patternId === 'gradient-blob-hero')!;
     expect(check.status).toBe('allowed-by-style');
-    expect(result.findings.some((finding) => finding.patternId === 'stock-photo-hero')).toBe(false);
-    expect(result.results.some((item) => item.checkId === 'structure-stock-photo-hero')).toBe(false);
+    expect(result.findings.some((finding) => finding.patternId === 'gradient-blob-hero')).toBe(false);
+    expect(result.results.some((item) => item.checkId === 'structure-gradient-blob-hero')).toBe(false);
   });
 
   it('localizes findings and guidance', () => {

@@ -427,7 +427,7 @@ describe('the opening furniture-check is queryable, not only prose in the skill'
     expect(entry?.surfaceTags).toContain('landing-page');
     const text = JSON.stringify(entry);
     expect(text).toMatch(/swapping the logo and one noun|명사 하나만 바꿔/);
-    expect(text).toMatch(/three structurally different openings|구조가 다른 오프닝 세 가지/);
+    expect(text).toMatch(/two or three first screens that lead with different things|앞세우는 것이 다른 첫 화면을 두세 개/);
   });
 
   it('it cross-links to the UX principles that explain why the default fails', () => {

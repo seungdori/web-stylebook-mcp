@@ -117,11 +117,11 @@ MCP が検証するのは、提供されたカバレッジと整合性だけで�
 {
   "confidence": "high",
   "candidates": [
-    { "styleId": "quiet-utility",  "score": 0.87 },
-    { "styleId": "runtime-signal", "score": 0.86 },
-    { "styleId": "console-launch", "score": 0.8 },
-    { "styleId": "notion-style",   "score": 0.79 },
-    { "styleId": "platform-core",  "score": 0.75 }
+    { "styleId": "quiet-utility",      "score": 0.87 },
+    { "styleId": "runtime-signal",     "score": 0.86 },
+    { "styleId": "notion-style",       "score": 0.79 },
+    { "styleId": "platform-core",      "score": 0.75 },
+    { "styleId": "macos-liquid-glass", "score": 0.72 }
   ],
   "ranking": {
     "winner": "quiet-utility",
@@ -131,7 +131,7 @@ MCP が検証するのは、提供されたカバレッジと整合性だけで�
     "reasonCodes": ["FARTHER_FROM_AVOIDED"],
     "explanation": "quiet-utilityがruntime-signalを0.01上回る: 回避対象(cyberpunk-glitch)から遠い(runtime-signalの共通特性: dark, tech)。"
   },
-  "rejected": [                        // 全29件のうち3件を表示
+  "rejected": [                        // 全30件のうち3件を表示
     { "styleId": "aurora-gradient",  "reasonCodes": ["PRODUCT_NOT_IDEAL"] },
     { "styleId": "claymorphism",     "reasonCodes": ["PRODUCT_NOT_IDEAL"] },
     { "styleId": "cyberpunk-glitch", "reasonCodes": ["EXPLICITLY_AVOIDED"] }
@@ -154,7 +154,7 @@ MCP が検証するのは、提供されたカバレッジと整合性だけで�
 }
 ```
 
-注目してください。候補ごとにスコアが異なります（0.87、0.86、0.80）。`ranking` は、1 位が 2 位を上回った理由を示しています。この例では差は 0.01 です。`runtime-signal` が、避けるよう指定された `cyberpunk-glitch` と dark・tech の特性を共有しているためです。これほど小さな差でも勝者として報告し、エージェントがプロダクトの文脈とあわせて判断します。上位 2 件が本当に同程度のスコアであれば、`ranking.tied` がそのことを示し、勝者を無理に作ることはありません。却下されたスタイルには理由コードが付きます。ペアリングは提案であり、必須ではありません。サーバーは証拠を提供し、判断はエージェントが行います。
+注目してください。候補ごとにスコアが異なります（0.87、0.86、0.79）。`ranking` は、1 位が 2 位を上回った理由を示しています。この例では差は 0.01 です。`runtime-signal` が、避けるよう指定された `cyberpunk-glitch` と dark・tech の特性を共有しているためです。これほど小さな差でも勝者として報告し、エージェントがプロダクトの文脈とあわせて判断します。上位 2 件が本当に同程度のスコアであれば、`ranking.tied` がそのことを示し、勝者を無理に作ることはありません。却下されたスタイルには理由コードが付きます。ペアリングは提案であり、必須ではありません。サーバーは証拠を提供し、判断はエージェントが行います。
 
 ページの役割は `pageRole` で伝えてください（例: `marketing-landing`、`dashboard`、`settings`、`docs`、`product-detail`）。`operational-saas` 製品のランディングページは、購入を検討する人が一度読むページです。そのため `density` や `usageFrequency` を指定しない場合は、プロダクトタイプではなくページの役割がこれらを決め、プロダクトの適合度にもページの役割（ランディングページなら `campaign`）を加えます。`pageRole` を省略すると、説明文のページ名（"landing page"、"랜딩 페이지"、"ランディングページ" など）から推定します。
 
@@ -197,8 +197,7 @@ MCP が検証するのは、提供されたカバレッジと整合性だけで�
       "replaceWith": {
         "instruction": "実際の顧客名を出す許可と理由がなければ削除してください。代わりに、訪問者が確かめられる根拠(実際の結果・成果物・名前のある事例)をこのスタイルの根拠ムーブで見せてください。",
         "moves": [
-          { "id": "grouped-approval-queue", "name": "Queue grouped by who has to act" },
-          { "id": "three-way-match-strip", "name": "Three-way match strip and approval trail" }
+          { "id": "quiet-utility-itinerary-rail", "name": "Itinerary on a coloured rail" }
         ]
       }
     },
@@ -213,15 +212,14 @@ MCP が検証するのは、提供されたカバレッジと整合性だけで�
   ],
   "replacements": {
     "moves": {
-      "grouped-approval-queue": { "name": "Queue grouped by who has to act", "purpose": "Triage: the person sees first what waits on them and what it is worth, then everything else in the same rhythm.", "build": "Split the list into collapsible groups whose 40px head buttons sit on …" },
-      "three-way-match-strip": { "name": "Three-way match strip and approval trail", "purpose": "Proof: the reason to approve or dispute is on screen as figures and a sequence, not as a summary sentence.", "build": "Show Ordered, Received and Invoiced as three equal cells (repeat(3, …" }
+      "quiet-utility-itinerary-rail": { "name": "Itinerary on a coloured rail", "purpose": "Proof: the answer is the journey itself, leg by leg with times, and each line keeps one colour and number on the map, the rail and the timetable.", "build": "Lay each leg on a 48px / 26px / 1fr grid with a 12px gap: …" }
     },
     "sectionOrder": [
-      "Top bar with the product mark, the organisation and the signed-in person",
-      "Head: the screen title and brief beside the month total, stacked bar and status legend",
-      "The queue: segmented view switch, filter token and count, then rows grouped by who has to act",
-      "The open record: properties, the three-way match strip and the line items with the one line that differs",
-      "The approval trail as a real sequence, with approve and dispute actions and a reason field"
+      "Top bar: section tabs, the product mark and the departure-time select",
+      "Map: the schematic, with the line legend, a From/To picker and zoom controls in small ruled boxes on its edges",
+      "Control column: the task title, A and B station fields with a swap button, and Fastest / Fewest changes tabs",
+      "Result: a time-to-time recap with duration, stops and changes, then the itinerary leg by leg and a slate 'See next trains' action",
+      "Timetable: the platform panel with origin, line, direction and platform, five selectable departure rows and a muted footer note"
     ]
   }
 }
@@ -301,7 +299,7 @@ MCP が検証するのは、提供されたカバレッジと整合性だけで�
       "replaceWith": {
         "instruction": "ファーストビューに移してください。検査ではページのもっと下でしか見つかりませんでしたが、「カートに追加」はファーストビューにあるため、この情報を見る前に行動できてしまいます。商品名の横に通貨付きで価格を表示します。サイズで価格が変わる場合は、選択中のサイズの価格を表示します。",
         "moves": [
-          { "id": "gold-chosen-slot-book", "name": "Appointment book with one gold slot" }
+          { "id": "noir-price-list-into-booking", "name": "Ruled price list that books the chosen service" }
         ],
         "archetype": "hero"
       }
@@ -310,9 +308,9 @@ MCP が検証するのは、提供されたカバレッジと整合性だけで�
   ],
   "replacements": {
     "moves": {
-      "gold-chosen-slot-book": { "name": "Appointment book with one gold slot", "purpose": "Makes booking a choice of a real free time, with the choice confirmed in gold and restated large before anyone types.", "build": "Under a 1px ivory top rule, each day is a row of minmax(0, 2.6fr) for …" }
+      "noir-price-list-into-booking": { "name": "Ruled price list that books the chosen service", "purpose": "Lets a visitor compare work, time and price, then carry one service straight into a real free slot without retyping it.", "build": "A role=\"table\" list under a 1px ivory rule with rows on …" }
     },
-    "hero": "A one-line headline naming the actual service, Bodoni Moda 500 at …"
+    "hero": "A full-bleed macro photograph of the movement, 100vw wide and …"
   }
 }
 ```
@@ -521,9 +519,9 @@ and `audit_copy` on the rendered page, then `audit_rendered_craft` with the craf
 | **`audit_page_structure`** | 渡された HTML と CSS に含まれる、禁止された汎用パターンとスタイル固有のパターン。それぞれに場所、観測値、選ばれたスタイルの置き換えのムーブを添えます。`productType` を指定すると、ページに不足している、またはファーストビューから外れている必須要素を示します。さらに `structure` 監査グループの証拠と結果も返します | 宣言されたスタイルに基づくヒューリスティックで、ブラウザは使いません。問題がなくても、デザインの合格を意味しません |
 | **`compare_page_revisions`** | リデザインの変更前後比較。残した、言い換えた、削除したリンク、フォームの項目とラベル、項目の選択肢、フォームのボタン、ハンドラー、テストフック、スクリプトのセレクター、見出し、図版、ランドマーク、表示される単語、製品の必須要素を示します。意図した削除は `acknowledged` で記録できます。さらに `revisionPreservation` 監査計画の証拠と結果も返します | 静的なマークアップを比較するもので、ブラウザではありません。スクリプトは実行せず、スクリーンショットも記録しません |
 
-**カタログ:** 実在のデザイン参考事例 520 件 · スタイル 48 件 · インターフェースのデザイン原則 25 件 · UX 原則 23 件 · 構造化された監査項目 51 件 · コンポーネント 20 件 · 対象画面 5 種 · UI 状態のレシピ 57 件 · モーションプロファイル 29 件 · プロダクトアーキタイプ 14 種。
+**カタログ:** 実在のデザイン参考事例 520 件 · スタイル 48 件 · インターフェースのデザイン原則 31 件 · UX 原則 29 件 · 構造化された監査項目 51 件 · コンポーネント 37 件 · 対象画面 5 種 · UI 状態のレシピ 57 件 · モーションプロファイル 29 件 · プロダクトアーキタイプ 14 種。
 
-**構造:** レイアウトアーキタイプ 48 · シグネチャームーブ 144 · 汎用禁止パターン 9 · 検出器 19 種によるスタイル固有の禁止項目 181 · プロダクトタイプ 14 種の必須要素 21 種。
+**構造:** レイアウトアーキタイプ 48 · シグネチャームーブ 144 · 汎用禁止パターン 9 · 検出器 19 種によるスタイル固有の禁止項目 184 · プロダクトタイプ 14 種の必須要素 21 種。
 
 参考事例ライブラリは、[OpenDesign](https://opendesign.cc) から記述の揃った項目を選び、改変したものです。構造化された仕様は [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) のもとでライセンスされています。Web Stylebook は、上流のスクリーンショットやブランド素材を含みません。元サイト、ブランド、文章、書体、ビジュアルアイデンティティは、それぞれの権利者に帰属します。使用前に、各項目の帰属表示と権利表示を確認してください。
 

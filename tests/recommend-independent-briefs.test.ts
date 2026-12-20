@@ -76,7 +76,8 @@ const CASES: Case[] = [
       productDescription: 'Portfolio for an architecture studio showing buildings with large photography',
       productType: 'portfolio', tone: ['editorial', 'premium'], density: 'low', usageFrequency: 'one-off',
     },
-    allowed: ['editorial-silence', 'zen-minimalism', 'fusion-noir-metal', 'fusion-quiet-manifesto', 'fusion-soft-inflate', 'swiss-poster', 'midnight-noir'],
+    // Since web-stylebook 971a643 fusion-pure-noir names museum exhibitions and creative portfolios.
+    allowed: ['editorial-silence', 'zen-minimalism', 'fusion-noir-metal', 'fusion-quiet-manifesto', 'fusion-soft-inflate', 'swiss-poster', 'midnight-noir', 'fusion-pure-noir'],
   },
   {
     id: 'b2b-saas-marketing',
@@ -84,7 +85,8 @@ const CASES: Case[] = [
       productDescription: 'Marketing site for a B2B analytics SaaS with pricing and a demo request form',
       productType: 'campaign', tone: ['trustworthy', 'technical'], density: 'medium', usageFrequency: 'one-off',
     },
-    allowed: ['fusion-pure-noir', 'fusion-product-swiss', 'fusion-strict-console', 'brutalist-grid', 'bento-bloom'],
+    // Since web-stylebook 971a643 console-launch is a campaign and data-analytics style with technical, trustworthy tones.
+    allowed: ['fusion-pure-noir', 'fusion-product-swiss', 'fusion-strict-console', 'brutalist-grid', 'bento-bloom', 'console-launch'],
   },
   {
     id: 'law-firm-no-product-type',

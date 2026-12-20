@@ -153,7 +153,7 @@ describe('type pairing resources', () => {
     expect(first.why).toBe(TYPE_PAIRINGS[0]!.why.en);
     expect(first.localeFonts).toBeUndefined();
     expect(first.loading).toBeUndefined();
-    expect(body.licenses.Newsreader).toEqual(FONT_LICENSES.Newsreader);
+    expect(body.licenses.Literata).toEqual(FONT_LICENSES.Literata);
   });
 
   it("serves one style's pairings with loading code for the requested language", async () => {

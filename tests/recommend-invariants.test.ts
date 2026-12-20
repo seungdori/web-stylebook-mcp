@@ -280,7 +280,7 @@ describe('5. README claims match the real tool', () => {
   const readme = readFileSync(join(root, 'docs/reference.md'), 'utf8');
   const readmeKo = readFileSync(join(root, 'docs/reference.ko.md'), 'utf8');
 
-  it('says "29 in total" / "모두 29개" and the real rejected count is 29', () => {
+  it('says "30 in total" / "모두 30개" and the real rejected count is 30', () => {
     const real = recommendDesignDirection(headline, repo).rejected.length;
     expect(readme).toContain(`// ${real} in total, three shown`);
     expect(readmeKo).toContain(`모두 ${real}개, 3개만 표시`);

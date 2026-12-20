@@ -245,7 +245,7 @@ export function validateLoaded(repo: CatalogRepository): ValidateReport {
       errors.push('uxPrincipleAttribution source license mismatch');
     }
     if (attribution.authoredContentLicense?.name !== 'MIT'
-      || attribution.authoredContentLicense.url !== 'https://github.com/seungdori/web-stylebook-mcp/blob/main/LICENSE') {
+      || attribution.authoredContentLicense.url !== 'https://github.com/seungdori/web-stylebook-mcp/blob/HEAD/LICENSE') {
       errors.push('uxPrincipleAttribution authored-content license mismatch');
     }
     if (!localeComplete(attribution.notice)) errors.push('uxPrincipleAttribution notice not locale-complete');

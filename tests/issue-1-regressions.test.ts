@@ -45,8 +45,8 @@ describe('issue 1 fidelity regressions', () => {
         primaryStyleId: 'brutalist-grid', contract, format,
       }, repo);
       const spec = result.visualContract as ResolvedVisualContract;
-      expect(spec.colors.text.toLowerCase()).toMatch(/^#(?:111|111111)$/);
-      expect(spec.colors.accent.toLowerCase()).toBe('#d72600');
+      expect(spec.colors.text.toLowerCase()).toBe('#11110f');
+      expect(spec.colors.accent.toLowerCase()).toBe('#e13217');
       expect(spec.shadows).toEqual({ sm: 'none', md: 'none', lg: 'none' });
       expect((result.tokens as DesignTokens).shadow).toEqual(spec.shadows);
       for (const shadow of genericSoftShadows) expect(tokenFileText(result)).not.toContain(shadow);
@@ -180,10 +180,10 @@ describe('issue 1 fidelity regressions', () => {
   });
 
   it('preserves explicit none and zero through every contract renderer', () => {
-    // swiss-poster authors no shadows, square corners, and no motion.
+    // mono-type authors no shadows, square corners, and no motion.
     for (const format of formats) {
       const result = composeDesignTokens({
-        primaryStyleId: 'swiss-poster',
+        primaryStyleId: 'mono-type',
         contract,
         format,
         overrides: { typography: { body: { letterSpacingEm: 0, paragraphSpacingEm: 0 } } },

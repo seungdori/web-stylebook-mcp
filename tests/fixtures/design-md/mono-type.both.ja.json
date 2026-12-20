@@ -20,18 +20,17 @@
   "lossy": [
     "ダークテーマ: DESIGN.mdはテーマを一つだけ持つため、ダークのセットはこのファイルにありません。必要ならcolorMode \"dark\"でリクエストしてください。",
     "ステータス色(positive, caution, critical, info): このファイルにありません。",
-    "モーション(200ms, ease): DESIGN.mdにモーションのキーがないため、このファイルにありません。",
+    "モーション(0ms, linear): DESIGN.mdにモーションのキーがないため、このファイルにありません。",
     "タイポグラフィの可変サイズの最小値、行長、段落間隔、overflow-wrap: DESIGN.mdにキーがありません。Typographyで説明しました。",
     "枠線の太さとスタイル: DESIGN.mdにキーがありません。Shapesで説明しました。",
     "文字ではない色の組み合わせ(フォーカス、操作要素の境界、区切り線): Componentsで説明しました。",
     "フォントのスタイルシートの出典とライセンス: このファイルにありません。compose_design_tokensのvisualContract.typography.fontsを参照してください。"
   ],
-  "sourceHash": "sha256:9e3e7387fbca15e86c8dd7c6611dd207e2ee6f0b939c56db8cf42bcbc46852f0",
+  "sourceHash": "sha256:ed08682480c9f6d568e7d1e2dd5dcf9214106469db52b2c0b529436af1bf968e",
   "primaryStyleId": "mono-type",
   "colorMode": "both",
   "warnings": [
-    "Locale reading adjustments are applied; verify actual glyph fallback and heading wrapping in the target browser.",
-    "light: Caution status text — 4.38:1; requires 4.5:1"
+    "Locale reading adjustments are applied; verify actual glyph fallback and heading wrapping in the target browser."
   ],
   "notes": [
     "Values resolve from the pinned website contract, locale adjustments, then validated overrides; no palette-position or family inference is used.",
@@ -43,9 +42,9 @@
     "styleId": "mono-type",
     "resourceUri": "webstylebook://styles/mono-type",
     "signatureMoves": [
-      "character-cell-sheet",
-      "hung-anatomy-guides",
-      "corner-coded-index"
+      "mono-character-ramp-silhouette",
+      "mono-scroll-lens",
+      "mono-typeset-own-characters"
     ]
   }
 }

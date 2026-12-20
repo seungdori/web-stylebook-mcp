@@ -6,8 +6,8 @@
       "file": "generic-saas-tailwind.html",
       "kind": "positive",
       "styleId": "quiet-utility",
-      "found": ["centered-stack-hero", "logo-strip", "trusted-by-band", "icon-feature-grid", "testimonial-carousel", "closing-cta-banner", "generic-saas-skeleton", "quiet-utility/corner-radius"],
-      "notFound": ["quiet-utility/imagery", "quiet-utility/backdrop-blur"]
+      "found": ["centered-stack-hero", "logo-strip", "trusted-by-band", "icon-feature-grid", "testimonial-carousel", "closing-cta-banner", "generic-saas-skeleton", "quiet-utility/corner-radius", "quiet-utility/shadow-blur"],
+      "notFound": ["quiet-utility/gradient-fill"]
     },
     { "file": "gradient-blob-hero.html", "kind": "positive", "found": ["gradient-blob-hero", "centered-stack-hero"], "superseded": ["centered-stack-hero"] },
     { "file": "gradient-blob-pseudo.html", "kind": "positive", "found": ["gradient-blob-hero", "centered-stack-hero"], "superseded": ["centered-stack-hero"] },
@@ -32,7 +32,7 @@
       "styleId": "quiet-utility",
       "targets": ["centered-stack-hero", "logo-strip", "icon-feature-grid", "testimonial-carousel", "closing-cta-banner", "generic-saas-skeleton"],
       "found": [],
-      "notFound": ["quiet-utility/corner-radius", "quiet-utility/imagery", "quiet-utility/backdrop-blur"]
+      "notFound": ["quiet-utility/corner-radius", "quiet-utility/shadow-blur", "quiet-utility/gradient-fill", "quiet-utility/typeface"]
     }
   ]
 }

@@ -45,9 +45,10 @@ describe('scoring terms', () => {
 
   it('no longer saturates: the README brief separates its former five-way tie', () => {
     const r = recommendDesignDirection({ ...headline, candidateLimit: 10 }, repo);
-    const former = ['notion-style', 'platform-core', 'quiet-utility', 'runtime-signal', 'console-launch'];
+    // console-launch tied too until web-stylebook 971a643 made it a campaign style; it no longer ranks for this brief.
+    const former = ['notion-style', 'platform-core', 'quiet-utility', 'runtime-signal'];
     const scores = former.map((id) => byId(r, id)!.score);
-    expect(new Set(scores).size).toBeGreaterThanOrEqual(4);
+    expect(new Set(scores).size).toBe(former.length);
     expect(r.candidates[0]!.styleId).toBe('quiet-utility');
     expect(r.ranking?.tied).toBe(false);
   });
@@ -257,7 +258,7 @@ describe('inputs that used to be ignored now move the score', () => {
       if (before) expect(c.score, c.styleId).toBeLessThanOrEqual(before.score);
     }
     const drop = (id: string) => byId(without, id)!.score - byId(avoiding, id)!.score;
-    expect(drop('console-launch')).toBeGreaterThan(drop('quiet-utility'));
+    expect(drop('terminal-core')).toBeGreaterThan(drop('quiet-utility'));
   });
 });
 

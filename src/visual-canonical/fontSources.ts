@@ -13,6 +13,8 @@
 // Anonymous Pro, Big Shoulders Display, DotGothic16, Geologica, Golos Text, Hind, Jersey 10, Lexend, Michroma,
 // Readex Pro, Silkscreen, Spectral, Spectral SC, Varela Round and Young Serif were added and verified the same way
 // on 2026-11-21 for the second wave of the fourth batch.
+// DM Mono, Instrument Serif, Shrikhand and Titan One were added and verified the same way on 2026-12-20: the
+// rebuilt pages load them from their own files, and their contracts named them as system fonts.
 // Wanted Sans Variable (the site shell face) was verified on 2026-11-19 against OFL.txt at tag v1.0.3 of
 // github.com/wanteddev/wanted-sans; GitHub reports the repository licence as OFL-1.1.
 // This registry contains metadata only; no font binary is bundled or redistributed.
@@ -116,7 +118,52 @@ export const FONT_LICENSES: Readonly<Record<string, { license: string; licenseUr
   'Lexend': { license: 'OFL-1.1', licenseUrl: 'https://github.com/google/fonts/blob/main/ofl/lexend/OFL.txt' },
   'Jersey 10': { license: 'OFL-1.1', licenseUrl: 'https://github.com/google/fonts/blob/main/ofl/jersey10/OFL.txt' },
   'Readex Pro': { license: 'OFL-1.1', licenseUrl: 'https://github.com/google/fonts/blob/main/ofl/readexpro/OFL.txt' },
+  'DM Mono': { license: 'OFL-1.1', licenseUrl: 'https://github.com/google/fonts/blob/main/ofl/dmmono/OFL.txt' },
+  'Instrument Serif': { license: 'OFL-1.1', licenseUrl: 'https://github.com/google/fonts/blob/main/ofl/instrumentserif/OFL.txt' },
+  'Shrikhand': { license: 'OFL-1.1', licenseUrl: 'https://github.com/google/fonts/blob/main/ofl/shrikhand/OFL.txt' },
+  'Titan One': { license: 'OFL-1.1', licenseUrl: 'https://github.com/google/fonts/blob/main/ofl/titanone/OFL.txt' },
 };
+
+/**
+ * Families a contract names but never loads: platform faces and locally installed names a stack falls back to.
+ * A family that is in none of FONT_LICENSES, SITE_FONT_ALIASES (portableFonts.ts) and this list stops the contract build.
+ */
+export const SYSTEM_FONT_FAMILIES: ReadonlySet<string> = new Set([
+  '-apple-system',
+  'BlinkMacSystemFont',
+  'ui-sans-serif',
+  'Apple SD Gothic Neo',
+  'Arial',
+  'Arial Black',
+  'Arial Narrow',
+  'Arial Rounded MT Bold',
+  'Bodoni 72',
+  'Consolas',
+  'Courier New',
+  'Didot',
+  'Eurostile',
+  'Fixedsys',
+  'Georgia',
+  'Helvetica Neue',
+  'Hiragino Mincho ProN',
+  'Hiragino Sans',
+  'Impact',
+  'Inter Display',
+  'MS Sans Serif',
+  'Malgun Gothic',
+  'Menlo',
+  'Monaco',
+  'Noto Sans',
+  'Pretendard',
+  'SF Mono',
+  'SF Pro Display',
+  'SF Pro Text',
+  'SFMono-Regular',
+  'Segoe UI',
+  'Tahoma',
+  'Times New Roman',
+  'Yu Mincho',
+]);
 
 export const PRETENDARD_STYLESHEET = 'https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
 // The shell face. The split stylesheet serves Latin and Hangul as unicode-range subsets, weights 400 to 1000.
@@ -232,6 +279,10 @@ export const FONT_SCRIPT_COVERAGE: Readonly<Record<string, ReadonlyArray<'latin'
   'Lexend': ['latin'],
   'Jersey 10': ['latin'],
   'Readex Pro': ['latin'],
+  'DM Mono': ['latin'],
+  'Instrument Serif': ['latin'],
+  'Shrikhand': ['latin'],
+  'Titan One': ['latin'],
 };
 
 // Single-weight display faces whose heaviness lives in the design rather than in

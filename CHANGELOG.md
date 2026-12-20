@@ -41,6 +41,29 @@ All notable changes to this project are documented here. The format follows
   craft measurements in verification; `comparative-iteration` adds them as measured conventions.
   The foundation library, its content hash and every improvement plan hash change.
 - 17 tools (was 16).
+- The catalog follows the website's redesign of 43 of the 48 styles: new layouts, colors, fonts,
+  constraints and recommendation facets. Recommendations change with them; for example `fusion-pure-noir`
+  is now a portfolio and exhibition style, and `console-launch` a campaign style.
+- 29 UX principles (was 23) and 31 interface design principles (was 25); every design principle has two
+  verify sentences. `get_design_audit_plan` classifies all of them, and the six new design principles are
+  linked from the foundations they refine.
+- 37 components (was 20). `toast-snackbar` became `toast`, and `badge-chip` became `badge` and `chip`.
+- The structure guides follow the redesigned specimen pages.
+- Type pairings that used fonts the website no longer loads use loaded faces instead: Literata, Instrument
+  Sans, Syne, Bowlby One, Readex Pro, Titan One, Work Sans, Big Shoulders Display, Jersey 10, Red Hat Mono
+  and DM Mono.
+- `compose_design_tokens` without `contract` keeps a style's authored faces when its display face is a
+  serif (the stack ends in `serif`, or its first face is named as one, such as Instrument Serif), as it
+  already did for editorial and mono styles, instead of the family's sans defaults.
+- Korean and Japanese display and heading roles keep half of the authored negative tracking, at most
+  -0.03em; other roles keep zero.
+- A variable font in `visualContract.typography.fonts` carries `weightRange`, and its `stylesheetUrl` loads
+  that whole range.
+
+### Deprecated
+
+- `webstylebook://components/toast-snackbar` and `webstylebook://components/badge-chip` return a notice with
+  the entries that replaced them. They are not listed and will be removed in a later release.
 
 ### For maintainers
 
@@ -49,8 +72,9 @@ All notable changes to this project are documented here. The format follows
 - `tests/fixtures/craft/` holds two pages with planted defects, their fixed versions, a page painted in
   one brand color, a page of Japanese headings, and their probe measurements. `npm run visual:benchmark` budgets the `audit_rendered_craft` result at 16 KiB.
 - `docs/research/craft-calibration.md` records the sources and the calibration on eleven public sites.
-- Korean and Japanese headings in `compose_design_tokens` still get zero tracking until the next
-  visual sync brings the website's resolver, which keeps half of the authored tightening.
+- The catalog and visual contracts are synced to the website at `971a643`. The catalog content hash is now
+  `sha256:494a5aec22c6d2390c5d1a9a03fa22f5b3e5be0c6d6e640f53aff36d22dd666b`; the website parity fixture is
+  pinned to the same revision.
 
 ## [0.25.0] — 2026-11-25
 

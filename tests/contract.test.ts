@@ -72,7 +72,7 @@ describe('MCP contract', () => {
     const res = await client.readResource({ uri: 'webstylebook://manifest' });
     const body = JSON.parse(res.contents[0]!.text as string);
     expect(body.counts.styles).toBe(48);
-    expect(body.counts.principles).toBe(23);
+    expect(body.counts.principles).toBe(29);
     expect(body.counts.designPrinciples).toBeGreaterThan(0);
     expect(body.counts.auditChecks).toBe(51);
     expect(body.counts.designReferences).toBe(520);
@@ -135,7 +135,7 @@ describe('MCP contract', () => {
   it('reads the principles index and a fully attributed principle detail', async () => {
     const index = await client.readResource({ uri: 'webstylebook://principles' });
     const indexBody = JSON.parse(index.contents[0]!.text as string);
-    expect(indexBody.principles).toHaveLength(23);
+    expect(indexBody.principles).toHaveLength(29);
     expect(indexBody.categories).toHaveLength(6);
     expect(indexBody.attribution.sourceLicense.name).toBe('CC BY-NC-ND 4.0');
     expect(indexBody.attribution.authoredContentLicense.name).toBe('MIT');
@@ -334,7 +334,7 @@ describe('MCP contract', () => {
     expect(r.isError).toBeFalsy();
     const sc = r.structuredContent as any;
     expect(sc.principles.map((principle: any) => principle.id))
-      .toEqual(['doherty-threshold', 'postels-law']);
+      .toEqual(['doherty-threshold', 'flow']);
     expect(sc.principles[0].apply.length).toBeGreaterThan(0);
     expect(sc.principles[0].verify.length).toBeGreaterThan(0);
     expect(sc.principles[0].evidence.confidence).toBeTruthy();

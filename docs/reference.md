@@ -147,11 +147,11 @@ and [research record](./research/design-foundations.md) (in Korean). The machine
 {
   "confidence": "high",
   "candidates": [
-    { "styleId": "quiet-utility",  "score": 0.87 },
-    { "styleId": "runtime-signal", "score": 0.86 },
-    { "styleId": "console-launch", "score": 0.8 },
-    { "styleId": "notion-style",   "score": 0.79 },
-    { "styleId": "platform-core",  "score": 0.75 }
+    { "styleId": "quiet-utility",      "score": 0.87 },
+    { "styleId": "runtime-signal",     "score": 0.86 },
+    { "styleId": "notion-style",       "score": 0.79 },
+    { "styleId": "platform-core",      "score": 0.75 },
+    { "styleId": "macos-liquid-glass", "score": 0.72 }
   ],
   "ranking": {
     "winner": "quiet-utility",
@@ -161,7 +161,7 @@ and [research record](./research/design-foundations.md) (in Korean). The machine
     "reasonCodes": ["FARTHER_FROM_AVOIDED"],
     "explanation": "quiet-utility outranks runtime-signal by 0.01: farther from the avoided cyberpunk-glitch (runtime-signal shares dark, tech)."
   },
-  "rejected": [                        // 29 in total, three shown
+  "rejected": [                        // 30 in total, three shown
     { "styleId": "aurora-gradient",  "reasonCodes": ["PRODUCT_NOT_IDEAL"] },
     { "styleId": "claymorphism",     "reasonCodes": ["PRODUCT_NOT_IDEAL"] },
     { "styleId": "cyberpunk-glitch", "reasonCodes": ["EXPLICITLY_AVOIDED"] }
@@ -174,7 +174,7 @@ and [research record](./research/design-foundations.md) (in Korean). The machine
 }
 ```
 
-Notice what it does: the candidates get separate scores (0.87, 0.86, 0.80), and `ranking` says why #1 beat #2 — here by one cent, because `runtime-signal` shares dark and tech traits with the avoided `cyberpunk-glitch`. A lead that small is still reported as a lead, and the agent weighs it against the product context. When the top two really do score alike, `ranking.tied` says so instead of inventing a winner. Rejected styles come with reason codes, and pairings are suggestions rather than a mandate. The server provides evidence; the agent decides.
+Notice what it does: the candidates get separate scores (0.87, 0.86, 0.79), and `ranking` says why #1 beat #2 — here by one cent, because `runtime-signal` shares dark and tech traits with the avoided `cyberpunk-glitch`. A lead that small is still reported as a lead, and the agent weighs it against the product context. When the top two really do score alike, `ranking.tied` says so instead of inventing a winner. Rejected styles come with reason codes, and pairings are suggestions rather than a mandate. The server provides evidence; the agent decides.
 
 Tell it what the page does with `pageRole` (for example `marketing-landing`, `dashboard`, `settings`, `docs`, `product-detail`). A landing page for an `operational-saas` product is read once by a buyer, so without a stated `density` or `usageFrequency` the page role sets them instead of the product type, and the product fit also counts the job the page does (`campaign` for a landing page). When `pageRole` is omitted, it is inferred from page names in the description, such as "landing page", "랜딩 페이지" or "ランディングページ".
 
@@ -217,8 +217,7 @@ After building, pass the page's HTML and CSS to `audit_page_structure`. This is 
       "replaceWith": {
         "instruction": "Remove it unless you have permission and a reason to name real customers; show proof a visitor can inspect instead (a real result, artifact, or named case) with this style's proof move.",
         "moves": [
-          { "id": "grouped-approval-queue", "name": "Queue grouped by who has to act" },
-          { "id": "three-way-match-strip", "name": "Three-way match strip and approval trail" }
+          { "id": "quiet-utility-itinerary-rail", "name": "Itinerary on a coloured rail" }
         ]
       }
     },
@@ -233,15 +232,14 @@ After building, pass the page's HTML and CSS to `audit_page_structure`. This is 
   ],
   "replacements": {
     "moves": {
-      "grouped-approval-queue": { "name": "Queue grouped by who has to act", "purpose": "Triage: the person sees first what waits on them and what it is worth, then everything else in the same rhythm.", "build": "Split the list into collapsible groups whose 40px head buttons sit on …" },
-      "three-way-match-strip": { "name": "Three-way match strip and approval trail", "purpose": "Proof: the reason to approve or dispute is on screen as figures and a sequence, not as a summary sentence.", "build": "Show Ordered, Received and Invoiced as three equal cells (repeat(3, …" }
+      "quiet-utility-itinerary-rail": { "name": "Itinerary on a coloured rail", "purpose": "Proof: the answer is the journey itself, leg by leg with times, and each line keeps one colour and number on the map, the rail and the timetable.", "build": "Lay each leg on a 48px / 26px / 1fr grid with a 12px gap: …" }
     },
     "sectionOrder": [
-      "Top bar with the product mark, the organisation and the signed-in person",
-      "Head: the screen title and brief beside the month total, stacked bar and status legend",
-      "The queue: segmented view switch, filter token and count, then rows grouped by who has to act",
-      "The open record: properties, the three-way match strip and the line items with the one line that differs",
-      "The approval trail as a real sequence, with approve and dispute actions and a reason field"
+      "Top bar: section tabs, the product mark and the departure-time select",
+      "Map: the schematic, with the line legend, a From/To picker and zoom controls in small ruled boxes on its edges",
+      "Control column: the task title, A and B station fields with a swap button, and Fastest / Fewest changes tabs",
+      "Result: a time-to-time recap with duration, stops and changes, then the itinerary leg by leg and a slate 'See next trains' action",
+      "Timetable: the platform panel with origin, line, direction and platform, five selectable departure rows and a muted footer note"
     ]
   }
 }
@@ -321,7 +319,7 @@ Pass the same `productType` to `audit_page_structure`, and it reports which must
       "replaceWith": {
         "instruction": "Move it onto the first screen; the audit found it only further down the page, while Add to cart is on the first screen, so people can act before they see it. Show the price with its currency next to the product name; when sizes differ in price, show the price of the selected size.",
         "moves": [
-          { "id": "gold-chosen-slot-book", "name": "Appointment book with one gold slot" }
+          { "id": "noir-price-list-into-booking", "name": "Ruled price list that books the chosen service" }
         ],
         "archetype": "hero"
       }
@@ -330,9 +328,9 @@ Pass the same `productType` to `audit_page_structure`, and it reports which must
   ],
   "replacements": {
     "moves": {
-      "gold-chosen-slot-book": { "name": "Appointment book with one gold slot", "purpose": "Makes booking a choice of a real free time, with the choice confirmed in gold and restated large before anyone types.", "build": "Under a 1px ivory top rule, each day is a row of minmax(0, 2.6fr) for …" }
+      "noir-price-list-into-booking": { "name": "Ruled price list that books the chosen service", "purpose": "Lets a visitor compare work, time and price, then carry one service straight into a real free slot without retyping it.", "build": "A role=\"table\" list under a 1px ivory rule with rows on …" }
     },
-    "hero": "A one-line headline naming the actual service, Bodoni Moda 500 at …"
+    "hero": "A full-bleed macro photograph of the movement, 100vw wide and …"
   }
 }
 ```
@@ -559,9 +557,9 @@ and `audit_copy` on the rendered page, then `audit_rendered_craft` with the craf
 | **`audit_page_structure`** | Banned generic and style-specific patterns found in the HTML and CSS you pass in, each with its location, observed values, and the chosen style's replacement moves; with `productType`, the must-haves the page is missing or keeps off the first screen; plus evidence and results for the `structure` audit group | Declared-style heuristics, not a browser; a clean result is not a design pass |
 | **`compare_page_revisions`** | Before/after comparison of a redesign: which links, form fields and labels, field options, form buttons, handlers, test hooks, script selectors, headings, figures, landmarks, visible words, and product must-haves it kept, reworded, or dropped, with `acknowledged` for intended removals; plus evidence and results for a `revisionPreservation` audit plan | Static markup, not a browser; it does not run your scripts or record screenshots |
 
-**Catalog:** 520 real-world design references · 48 styles · 25 interface design principles · 23 UX principles · 51 structured audit checks · 20 components · 5 surfaces · 57 UI-state recipes · 29 motion profiles · 14 product archetypes.
+**Catalog:** 520 real-world design references · 48 styles · 31 interface design principles · 29 UX principles · 51 structured audit checks · 37 components · 5 surfaces · 57 UI-state recipes · 29 motion profiles · 14 product archetypes.
 
-**Structure:** 48 layout archetypes · 144 signature moves · 9 banned generic patterns · 181 style-specific bans from 19 detectors · 21 must-haves across 14 product types.
+**Structure:** 48 layout archetypes · 144 signature moves · 9 banned generic patterns · 184 style-specific bans from 19 detectors · 21 must-haves across 14 product types.
 
 The reference library is an adapted, high-completeness subset of [OpenDesign](https://opendesign.cc), whose structured specifications are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Web Stylebook excludes upstream screenshots and brand assets. Original sites, brands, copy, typefaces, and visual identities remain the property of their respective owners; inspect each detail's attribution and rights notice before use.
 

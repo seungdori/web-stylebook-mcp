@@ -493,7 +493,8 @@ export function tokenSetToDesignMd(set: TokenSetResult, input: ComposeDesignToke
   ] : [];
 
   const typeProse = prose ? [
-    [label.intent(style.typography), ...(spec ? [] : [label.legacyType])].join(' '),
+    // Catalog typography lines may already end a sentence; intent() adds the closing mark itself.
+    [label.intent(style.typography.trim().replace(/[.。]$/u, '')), ...(spec ? [] : [label.legacyType])].join(' '),
     levels.map((level) => {
       const props = new Map(level.props);
       const head = [String(props.get('fontFamily')), ...(props.has('fontWeight') ? [label.type.weight(Number(props.get('fontWeight')))] : []),

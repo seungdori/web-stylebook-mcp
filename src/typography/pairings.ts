@@ -50,7 +50,7 @@ const JA_MONO_TEXT: LocaleFonts = { body: f('Noto Sans JP', 400, 500) };
 export const TYPE_PAIRINGS: readonly TypePairing[] = [
   {
     id: 'reading-serif-grotesk', axis: 'serif-sans',
-    display: f('Newsreader', 500, 600), body: f('Instrument Sans', 400, 500, 600),
+    display: f('Literata', 500, 600), body: f('Instrument Sans', 400, 500, 600),
     locales: { ko: KO_SERIF_HEAD, ja: JA_SERIF_HEAD },
     styleIds: ['aurora-gradient', 'editorial-silence', 'earth-atelier', 'midnight-noir', 'fusion-bento-noir', 'fusion-pure-noir'],
     pageRoles: ['blog-article', 'marketing-landing', 'portfolio', 'product-detail'],
@@ -160,7 +160,7 @@ export const TYPE_PAIRINGS: readonly TypePairing[] = [
     id: 'neutral-grotesk-mono', axis: 'single-family',
     display: f('Inter', 600, 700), body: f('Inter', 400, 500), mono: f('JetBrains Mono', 400, 500),
     locales: { ko: KO_SANS, ja: JA_SANS },
-    styleIds: ['runtime-signal', 'platform-core', 'console-launch', 'neumorphism', 'macos-liquid-glass', 'notion-style', 'fusion-product-swiss'],
+    styleIds: ['runtime-signal', 'platform-core', 'macos-liquid-glass', 'notion-style'],
     pageRoles: ['dashboard', 'data-table', 'settings', 'docs', 'signup', 'pricing'],
     productTypes: ['operational-saas', 'data-analytics', 'developer-tool', 'finance-admin', 'security-console'],
     why: {
@@ -178,7 +178,7 @@ export const TYPE_PAIRINGS: readonly TypePairing[] = [
     id: 'geist-system', axis: 'single-family',
     display: f('Geist', 500, 600), body: f('Geist', 400, 500), mono: f('Geist Mono', 400, 500),
     locales: { ko: KO_SANS, ja: JA_SANS },
-    styleIds: ['quiet-utility', 'platform-core', 'notion-style', 'macos-liquid-glass', 'console-launch', 'neumorphism', 'fusion-pure-noir'],
+    styleIds: ['quiet-utility', 'platform-core', 'notion-style', 'macos-liquid-glass', 'console-launch', 'neumorphism', 'fusion-pure-noir', 'glass-orbit'],
     pageRoles: ['dashboard', 'data-table', 'settings', 'docs', 'pricing', 'signup'],
     productTypes: ['developer-tool', 'operational-saas', 'ai-chat', 'documentation'],
     why: {
@@ -194,9 +194,9 @@ export const TYPE_PAIRINGS: readonly TypePairing[] = [
   },
   {
     id: 'friendly-geometric-ui', axis: 'single-family',
-    display: f('Figtree', 600, 700), body: f('Figtree', 400, 500), mono: f('Roboto Mono', 400, 500),
+    display: f('Figtree', 600, 700), body: f('Figtree', 400, 500), mono: f('DM Mono', 400, 500),
     locales: { ko: KO_SANS, ja: JA_SANS },
-    styleIds: ['quiet-utility', 'runtime-signal', 'notion-style', 'macos-liquid-glass', 'bento-bloom'],
+    styleIds: ['quiet-utility', 'runtime-signal', 'notion-style', 'macos-liquid-glass', 'bento-bloom', 'neumorphism'],
     pageRoles: ['settings', 'signup', 'dashboard', 'app-promo', 'docs'],
     productTypes: ['consumer-app', 'operational-saas', 'healthcare-portal', 'knowledge-base'],
     why: {
@@ -212,15 +212,15 @@ export const TYPE_PAIRINGS: readonly TypePairing[] = [
   },
   {
     id: 'grotesk-display-text', axis: 'weight',
-    display: f('Space Grotesk', 600, 700), body: f('Inter', 400, 500),
+    display: f('Instrument Sans', 600, 700), body: f('Inter', 400, 500),
     locales: { ko: KO_SANS, ja: JA_SANS },
-    styleIds: ['swiss-poster', 'fusion-neon-swiss', 'runtime-signal', 'platform-core', 'fusion-kinetic-brutal', 'framer-motion', 'mesh-gradient'],
+    styleIds: ['swiss-poster', 'fusion-neon-swiss', 'runtime-signal', 'platform-core', 'fusion-kinetic-brutal', 'framer-motion', 'mesh-gradient', 'fusion-product-swiss'],
     pageRoles: ['marketing-landing', 'app-promo', 'pricing', 'docs', 'portfolio'],
     productTypes: ['developer-tool', 'campaign', 'ai-chat', 'operational-saas'],
     why: {
-      en: 'A grotesk with quirky details for headlines over a neutral text face: the headlines get character, and the body stays out of the way.',
-      ko: '독특한 디테일이 있는 그로테스크로 제목을 쓰고, 본문은 중립적인 글꼴로 씁니다. 제목에는 개성이 생기고, 본문은 눈에 띄지 않습니다.',
-      ja: '癖のあるディテールを持つグロテスクで見出しを組み、本文は中立的な書体で組みます。見出しに個性が出て、本文は目立ちません。',
+      en: 'A grotesk with sharp, playful details for headlines over a neutral text face: the headlines get character, and the body stays out of the way.',
+      ko: '날렵하고 경쾌한 디테일이 있는 그로테스크로 제목을 쓰고, 본문은 중립적인 글꼴로 씁니다. 제목에는 개성이 생기고, 본문은 눈에 띄지 않습니다.',
+      ja: 'シャープで軽快なディテールを持つグロテスクで見出しを組み、本文は中立的な書体で組みます。見出しに個性が出て、本文は目立ちません。',
     },
     avoid: {
       en: 'Editorial and luxury pages, where the pairing reads as tech.',
@@ -248,15 +248,15 @@ export const TYPE_PAIRINGS: readonly TypePairing[] = [
   },
   {
     id: 'wide-display-geometric', axis: 'width',
-    display: f('Unbounded', 600, 700), body: f('Manrope', 400, 500),
+    display: f('Syne', 700, 800), body: f('Manrope', 400, 500),
     locales: { ko: KO_SANS, ja: JA_SANS },
-    styleIds: ['glass-orbit', 'liquid-metal', 'fusion-product-swiss', 'fusion-clay-aurora', 'mesh-gradient', 'claymorphism'],
+    styleIds: ['liquid-metal', 'fusion-product-swiss', 'fusion-clay-aurora', 'mesh-gradient', 'claymorphism'],
     pageRoles: ['marketing-landing', 'app-promo', 'portfolio', 'product-detail'],
     productTypes: ['campaign', 'consumer-app', 'ai-chat', 'commerce'],
     why: {
-      en: 'An extended display face over a plain geometric sans: the width contrast makes short headlines feel large without a heavy weight.',
-      ko: '옆으로 넓은 제목 글꼴과 평범한 기하학적 산세리프의 조합입니다. 폭의 대비 덕분에 짧은 제목이 굵지 않아도 크게 느껴집니다.',
-      ja: '横に広い見出し書体と、素直な幾何学的サンセリフの組み合わせです。幅の対比で、短い見出しは太くしなくても大きく感じられます。',
+      en: 'An extended display face over a plain geometric sans: Syne widens as it gets bolder, so the width contrast makes short headlines feel large.',
+      ko: '옆으로 넓은 제목 글꼴과 평범한 기하학적 산세리프의 조합입니다. Syne는 굵을수록 넓어지므로, 폭의 대비 덕분에 짧은 제목이 크게 느껴집니다.',
+      ja: '横に広い見出し書体と、素直な幾何学的サンセリフの組み合わせです。Syne は太くなるほど幅が広がるので、幅の対比で短い見出しが大きく感じられます。',
     },
     avoid: {
       en: 'Long headlines and narrow mobile columns; an extended face fits few characters per line.',
@@ -320,7 +320,7 @@ export const TYPE_PAIRINGS: readonly TypePairing[] = [
   },
   {
     id: 'heavy-poster-grotesk', axis: 'weight',
-    display: f('Archivo Black', 400), body: f('Hanken Grotesk', 400, 500),
+    display: f('Bowlby One', 400), body: f('Hanken Grotesk', 400, 500),
     locales: { ko: KO_HEAVY_HEAD, ja: JA_HEAVY_HEAD },
     styleIds: ['kinetic-pop', 'duotone-bold', 'mesh-gradient'],
     pageRoles: ['marketing-landing', 'app-promo', 'pricing', 'restaurant-local'],
@@ -338,15 +338,15 @@ export const TYPE_PAIRINGS: readonly TypePairing[] = [
   },
   {
     id: 'rounded-display-text', axis: 'weight',
-    display: f('Fredoka', 500, 600), body: f('Lexend', 400, 500),
+    display: f('Fredoka', 500, 600), body: f('Readex Pro', 400, 500),
     locales: { ko: KO_SANS, ja: JA_SANS },
     styleIds: ['claymorphism', 'bento-bloom', 'fusion-soft-inflate', 'soft-pastel', 'fusion-clay-aurora', 'paper-cut'],
     pageRoles: ['app-promo', 'signup', 'marketing-landing', 'restaurant-local'],
     productTypes: ['consumer-app', 'campaign'],
     why: {
-      en: 'A rounded display over a text face built for legibility: soft terminals make headlines friendly, and Lexend keeps instructions easy to read.',
-      ko: '둥근 제목 글꼴과 읽기 쉽게 만든 본문 글꼴의 조합입니다. 둥근 끝이 제목을 친근하게 만들고, Lexend가 안내문을 읽기 쉽게 합니다.',
-      ja: '丸い見出し書体と、読みやすさを重視した本文書体の組み合わせです。丸い端が見出しを親しみやすくし、Lexend が案内文を読みやすく保ちます。',
+      en: 'A rounded display over a text face built for legibility: soft terminals make headlines friendly, and Readex Pro, an extension of Lexend, keeps instructions easy to read.',
+      ko: '둥근 제목 글꼴과 읽기 쉽게 만든 본문 글꼴의 조합입니다. 둥근 끝이 제목을 친근하게 만들고, Lexend를 확장한 Readex Pro가 안내문을 읽기 쉽게 합니다.',
+      ja: '丸い見出し書体と、読みやすさを重視した本文書体の組み合わせです。丸い端が見出しを親しみやすくし、Lexend を拡張した Readex Pro が案内文を読みやすく保ちます。',
     },
     avoid: {
       en: 'Finance, security and other trust-heavy products, where rounded type reads as a toy.',
@@ -356,15 +356,15 @@ export const TYPE_PAIRINGS: readonly TypePairing[] = [
   },
   {
     id: 'rounded-heavy-grotesque', axis: 'weight',
-    display: f('Baloo 2', 700, 800), body: f('Karla', 400, 500),
+    display: f('Titan One', 400), body: f('Work Sans', 400, 500),
     locales: { ko: KO_SANS, ja: JA_SANS },
     styleIds: ['fusion-clay-aurora', 'fusion-soft-inflate', 'bento-bloom'],
     pageRoles: ['app-promo', 'marketing-landing', 'signup'],
     productTypes: ['consumer-app', 'campaign'],
     why: {
-      en: 'A heavy rounded display over a grotesque with quirky details: the headlines are playful, and the body keeps some character at reading sizes.',
-      ko: '굵고 둥근 제목 글꼴과 독특한 디테일이 있는 그로테스크 본문의 조합입니다. 제목은 경쾌하고, 본문도 읽는 크기에서 개성이 조금 보입니다.',
-      ja: '太く丸い見出し書体と、癖のあるグロテスクの本文の組み合わせです。見出しは軽快で、本文も読むサイズで少し個性が見えます。',
+      en: 'A heavy rounded display over a grotesque drawn from early grotesques: the headlines are playful, and the body keeps some character at reading sizes.',
+      ko: '굵고 둥근 제목 글꼴과 초기 그로테스크를 바탕으로 한 본문 글꼴의 조합입니다. 제목은 경쾌하고, 본문도 읽는 크기에서 개성이 조금 보입니다.',
+      ja: '太く丸い見出し書体と、初期のグロテスクを下敷きにした本文書体の組み合わせです。見出しは軽快で、本文も読むサイズで少し個性が見えます。',
     },
     avoid: {
       en: 'Data-dense screens; heavy rounded letters take a lot of space.',
@@ -428,7 +428,7 @@ export const TYPE_PAIRINGS: readonly TypePairing[] = [
   },
   {
     id: 'condensed-caps-mono', axis: 'mono-sans',
-    display: f('Oswald', 700), body: f('IBM Plex Mono', 400, 500),
+    display: f('Big Shoulders Display', 700), body: f('IBM Plex Mono', 400, 500),
     locales: { ko: { display: f('Black Han Sans', 400), body: f('Noto Sans KR', 400, 500) }, ja: { display: f('Dela Gothic One', 400), body: f('Noto Sans JP', 400, 500) } },
     styleIds: ['brutalist-grid', 'cyberpunk-glitch', 'terminal-core'],
     pageRoles: ['portfolio', 'marketing-landing', 'docs'],
@@ -464,8 +464,8 @@ export const TYPE_PAIRINGS: readonly TypePairing[] = [
   },
   {
     id: 'bitmap-display-sans', axis: 'bitmap-outline',
-    display: f('Silkscreen', 400, 700), body: f('Work Sans', 400, 500),
-    locales: { ko: KO_SANS, ja: { display: f('DotGothic16', 400), body: f('Noto Sans JP', 400, 500) } },
+    display: f('Jersey 10', 400), body: f('Work Sans', 400, 500),
+    locales: { ko: KO_SANS, ja: JA_MONO_TEXT },
     styleIds: ['retro-pixel', 'fusion-studio-pixel', 'y2k-retro', 'fusion-floppy-exe'],
     pageRoles: ['app-promo', 'marketing-landing', 'portfolio'],
     productTypes: ['consumer-app', 'campaign', 'portfolio'],
@@ -482,15 +482,15 @@ export const TYPE_PAIRINGS: readonly TypePairing[] = [
   },
   {
     id: 'terminal-bitmap-mono', axis: 'bitmap-outline',
-    display: f('VT323', 400), body: f('Space Mono', 400, 700),
-    locales: { ko: KO_MONO_TEXT, ja: { display: f('DotGothic16', 400), body: f('Noto Sans JP', 400, 500) } },
+    display: f('VT323', 400), body: f('Red Hat Mono', 400, 700),
+    locales: { ko: KO_MONO_TEXT, ja: JA_MONO_TEXT },
     styleIds: ['retro-pixel', 'terminal-core', 'y2k-retro', 'fusion-floppy-exe', 'fusion-studio-pixel', 'cyberpunk-glitch'],
     pageRoles: ['portfolio', 'app-promo', 'docs'],
     productTypes: ['developer-tool', 'consumer-app', 'portfolio'],
     why: {
-      en: 'A CRT terminal face for what the machine prints over a geometric mono for prose: it reads like a 1980s screen without making paragraphs hard.',
-      ko: '기계가 출력하는 글은 CRT 터미널 글꼴로, 설명 글은 기하학적 고정폭 글꼴로 씁니다. 1980년대 화면처럼 보이면서 문단은 읽기 어렵지 않습니다.',
-      ja: '機械が出力する文字は CRT 端末風の書体、説明文は幾何学的な等幅書体で組みます。1980年代の画面のように見えながら、段落は読みにくくなりません。',
+      en: 'A CRT terminal face for what the machine prints over a plain mono for prose: it reads like a 1980s screen without making paragraphs hard.',
+      ko: '기계가 출력하는 글은 CRT 터미널 글꼴로, 설명 글은 담백한 고정폭 글꼴로 씁니다. 1980년대 화면처럼 보이면서 문단은 읽기 어렵지 않습니다.',
+      ja: '機械が出力する文字は CRT 端末風の書体、説明文は素直な等幅書体で組みます。1980年代の画面のように見えながら、段落は読みにくくなりません。',
     },
     avoid: {
       en: 'More than a few lines in VT323; keep it for headings, prompts and figures.',
