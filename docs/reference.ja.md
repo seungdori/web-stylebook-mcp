@@ -29,7 +29,7 @@ API キーは不要です。モデル呼び出しもネットワークも使い�
 ホストのエージェントが実際の UI を編集し、MCP を使って判断を導き、完了を確認します。
 批評だけで止めることはありません。レビューのみを明示的に求められた場合は、引き続き読み取り専用です。新規の構築や新しいビジュアルの方向性には、既存の方向性ツールを使います。
 
-`get_design_improvement_plan` が入口です。英語・韓国語・日本語で書かれた **24 件の調査済みデザイン原論、48 件の例示的な適用、30 件の出典** と、構造化されたホストのワークフローを提供します。まず元の UI をキャプチャし、実際のタスクと対象の条件を `context` に記録してください。
+`get_design_improvement_plan` が入口です。英語・韓国語・日本語で書かれた **31 件の調査済みデザイン原論、62 件の例示的な適用、45 件の出典** と、構造化されたホストのワークフローを提供します。まず元の UI をキャプチャし、実際のタスクと対象の条件を `context` に記録してください。
 
 ```jsonc
 // → get_design_improvement_plan
@@ -319,6 +319,45 @@ MCP が検証するのは、提供されたカバレッジと整合性だけで�
 
 各必須要素は、`present`（存在する）、`missing`（欠けている）、`misplaced`（ページにはあるが、ファーストビューにない）、`not-verified`（スタイルシートがセレクタの予算を超えた、ページの末尾に達する前に解析が止まった、またはファーストビューを配置できるセクションがない）のいずれかになります。各要素には `structure-must-have-<id>` の検査も対応します。`get_design_audit_plan` の `structure` グループに `productType` を渡すと、監査の evidence と results はそのまま検証されます。検出は、マークアップ、ARIA ロール、英語・韓国語・日本語の可視テキストを読みます。非表示のもの（`hidden`、`display: none`、視覚的に隠された `sr-only` のボックス、`aria-hidden="true"`）は数えません。ネイティブのコントロールは確実に見つかります。バリエーションには `select` かラジオグループ、検索には `input type="search"`、日付には `time` 要素が使われます。
 
+## 描画した画面の仕上がり
+
+ユーザビリティの検査は壊れている箇所を見つけます。仕上がり(craft)は、ページを整って調和して見せる技術です。
+技術は七つあり、それぞれにブラウザで測る検査が付いています。
+
+| 技術 | `audit_rendered_craft` が測るもの |
+|---|---|
+| 書体の組み合わせと文字の調和 | 役割ごとの書体数、同じ系統の書体二つ、ブランドや編集ページの既定のシステムフォント、合成された太字、欧文に対するハングル・仮名の高さと画の太さ |
+| サイズ別の字間と行送り | サイズ帯・文字体系ごとの字間と行送り、触れ合う行 |
+| 少ないサイズ段階、はっきりした差 | サイズと段階の数、ほぼ同じ見出しサイズ、本文に対する主見出しのサイズ |
+| 読みやすい改行 | 韓国語の語節途中の改行、語一つで終わる短い段落、最終行が最長行の30%未満か短い語一つの見出し(`text-wrap: balance`、韓国語の見出しの `word-break: keep-all`、日本語・中国語の見出しの `<wbr>` か `word-break: auto-phrase` が欠けているかも示す)、横スクロール |
+| 色の節制と余白のリズム | 強調色と有彩色の面積(状態色は別)、余白の値とグリッド |
+| アセットの一貫性 | アイコンの方式・線の太さ・大きさ、画像の処理、図版の書体と色、隠して比べる装飾 |
+| 参考サイトで合わせる | 参考ページ二、三件で測った同じ値と、判断すべき差 |
+
+フォントを読み込んだ後、描画したページでスマートフォン幅と広い幅の probe を実行します。先に最後までスクロールして戻り、
+スクロールで現れる内容を表示させます。probe が見られなかった文字は `hiddenChars` で示し、測った文字が少なすぎる
+ページには合格ではなく `NOT_VERIFIED` を返します。
+
+```bash
+npx -y web-stylebook-mcp read webstylebook://craft/probe.js > craft-probe.js
+```
+
+```js
+const measurement = await page.evaluate(readFileSync('craft-probe.js', 'utf8')); // Playwright
+```
+
+`webstylebook://craft/probe-playwright.js` は同じ probe を Playwright の関数 `async (page) => ...` で包んだもので、
+ファイルから Playwright のコードを実行するツールで使います。結果は `pageRole`、`locale` と一緒に `measurements` に
+渡し(1 回の呼び出しで二つ)、`targetId` は監査対象に合わせます。参考ページで同じ probe を実行した結果は
+`reference` に入れます。
+
+ツールはビューポートごとの結果、`fixes`、そして `get_design_audit_plan` のオプションの `craft` グループに使う
+evidence と results を、指定した言語で返します。結果を 16 KiB 以内に保つため必要なら一覧を短くし、そのことを `limits` に書きます。結果ごとに `targetId` を繰り返すため、この上限が守られるのは 64 文字以下の id です。URL のような長い id では上限を超えることがあります。`webstylebook://craft/guide/{locale}` には技術、検査、基準範囲、手順があります。
+基準範囲は作成した出発値で、欠陥を仕込んだページとよくできたサイト十一件で調整しました([調整の記録](./research/craft-calibration.md))。
+PASS は測った値が基準範囲内にあるという意味で、ページが美しいという意味ではありません。`craft-decoration-purpose` と
+`craft-reference-match` は自分で撮影して判断する必要があります。`get_design_principle_plan` は選んだ原則を磨く
+craft の技術を示し、`get_design_improvement_plan` は `category: "craft"` でその技術を返します。
+
 ## エージェントがこれで作るもの
 
 別の依頼です。*「**Throughline** のマーケティング用ランディングページ。散らばった顧客のフィードバック（サポートチケット、営業通話、アプリレビュー、Slack）を、優先順位付きの 1 つのロードマップにまとめる B2B SaaS です。」* レイアウトも、ヒーローも、スタイルも指定されていません。付属スキルに従い、エージェントは既製のヒーローに頼らず、製品の中核となるアイデアからオープニングを組み立てました。右半分は、製品の実際の仕組みを表す専用の図です。フィードバックの各ソースが、自動で順位付けされたロードマップに集まっていきます。どのサイトにも貼り付けられる装飾的なカードではありません。
@@ -455,7 +494,8 @@ Before writing HTML, CSS, JSX or other UI code for a new page or screen, call `s
 (web-stylebook MCP server) once with the product context and `pageRole`. If tools are listed by
 name only, load it first. For dashboards and charts, use it with your chart skill. Call
 `compose_design_tokens` when you write CSS or a theme. After building, run `audit_page_structure`
-and `audit_copy` on the rendered page, fix what they find, then call `get_design_audit_plan` and
+and `audit_copy` on the rendered page, then `audit_rendered_craft` with the craft probe's measurements
+(`webstylebook://craft/probe.js`), fix what they find, then call `get_design_audit_plan` and
 `validate_design_audit_result`.
 ```
 
@@ -477,6 +517,7 @@ and `audit_copy` on the rendered page, fix what they find, then call `get_design
 | **`get_design_audit_plan`** | ローカライズされ、対象画面を考慮した検査。安定 ID、重大度、適用条件、必要な証拠、修正案、ユーザー向けコンテンツの検査、選ばれた原則の検査、UI 状態の網羅を含みます | 監査の計画を立てるだけで、プロジェクトを検査したように振る舞うことはありません。証拠が欠けている項目は `PASS` ではなく `NOT_VERIFIED` になります |
 | **`validate_design_audit_result`** | プラン照会、ターゲットの組み合わせ表、永続的な証拠参照、項目とターゲットごとに 1 つの判定について契約を検証します。判定の正規化と安定したハッシュを付けます | 網羅性と証拠の整合性を検証するもので、見た目の品質は検証しません。`valid: true` が、デザイン全体の合格を意味することはありません |
 | **`audit_copy`** | ページの表示テキスト（またはプレーンテキスト）にあるテンプレートの文言と出典のない主張を、セレクターか行、一致した文言、直し方とともに返します。`productType` を指定すると、声の文体と文の長さも確認します。`copy` グループの証拠と結果を 16 KiB 以内で返します | 読解ではなくパターン検査です。テンプレートの文言は判断するまで観察であり、問題がない結果は良い文言を意味しません |
+| **`audit_rendered_craft`** | craft probe が描画した画面で測った書体の組み合わせ、サイズ別の字間と行送り、サイズ段階、改行、色の節制、余白、アイコン・画像・図版:ビューポートごとの結果、修正方法、参考ページとの差、`craft` グループ用の evidence と results を 16 KiB 以内で | probe はホストが実行し、サーバーはその JSON を判定します。PASS は値が基準範囲内にあるという意味で、ページが美しいという意味ではありません |
 | **`audit_page_structure`** | 渡された HTML と CSS に含まれる、禁止された汎用パターンとスタイル固有のパターン。それぞれに場所、観測値、選ばれたスタイルの置き換えのムーブを添えます。`productType` を指定すると、ページに不足している、またはファーストビューから外れている必須要素を示します。さらに `structure` 監査グループの証拠と結果も返します | 宣言されたスタイルに基づくヒューリスティックで、ブラウザは使いません。問題がなくても、デザインの合格を意味しません |
 | **`compare_page_revisions`** | リデザインの変更前後比較。残した、言い換えた、削除したリンク、フォームの項目とラベル、項目の選択肢、フォームのボタン、ハンドラー、テストフック、スクリプトのセレクター、見出し、図版、ランドマーク、表示される単語、製品の必須要素を示します。意図した削除は `acknowledged` で記録できます。さらに `revisionPreservation` 監査計画の証拠と結果も返します | 静的なマークアップを比較するもので、ブラウザではありません。スクリプトは実行せず、スクリーンショットも記録しません |
 
@@ -560,6 +601,7 @@ webstylebook://design-md/{id}
 webstylebook://workflows/improve-ui · /workflows/new-ui
 webstylebook://typography/pairings · /typography/pairings/{id}
 webstylebook://copy/guide/{locale} · /copy/patterns/{locale}
+webstylebook://craft/guide/{locale} · /craft/probe.js · /craft/probe-playwright.js
 ```
 
 スタイルの詳細は、省略可能な `locale`、`mode`、期待される `revision` のクエリパラメーターを受け付けます（例: `webstylebook://styles/brutalist-grid?locale=ko&mode=light`）。解決された 1 つのロケールとモードを返します。対応していない値、重複したパラメーター、未知のクエリ名は、明示的なエラーを返します。
@@ -578,7 +620,7 @@ webstylebook://copy/guide/{locale} · /copy/patterns/{locale}
 
 `build-page` · `improve-ui` · `design-product` · `design-screen` · `complete-ui-states` · `redesign-with-style` · `audit-design-direction` · `audit-design-principles` · `audit-ux-principles`
 
-`build-page` は `product`、`pageRole`、`locale` を受け取り、新しいページひとつを `start_ui_design` から `audit_page_structure` と `audit_copy` を経て `validate_design_audit_result` まで進めます。
+`build-page` は `product`、`pageRole`、`locale` を受け取り、新しいページひとつを `start_ui_design` から `audit_page_structure`、`audit_copy`、`audit_rendered_craft` を経て `validate_design_audit_result` まで進めます。
 
 `improve-ui` は、既存のインターフェースの実装と比較のワークフローを開始します。実行を妨げる不足情報だけを尋ね、定型的な再承認は求めません。`audit-design-direction` は、明示的なレビュー用のプロンプトです。対象範囲を省略すると、既定では読み取り専用の見た目とコンテンツの検査になります。`auditScope` と `changeScope` のパラメーターで、より狭いレビュー、提案、実装を指定できます。`implement-and-verify` は、改善ワークフローを最後まで進めます。
 
@@ -641,7 +683,7 @@ webstylebook://copy/guide/{locale} · /copy/patterns/{locale}
 
 `validate_design_audit_result` は、プランを再生成したうえで、次のものを拒否します。古いプランのハッシュ、欠けた結果のスロットや重複したスロット、壊れた証拠の参照、別のターゲットの証拠、別のルートの証拠、不正な領域、根拠のない `NOT_APPLICABLE`（合格、不合格、判定不能の証拠を引用するものを含む）。さらに、必要な証拠や操作後の結果がない `PASS`、指定されたビューポートの外の `PASS`、不合格の証拠と矛盾する `PASS` も拒否します。欠けている結果のスロットは、隠さず `NOT_VERIFIED` として補われます。`coverage.reportingState` は、提出したターゲットのすべてのスロットに結果があるかを示します。`coverage.scope` は、プランの対象画面、必要な状態（`stateCoverage`）、ビューポート範囲を、検証済みの結果があるターゲットと比べ、不足しているものを警告として挙げます。`coverage.state` は、両方が満たされたときにだけ `full` になります。`global` のみを指定したプランは、基準として `submitted-targets-only` を報告します。これらのビューポート、フェーズ、範囲の規則は検証ツールの中にあり、`planHash` には含まれません。`supersedes` と `scopeExclusions` は任意です。結果のハッシュには、`scopeExclusions` を指定した場合にだけそれが含まれます。
 
-`includeGroups` に `structure` を含め、`styleId` を指定すると、禁止パターンごとに自動検査が 1 つずつ追加されます。`styleId` がない場合は、作業上の判断を確認する `shape-observation` の検査が 1 つ追加され、`manual` の証拠が必要になります。`productType` を指定すると、必須要素ごとに検査が 1 つずつ追加されます。`audit_page_structure` は、検証ツールがそのまま受け入れる検査 ID について、証拠と結果を返します。オプションの `copy` グループは、プランの `locale` の文言パターンごとに検査を 1 つずつ追加し（`productType` を指定すると声の検査も追加されます）、`audit_copy` が回答します。オプションの `assets` グループはフォントと画像の検査を追加し（`assets-font-choice` は `styleId` があるときだけ）、`audit_page_structure` の `assets.evidence` と `assets.results` が回答します。`revisionPreservation: true` を指定すると、プランには `compare_page_revisions` が回答する `redesign-kept-*` の検査だけが含まれます。結果には、再チェックを比較できるように、コンテンツアドレス方式のプランのハッシュ、証拠バンドルのハッシュ、正規化された結果のハッシュが含まれます。このツールは証拠の参照先を開かず、契約が有効かどうかをデザインの品質スコアに変換することもありません。
+`includeGroups` に `structure` を含め、`styleId` を指定すると、禁止パターンごとに自動検査が 1 つずつ追加されます。`styleId` がない場合は、作業上の判断を確認する `shape-observation` の検査が 1 つ追加され、`manual` の証拠が必要になります。`productType` を指定すると、必須要素ごとに検査が 1 つずつ追加されます。`audit_page_structure` は、検証ツールがそのまま受け入れる検査 ID について、証拠と結果を返します。オプションの `copy` グループは、プランの `locale` の文言パターンごとに検査を 1 つずつ追加し（`productType` を指定すると声の検査も追加されます）、`audit_copy` が回答します。オプションの `assets` グループはフォントと画像の検査を追加し（`assets-font-choice` は `styleId` があるときだけ）、`audit_page_structure` の `assets.evidence` と `assets.results` が回答します。オプションの `craft` グループは craft の検査 15 個を追加し、`audit_rendered_craft` が回答します。`craft-decoration-purpose` と `craft-reference-match` にはスクリーンショットと manual の証拠が必要です。`revisionPreservation: true` を指定すると、プランには `compare_page_revisions` が回答する `redesign-kept-*` の検査だけが含まれます。結果には、再チェックを比較できるように、コンテンツアドレス方式のプランのハッシュ、証拠バンドルのハッシュ、正規化された結果のハッシュが含まれます。このツールは証拠の参照先を開かず、契約が有効かどうかをデザインの品質スコアに変換することもありません。
 
 このリポジトリには、契約の品質を再現できるベンチマークが含まれています:
 

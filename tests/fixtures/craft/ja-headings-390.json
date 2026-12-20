@@ -1,0 +1,129 @@
+{
+ "schema": "webstylebook.craft-measure.v1",
+ "probeVersion": "1",
+ "viewport": {
+  "width": 390,
+  "height": 900
+ },
+ "lang": "ja",
+ "fontsReady": true,
+ "page": {
+  "width": 390,
+  "height": 1086,
+  "overflowX": 0,
+  "inset": 24,
+  "hiddenChars": 0
+ },
+ "styles": [
+  {
+   "size": 44,
+   "weight": 700,
+   "family": "sans-serif",
+   "ls": 0,
+   "lh": 1.2,
+   "caps": false,
+   "mono": false,
+   "script": "kana",
+   "role": "heading",
+   "count": 4,
+   "chars": 85,
+   "multiLine": 4,
+   "sample": "body > h1.plain"
+  },
+  {
+   "size": 16,
+   "weight": 400,
+   "family": "sans-serif",
+   "ls": 0,
+   "lh": 1.7,
+   "caps": false,
+   "mono": false,
+   "script": "kana",
+   "role": "body",
+   "count": 1,
+   "chars": 54,
+   "multiLine": 1,
+   "sample": "body > p"
+  }
+ ],
+ "faces": [
+  {
+   "script": "kana",
+   "face": "sans-serif",
+   "system": true,
+   "defaultFace": true,
+   "weights": [
+    400,
+    700
+   ],
+   "synthesized": [],
+   "roles": [
+    "heading",
+    "body"
+   ],
+   "chars": 136
+  }
+ ],
+ "scriptPairs": [],
+ "lines": [
+  {
+   "kind": "heading-last",
+   "sel": "body > h1.plain",
+   "text": "す",
+   "lines": 4,
+   "heading": true,
+   "share": 0.14,
+   "words": 1,
+   "missing": [
+    "text-wrap: balance",
+    "word-break: auto-phrase"
+   ]
+  },
+  {
+   "kind": "heading-last",
+   "sel": "body > h1.keep-all",
+   "text": "す",
+   "lines": 4,
+   "heading": true,
+   "share": 0.14,
+   "words": 1,
+   "missing": [
+    "text-wrap: balance",
+    "word-break: auto-phrase"
+   ]
+  },
+  {
+   "kind": "heading-last",
+   "sel": "body > h1.wbr",
+   "text": "す",
+   "lines": 4,
+   "heading": true,
+   "share": 0.14,
+   "words": 1,
+   "missing": [
+    "text-wrap: balance"
+   ]
+  }
+ ],
+ "collisions": [],
+ "color": {
+  "neutral": 1,
+  "image": 0,
+  "hues": []
+ },
+ "spacing": [
+  [
+   24,
+   4
+  ],
+  [
+   16,
+   2
+  ]
+ ],
+ "icons": [],
+ "images": [],
+ "figures": [],
+ "decorations": [],
+ "limits": []
+}

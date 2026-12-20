@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Japanese heading line breaks</title>
+<style>
+  body { margin: 0; padding: 24px; font-family: sans-serif; }
+  h1 { font-size: 44px; line-height: 1.2; max-width: 330px; margin: 0 0 24px; }
+  .keep-all, .wbr { word-break: keep-all; overflow-wrap: anywhere; }
+  .phrase { word-break: auto-phrase; text-wrap: balance; }
+  p { font-size: 16px; line-height: 1.7; max-width: 330px; }
+</style>
+</head>
+<body>
+  <!-- No rule: the probe asks for balance and auto-phrase, not keep-all. -->
+  <h1 class="plain">あなたのチームの仕事をもっと速くする方法です</h1>
+  <!-- keep-all with a fallback but no <wbr>: keep-all alone is not the Japanese rule. -->
+  <h1 class="keep-all">あなたのチームの仕事をもっと速くする方法です</h1>
+  <!-- <wbr> at phrase boundaries counts as the Japanese rule; the stub last line still needs balance. -->
+  <h1 class="wbr">あなたのチームの仕事を<wbr>速くする方法で<wbr>す</h1>
+  <!-- auto-phrase and balance: nothing to report. -->
+  <h1 class="phrase">あなたのチームの仕事をもっと速くする方法です</h1>
+  <p>本文の段落です。読みやすい改行を確かめるための文章をここに置きます。読みやすい改行を確かめるための文章です。</p>
+</body>
+</html>

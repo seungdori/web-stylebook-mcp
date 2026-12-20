@@ -103,6 +103,14 @@ The existing-UI implementation and comparison workflow in SKILL.md takes precede
    `structure` in `includeGroups` (with the same `productType`) and submit its `evidence` and `results`
    with the rest of the audit. Run **`audit_copy`** on the same rendered HTML with the same `locale` and
    `productType`, rewrite what it flags, and add `copy` and `assets` to `includeGroups` the same way.
+   Then check the finish: run the craft probe (`webstylebook://craft/probe.js`) in the rendered page
+   after fonts load, at a phone width and a wide one, and pass the results to
+   **`audit_rendered_craft`** with the same `pageRole` and `locale`. It measures type pairing, tracking
+   and leading by size, size steps, line breaks, color restraint, spacing and assets. Fix what it lists
+   at the source, measure again, and add `craft` to `includeGroups`. For calibration, run the same probe
+   on two or three references from `search_design_references` at the same widths, pass them as
+   `reference`, and decide each listed difference on a side-by-side board. A PASS means a value sits
+   inside its band, not that the page is beautiful; compare the page with the references yourself.
    Do not skip the checklist's **`principles` group**: run each principle's recorded verification
    check against the built UI and write down the outcome (pass / fail / n-a + why). A principle name
    in `design.md` with no placement decision and no observed check is the `principle-as-decoration`

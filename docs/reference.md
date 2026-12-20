@@ -30,8 +30,8 @@ The host agent edits the actual UI and uses the MCP to guide its decisions and c
 It does not stop at a critique. Explicit review-only requests still stay read-only; a new build or
 new visual direction uses the existing direction tools.
 
-`get_design_improvement_plan` is the entry point. It supplies **24 researched foundations, 48
-illustrative applications and 30 attributed sources** in English, Korean and Japanese, plus a
+`get_design_improvement_plan` is the entry point. It supplies **31 researched foundations, 62
+illustrative applications and 45 attributed sources** in English, Korean and Japanese, plus a
 structured host workflow. Capture the original UI first, then record the actual task and target
 conditions in `context`:
 
@@ -339,6 +339,48 @@ Pass the same `productType` to `audit_page_structure`, and it reports which must
 
 Each must-have is `present`, `missing`, `misplaced` (on the page, but not on the first screen), or `not-verified` (the stylesheets exceeded the selector budget, parsing stopped before the end of the page, or the page has no section to place the first screen in). Each one is also a `structure-must-have-<id>` check: pass `productType` with the `structure` group to `get_design_audit_plan`, and the audit's evidence and results validate as they are. Detection reads markup, ARIA roles, and visible text in English, Korean, and Japanese. Anything hidden (`hidden`, `display: none`, a visually hidden `sr-only` box, or `aria-hidden="true"`) does not count. Native controls are found reliably: a `select` or radio group for variants, an `input type="search"` for search, a `time` element for dates.
 
+## Craft on the rendered page
+
+Usability checks catch what breaks. Craft is what makes a page look finished and well matched. Seven
+techniques, each with checks measured in the browser:
+
+| Technique | What `audit_rendered_craft` measures |
+|---|---|
+| Type pairing and script harmony | Faces per role, two faces of the same kind, a default system face on a brand or editorial page, synthesized bold, Hangul or kana height and stem against Latin |
+| Tracking and leading by size | Tracking and line height per size band and script, and lines that touch |
+| Few sizes, clear steps | Number of sizes and steps, near-identical heading sizes, main heading against body |
+| Line breaks | Korean mid-word breaks, a short paragraph ending on one word, a heading whose last line is under 30% of its longest line or one short word (and whether it lacks `text-wrap: balance`, `word-break: keep-all` on Korean, or `<wbr>`/`word-break: auto-phrase` on Japanese and Chinese), sideways scroll |
+| Color restraint and spacing rhythm | Accent hues and chromatic area (status colors apart), spacing values and their grid |
+| Consistent assets | Icon styles, strokes and sizes; image treatments; figure fonts and hues; decorations to compare hidden and shown |
+| Calibrate against references | The same values on two or three reference pages, and the differences to decide |
+
+Run the probe in the rendered page after fonts load, at a phone width and a wide one. Scroll to the
+end and back first so content revealed on scroll shows; text the probe cannot see is reported as
+`hiddenChars`, and a page measured with too little text gets `NOT_VERIFIED` instead of a pass:
+
+```bash
+npx -y web-stylebook-mcp read webstylebook://craft/probe.js > craft-probe.js
+```
+
+```js
+const measurement = await page.evaluate(readFileSync('craft-probe.js', 'utf8')); // Playwright
+```
+
+`webstylebook://craft/probe-playwright.js` is the same probe as a Playwright function
+`async (page) => ...`, for tools that run Playwright code from a file. Pass the results in
+`measurements` (two per call) with `pageRole` and `locale`, and set `targetId` to match your audit
+targets. Results of the same probe on reference pages go in `reference`.
+
+The tool returns findings per viewport, `fixes`, and evidence and results for the opt-in `craft`
+group of `get_design_audit_plan`, in the requested language. Findings are shortened when needed to
+keep the result under 16 KiB, and `limits` says so. Every result repeats its `targetId`, so the budget holds for
+ids of 64 characters or fewer; a longer id (a URL, say) can push the result past it. `webstylebook://craft/guide/{locale}` lists the techniques, checks,
+bands and steps. The bands are authored starting values, calibrated on pages with planted defects and on
+eleven well-made sites ([calibration](./research/craft-calibration.md)). A PASS means a measured value sits
+inside its band, not that the page is beautiful. `craft-decoration-purpose` and `craft-reference-match`
+need your captures and judgement. `get_design_principle_plan` names the craft techniques that refine
+the principles it selects, and `get_design_improvement_plan` returns them with `category: "craft"`.
+
 ## What an agent builds with it
 
 A different brief — *"a marketing landing page for **Throughline**, a B2B SaaS that turns scattered customer feedback (support tickets, sales calls, app reviews, Slack) into one prioritized roadmap."* No layout, no hero, no styling was specified. Following the companion skill, the agent composed the opening **from the product's core idea** instead of reaching for a stock hero: the right half is a bespoke diagram of the product's actual mechanic — feedback sources converging into an auto-ranked roadmap — not a decorative card you could paste onto any other site.
@@ -490,7 +532,8 @@ Before writing HTML, CSS, JSX or other UI code for a new page or screen, call `s
 (web-stylebook MCP server) once with the product context and `pageRole`. If tools are listed by
 name only, load it first. For dashboards and charts, use it with your chart skill. Call
 `compose_design_tokens` when you write CSS or a theme. After building, run `audit_page_structure`
-and `audit_copy` on the rendered page, fix what they find, then call `get_design_audit_plan` and
+and `audit_copy` on the rendered page, then `audit_rendered_craft` with the craft probe's measurements
+(`webstylebook://craft/probe.js`), fix what they find, then call `get_design_audit_plan` and
 `validate_design_audit_result`.
 ```
 
@@ -512,6 +555,7 @@ and `audit_copy` on the rendered page, fix what they find, then call `get_design
 | **`get_design_audit_plan`** | Localized, surface-aware checks with stable ids, severity, applicability, required evidence, remediation, user-facing content checks, selected principle checks, and UI-state coverage | The tool plans the audit but never pretends it inspected your project; missing evidence is `NOT_VERIFIED`, not `PASS` |
 | **`validate_design_audit_result`** | Contract validation for the plan query, target matrix, durable evidence references, and one verdict per check/target, with normalized verdicts and stable hashes | It verifies coverage and evidence consistency, not visual quality; `valid: true` is never an overall design pass |
 | **`audit_copy`** | Template lines and unsourced claims in the visible text of a page (or plain copy), each with its selector or line, the matched text and the fix; with `productType`, the voice's register and sentence length; evidence and results for the `copy` group, in at most 16 KiB | Pattern matching, not a reading: a template line is an observation until you judge it, and a clean result does not mean the copy is good |
+| **`audit_rendered_craft`** | Type pairing, tracking and leading by size, size steps, line breaks, color restraint, spacing, icons, images and figures measured on the rendered page by the craft probe: findings per viewport, fixes, differences from reference pages, and evidence and results for the `craft` group, in at most 16 KiB | The host runs the probe and the server judges its JSON; a PASS means a value sits inside its band, not that the page is beautiful |
 | **`audit_page_structure`** | Banned generic and style-specific patterns found in the HTML and CSS you pass in, each with its location, observed values, and the chosen style's replacement moves; with `productType`, the must-haves the page is missing or keeps off the first screen; plus evidence and results for the `structure` audit group | Declared-style heuristics, not a browser; a clean result is not a design pass |
 | **`compare_page_revisions`** | Before/after comparison of a redesign: which links, form fields and labels, field options, form buttons, handlers, test hooks, script selectors, headings, figures, landmarks, visible words, and product must-haves it kept, reworded, or dropped, with `acknowledged` for intended removals; plus evidence and results for a `revisionPreservation` audit plan | Static markup, not a browser; it does not run your scripts or record screenshots |
 
@@ -595,6 +639,7 @@ webstylebook://design-md/{id}
 webstylebook://workflows/improve-ui · /workflows/new-ui
 webstylebook://typography/pairings · /typography/pairings/{id}
 webstylebook://copy/guide/{locale} · /copy/patterns/{locale}
+webstylebook://craft/guide/{locale} · /craft/probe.js · /craft/probe-playwright.js
 ```
 
 Style detail accepts optional `locale`, `mode`, and expected `revision` query parameters, for example `webstylebook://styles/brutalist-grid?locale=ko&mode=light`. It returns one resolved locale and mode; unsupported values, duplicate parameters, and unknown query names return an explicit error.
@@ -614,7 +659,7 @@ Ready-made MCP prompts for common workflows:
 `build-page` · `improve-ui` · `design-product` · `design-screen` · `complete-ui-states` · `redesign-with-style` · `audit-design-direction` · `audit-design-principles` · `audit-ux-principles`
 
 `build-page` takes `product`, `pageRole` and `locale` and walks one new page from `start_ui_design`
-through `audit_page_structure` and `audit_copy` to `validate_design_audit_result`.
+through `audit_page_structure`, `audit_copy` and `audit_rendered_craft` to `validate_design_audit_result`.
 
 `improve-ui` starts the implementation/comparison workflow for existing interfaces. It asks only for
 missing information that blocks execution, not routine reapproval. `audit-design-direction` is an
@@ -707,7 +752,7 @@ what is missing as warnings; `coverage.state` is `full` only when both are. A pl
 validator and do not feed `planHash`; `supersedes` and `scopeExclusions` are optional, and the result
 hash includes `scopeExclusions` only when given. With `includeGroups` containing `structure` and a
 `styleId`, the plan adds one automated check per banned pattern (without `styleId`, an assisted `shape-observation` check that needs `manual` evidence of the task judgment), and `productType` adds one per must-have;
-`audit_page_structure` returns evidence and results for those check ids that the validator accepts as they are. The opt-in `copy` group adds one check per copy pattern of the plan's `locale` (with `productType`, also the voice checks), answered by `audit_copy`; the opt-in `assets` group adds the font and image checks (`assets-font-choice` only with `styleId`), answered by `assets.evidence` and `assets.results` of `audit_page_structure`. With `revisionPreservation: true`, the plan holds only the `redesign-kept-*` checks that `compare_page_revisions` answers. The result carries content-addressed plan,
+`audit_page_structure` returns evidence and results for those check ids that the validator accepts as they are. The opt-in `copy` group adds one check per copy pattern of the plan's `locale` (with `productType`, also the voice checks), answered by `audit_copy`; the opt-in `assets` group adds the font and image checks (`assets-font-choice` only with `styleId`), answered by `assets.evidence` and `assets.results` of `audit_page_structure`. The opt-in `craft` group adds the 15 craft checks, answered by `audit_rendered_craft`; `craft-decoration-purpose` and `craft-reference-match` need screenshot and manual evidence. With `revisionPreservation: true`, the plan holds only the `redesign-kept-*` checks that `compare_page_revisions` answers. The result carries content-addressed plan,
 evidence-bundle, and normalized-result hashes for comparable rechecks. The tool never opens the
 artifact references and never turns contract validity into a design-quality score.
 

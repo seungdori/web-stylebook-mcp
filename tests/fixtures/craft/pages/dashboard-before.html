@@ -1,0 +1,49 @@
+<!doctype html>
+<!-- A dense product screen with planted craft defects (near-identical heading sizes, caps without tracking, four accent hues beside status colors, mixed icon styles, a Korean mid-word break, a stranded last word); measured by scripts/craft-measure.mjs into ../dashboard-before-*.json -->
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
+<style>
+body { margin: 0; font-family: 'IBM Plex Sans KR', sans-serif; color: #18181b; background: #fafafa; }
+header { display: flex; gap: 12px; align-items: center; padding: 12px 16px; border-bottom: 1px solid #e4e4e7; background: #fff; }
+nav svg { margin-right: 8px; }
+main { padding: 16px; display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+.card { background: #fff; border: 1px solid #e4e4e7; padding: 16px; }
+h1 { font-size: 22px; font-weight: 600; margin: 0; }
+h2 { font-size: 21px; font-weight: 600; margin: 0 0 8px; max-width: 150px; }
+h3 { font-size: 20px; font-weight: 600; margin: 0 0 8px; }
+.kpi { font-size: 28px; font-weight: 600; }
+.label { font-size: 13px; color: #52525b; word-break: normal; max-width: 90px; }
+th { text-transform: uppercase; font-size: 11px; letter-spacing: 0; text-align: left; color: #71717a; }
+td, th { padding: 8px; font-size: 13px; }
+.tag { display: inline-block; padding: 2px 8px; font-size: 12px; color: #fff; }
+.tag-purple { background: #7c3aed; } .tag-orange { background: #ea580c; } .tag-teal { background: #0d9488; } .tag-pink { background: #db2777; }
+.badge-success { color: #15803d; background: #dcfce7; padding: 2px 8px; font-size: 12px; }
+.badge-error { color: #b91c1c; background: #fee2e2; padding: 2px 8px; font-size: 12px; }
+.wide { grid-column: 1 / -1; }
+</style></head>
+<body>
+<header>
+  <h1>운영 대시보드</h1>
+  <nav>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#18181b" stroke-width="2"><circle cx="12" cy="12" r="8"/></svg>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#18181b" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="#18181b"><path d="M12 3l9 8h-3v9H6v-9H3z"/></svg>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="#18181b"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7z"/></svg>
+  </nav>
+</header>
+<main>
+  <section class="card"><h2>이번 분기 지역별 매출 현황</h2><div class="kpi">₩4.2억</div><div class="label">전분기대비증가율표시</div></section>
+  <section class="card"><h3>활성 사용자</h3><div class="kpi">12,480</div><span class="tag tag-purple">신규</span></section>
+  <section class="card"><h3>처리 대기</h3><div class="kpi">37</div><span class="tag tag-orange">주의</span></section>
+  <section class="card"><h3>배포</h3><div class="kpi">5</div><span class="tag tag-teal">오늘</span> <span class="tag tag-pink">실험</span></section>
+  <section class="card wide">
+    <h3>최근 주문</h3>
+    <table><thead><tr><th>Order</th><th>Customer</th><th>Status</th><th>Amount</th></tr></thead>
+    <tbody>
+      <tr><td>#1042</td><td>김하늘</td><td><span class="badge-success">완료</span></td><td>₩120,000</td></tr>
+      <tr><td>#1043</td><td>이도윤</td><td><span class="badge-error">실패</span></td><td>₩48,500</td></tr>
+      <tr><td>#1044</td><td>박서준</td><td><span class="badge-success">완료</span></td><td>₩310,000</td></tr>
+    </tbody></table>
+  </section>
+</main>
+</body></html>

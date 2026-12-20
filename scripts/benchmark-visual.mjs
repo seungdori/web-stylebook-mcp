@@ -81,20 +81,37 @@ for (const styleId of [undefined, ...repo.allStyles().map((style) => style.id)])
   }
 }
 const structureAuditMs = (performance.now() - structureBegan) / structureCalls;
+// audit_rendered_craft: the whole MCP tool result for the most-flagged fixture page at both widths (tests/fixtures/craft)
+// with three references of two measurements each, for every language and page role and none.
+const { auditRenderedCraft, renderCraftAudit, CRAFT_AUDIT_BUDGET_BYTES } = await import('../dist/craft/evaluate.js');
+const craftFixture = (name) => JSON.parse(readFileSync(new URL(`../tests/fixtures/craft/${name}.json`, import.meta.url), 'utf8'));
+const craftPages = ['content-before-390', 'content-before-1440'].map((name) => ({ ...craftFixture(name), targetId: name }));
+const craftReferences = ['dashboard-before', 'content-after', 'dashboard-after'].map((name) => ({ name, measurements: [`${name}-390`, `${name}-1440`].map(craftFixture) }));
+let craftMaximum = { bytes: 0, locale: '', pageRole: '' };
+let craftCalls = 0;
+const craftBegan = performance.now();
+for (const locale of ['en', 'ko', 'ja']) for (const pageRole of [undefined, ...PAGE_ROLES]) {
+  const result = auditRenderedCraft({ measurements: craftPages, reference: craftReferences, locale, ...(pageRole ? { pageRole } : {}) });
+  const bytes = Buffer.byteLength(JSON.stringify(ok(result, renderCraftAudit(result))));
+  craftCalls++;
+  if (bytes > craftMaximum.bytes) craftMaximum = { bytes, locale, pageRole: pageRole ?? '' };
+}
+const craftAuditMs = (performance.now() - craftBegan) / craftCalls;
 const packed = JSON.parse(execFileSync('npm', ['pack', '--dry-run', '--json'], { encoding: 'utf8' }))[0];
 const report = {
   schema: 'webstylebook.visual-benchmark.v1', runtime: process.version, platform: process.platform,
   catalogHash: repo.contentHash, visualHash: repo.visualContractMetadata.contentHash,
   startupMs, firstContractCallMs, warmContractCallMs, warmLegacyCallMs,
-  measurement: 'composeDesignTokens return object, excluding the MCP text fallback and envelope; start_ui_design, audit_copy and audit_page_structure whole MCP tool result',
+  measurement: 'composeDesignTokens return object, excluding the MCP text fallback and envelope; start_ui_design, audit_copy, audit_page_structure and audit_rendered_craft whole MCP tool result',
   maximumSelectedComposedJsonResult: maximum,
   maximumStartUiDesignToolResult: { ...startMaximum, calls: startCalls, warmCallMs: startUiDesignMs },
   maximumAuditCopyToolResult: { ...copyMaximum, calls: copyCalls, warmCallMs: auditCopyMs },
   maximumAuditPageStructureToolResult: { ...structureMaximum, calls: structureCalls, warmCallMs: structureAuditMs },
+  maximumAuditRenderedCraftToolResult: { ...craftMaximum, calls: craftCalls, warmCallMs: craftAuditMs },
   visualArtifactBytes: statSync(new URL('../generated/visual-contracts.v1.json', import.meta.url)).size,
   catalogBytes: statSync(new URL('../generated/catalog.v1.json', import.meta.url)).size,
   packageBytes: packed.size, packageUnpackedBytes: packed.unpackedSize,
-  budgets: { selectedComposedJsonResultBytes: 48 * 1024, startUiDesignToolResultBytes: START_UI_DESIGN_BUDGET_BYTES, auditCopyToolResultBytes: COPY_AUDIT_BUDGET_BYTES, auditPageStructureToolResultBytes: STRUCTURE_AUDIT_BUDGET_BYTES, visualArtifactBytes: 1024 * 1024, packageBytes: 1536 * 1024 },
+  budgets: { selectedComposedJsonResultBytes: 48 * 1024, startUiDesignToolResultBytes: START_UI_DESIGN_BUDGET_BYTES, auditCopyToolResultBytes: COPY_AUDIT_BUDGET_BYTES, auditPageStructureToolResultBytes: STRUCTURE_AUDIT_BUDGET_BYTES, auditRenderedCraftToolResultBytes: CRAFT_AUDIT_BUDGET_BYTES, visualArtifactBytes: 1024 * 1024, packageBytes: 1536 * 1024 },
 };
 process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
-if (maximum.bytes > report.budgets.selectedComposedJsonResultBytes || startMaximum.bytes > report.budgets.startUiDesignToolResultBytes || copyMaximum.bytes > report.budgets.auditCopyToolResultBytes || structureMaximum.bytes > report.budgets.auditPageStructureToolResultBytes || report.visualArtifactBytes > report.budgets.visualArtifactBytes || report.packageBytes > report.budgets.packageBytes) process.exitCode = 1;
+if (maximum.bytes > report.budgets.selectedComposedJsonResultBytes || startMaximum.bytes > report.budgets.startUiDesignToolResultBytes || copyMaximum.bytes > report.budgets.auditCopyToolResultBytes || structureMaximum.bytes > report.budgets.auditPageStructureToolResultBytes || craftMaximum.bytes > report.budgets.auditRenderedCraftToolResultBytes || report.visualArtifactBytes > report.budgets.visualArtifactBytes || report.packageBytes > report.budgets.packageBytes) process.exitCode = 1;

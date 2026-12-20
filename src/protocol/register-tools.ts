@@ -73,6 +73,10 @@ import { FOUNDATION_CATEGORIES } from '../foundations/types.js';
 import { FoundationPlanError, planDesignImprovement, renderImprovementPlan } from '../foundations/planner.js';
 import { improvementContextSchema, improvementSubmissionSchema } from '../improvement/schema.js';
 import { ImprovementResultError, validateDesignImprovementResult } from '../improvement/evaluator.js';
+import { CRAFT_LIMITS, CraftAuditError, auditRenderedCraft, renderCraftAudit, type AuditRenderedCraftInput } from '../craft/evaluate.js';
+import { zCraftMeasurement } from '../craft/schema.js';
+import { CRAFT_PROBE_PLAYWRIGHT_URI, CRAFT_PROBE_URI } from '../craft/probe.js';
+import { CRAFT_GUIDE_URI } from '../craft/guide.js';
 
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false } as const;
 const LOCALE = z.enum(['en', 'ko', 'ja']);
@@ -222,6 +226,7 @@ function toToolError(e: unknown, repo: CatalogRepository): ToolError {
   if (e instanceof FoundationPlanError) return new ToolError(e.unknownId ? 'FOUNDATION_NOT_FOUND' : 'INVALID_INPUT', e.message,
     e.unknownId ? nearestIds(e.unknownId, FOUNDATIONS.map((entry) => entry.id)) : undefined);
   if (e instanceof ImprovementResultError) return new ToolError('INVALID_INPUT', e.message);
+  if (e instanceof CraftAuditError) return new ToolError('INVALID_INPUT', e.message);
   if (e instanceof ToolError) return e;
   if (e instanceof StatePlanError) {
     return new ToolError('STATE_SURFACE_NOT_FOUND', e.message, repo.listSurfaces().map((s) => s.id));
@@ -489,7 +494,7 @@ export function registerTools(server: McpServer, repo: CatalogRepository): void 
 
   server.registerTool('get_design_audit_plan', {
     title: 'Build an evidence-backed design audit plan',
-    description: 'Call after building or changing UI, before you report it as done, to get the checks you must verify. Return a localized, surface-aware audit checklist with stable check ids, severity, applicability, required evidence, remediation, verdict definitions, user-facing content checks, selected principle checks, and UI-state coverage. The host should confirm audit coverage and change depth with the user before choosing includeGroups. Include the opt-in "structure" group (with styleId) to add automated checks for banned generic and style-specific page patterns, answered by audit_page_structure; add productType to that group for one check per product must-have. Include "copy" (answered by audit_copy; productType adds voice checks) and "assets" (fonts and images, answered by audit_page_structure) the same way. Each selected design or UX principle adds one check per verify sentence (principle-<design|ux>-<id>-verify-<n>) that names the evidence method it accepts: static, browser, agent-review, or participant/analytics; an agent run of its own never answers a sentence that needs participants. This tool does not inspect a project: the host must collect actual rendered/code/interaction evidence, and missing evidence is NOT_VERIFIED rather than PASS.',
+    description: 'Call after building or changing UI, before you report it as done, to get the checks you must verify. Return a localized, surface-aware audit checklist with stable check ids, severity, applicability, required evidence, remediation, verdict definitions, user-facing content checks, selected principle checks, and UI-state coverage. The host should confirm audit coverage and change depth with the user before choosing includeGroups. Include the opt-in "structure" group (with styleId) to add automated checks for banned generic and style-specific page patterns, answered by audit_page_structure; add productType to that group for one check per product must-have. Include "copy" (answered by audit_copy; productType adds voice checks), "assets" (fonts and images, answered by audit_page_structure) and "craft" (type, line breaks, color, spacing and assets measured on the rendered page, answered by audit_rendered_craft) the same way. Each selected design or UX principle adds one check per verify sentence (principle-<design|ux>-<id>-verify-<n>) that names the evidence method it accepts: static, browser, agent-review, or participant/analytics; an agent run of its own never answers a sentence that needs participants. This tool does not inspect a project: the host must collect actual rendered/code/interaction evidence, and missing evidence is NOT_VERIFIED rather than PASS.',
     inputSchema: auditPlanInputShape,
     annotations: READ_ONLY,
   }, async (args): Promise<ToolResult> => {
@@ -545,6 +550,27 @@ export function registerTools(server: McpServer, repo: CatalogRepository): void 
     try {
       const result = auditCopy(args as AuditCopyInput, repo);
       return ok(result as unknown as Record<string, unknown>, renderCopyAudit(result));
+    } catch (e) { return errorResult(toToolError(e, repo)); }
+  });
+
+  server.registerTool('audit_rendered_craft', {
+    title: 'Measure type, line breaks, color, spacing and assets on the rendered page',
+    description: `Call after the page renders, to measure the craft that makes it look finished: type, line breaks, color, spacing and assets. Checks type pairing and script harmony, tracking and leading by size, few sizes with clear steps, line breaks (Korean mid-word breaks, very short last lines of headings, one-word last lines of short paragraphs, sideways scroll), color restraint and spacing rhythm, consistent icons, image treatments and figures, and the comparison with reference pages. First run the probe from ${CRAFT_PROBE_URI} (an expression for page.evaluate or a DevTools console; ${CRAFT_PROBE_PLAYWRIGHT_URI} is a Playwright function) in the rendered page after fonts load, at a phone width and a wide one, and pass each result in measurements. Pass the same probe's results from two or three reference pages in reference to get the differences to decide. Returns per-viewport verdicts and findings, and evidence and results for the "craft" group of get_design_audit_plan. ${CRAFT_GUIDE_URI}/{locale} lists the techniques, checks and bands. Deterministic and offline: the server never sees the page, and a PASS means a measured value sits inside its band, not that the page is beautiful.`,
+    inputSchema: {
+      measurements: z.array(zCraftMeasurement).min(1).max(CRAFT_LIMITS.measurements).describe('what the probe returned, one per viewport; set targetId to match the audit targets, at most 64 characters to keep the result within its 16 KiB budget'),
+      reference: z.array(z.object({
+        name: z.string().trim().min(1).max(120),
+        url: z.string().max(2000).optional(),
+        measurements: z.array(zCraftMeasurement).min(1).max(CRAFT_LIMITS.referenceMeasurements),
+      })).max(CRAFT_LIMITS.references).describe('the same probe run on reference pages for the same page role, at the same viewports').optional(),
+      locale: LOCALE.optional(),
+      pageRole: z.enum(PAGE_ROLES).describe('the page role passed to start_ui_design; brand and editorial roles add the system-face and heading-size checks').optional(),
+    },
+    annotations: READ_ONLY,
+  }, async (args): Promise<ToolResult> => {
+    try {
+      const result = auditRenderedCraft(args as AuditRenderedCraftInput);
+      return ok(result as unknown as Record<string, unknown>, renderCraftAudit(result));
     } catch (e) { return errorResult(toToolError(e, repo)); }
   });
 

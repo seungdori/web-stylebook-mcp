@@ -1,0 +1,246 @@
+{
+ "schema": "webstylebook.craft-measure.v1",
+ "probeVersion": "1",
+ "viewport": {
+  "width": 1440,
+  "height": 900
+ },
+ "lang": "ko",
+ "fontsReady": true,
+ "page": {
+  "width": 1440,
+  "height": 900,
+  "overflowX": 0,
+  "inset": null,
+  "hiddenChars": 0
+ },
+ "styles": [
+  {
+   "size": 13,
+   "weight": 400,
+   "family": "IBM Plex Sans KR",
+   "ls": 0,
+   "lh": null,
+   "caps": false,
+   "mono": false,
+   "script": "other",
+   "role": "label",
+   "count": 6,
+   "chars": 38,
+   "multiLine": 0,
+   "sample": "tbody > tr > td"
+  },
+  {
+   "size": 16,
+   "weight": 600,
+   "family": "IBM Plex Sans KR",
+   "ls": 0,
+   "lh": 1.5,
+   "caps": false,
+   "mono": false,
+   "script": "hangul",
+   "role": "heading",
+   "count": 5,
+   "chars": 30,
+   "multiLine": 1,
+   "sample": "main > section.card > h2"
+  },
+  {
+   "size": 13,
+   "weight": 700,
+   "family": "IBM Plex Sans KR",
+   "ls": 0.06,
+   "lh": null,
+   "caps": true,
+   "mono": false,
+   "script": "latin",
+   "role": "label",
+   "count": 4,
+   "chars": 25,
+   "multiLine": 0,
+   "sample": "thead > tr > th"
+  },
+  {
+   "size": 13,
+   "weight": 400,
+   "family": "IBM Plex Sans KR",
+   "ls": 0,
+   "lh": null,
+   "caps": false,
+   "mono": false,
+   "script": "hangul",
+   "role": "label",
+   "count": 4,
+   "chars": 19,
+   "multiLine": 0,
+   "sample": "main > section.card > div.label"
+  },
+  {
+   "size": 12,
+   "weight": 400,
+   "family": "IBM Plex Sans KR",
+   "ls": 0,
+   "lh": null,
+   "caps": false,
+   "mono": false,
+   "script": "hangul",
+   "role": "label",
+   "count": 7,
+   "chars": 14,
+   "multiLine": 0,
+   "sample": "main > section.card > span.tag"
+  },
+  {
+   "size": 28,
+   "weight": 600,
+   "family": "IBM Plex Sans KR",
+   "ls": 0,
+   "lh": null,
+   "caps": false,
+   "mono": false,
+   "script": "other",
+   "role": "heading",
+   "count": 3,
+   "chars": 9,
+   "multiLine": 0,
+   "sample": "main > section.card > div.kpi"
+  },
+  {
+   "size": 20,
+   "weight": 600,
+   "family": "IBM Plex Sans KR",
+   "ls": 0,
+   "lh": null,
+   "caps": false,
+   "mono": false,
+   "script": "hangul",
+   "role": "heading",
+   "count": 1,
+   "chars": 7,
+   "multiLine": 0,
+   "sample": "body > header > h1"
+  },
+  {
+   "size": 28,
+   "weight": 600,
+   "family": "IBM Plex Sans KR",
+   "ls": 0,
+   "lh": null,
+   "caps": false,
+   "mono": false,
+   "script": "hangul",
+   "role": "heading",
+   "count": 1,
+   "chars": 5,
+   "multiLine": 0,
+   "sample": "main > section.card > div.kpi"
+  }
+ ],
+ "faces": [
+  {
+   "script": "hangul",
+   "face": "IBM Plex Sans KR",
+   "system": false,
+   "defaultFace": false,
+   "weights": [
+    400,
+    600
+   ],
+   "available": [
+    400,
+    600
+   ],
+   "synthesized": [],
+   "roles": [
+    "heading",
+    "label"
+   ],
+   "chars": 61
+  },
+  {
+   "script": "latin",
+   "face": "IBM Plex Sans KR",
+   "system": false,
+   "defaultFace": false,
+   "weights": [
+    700
+   ],
+   "available": [
+    400,
+    600
+   ],
+   "synthesized": [],
+   "roles": [
+    "label"
+   ],
+   "chars": 25
+  }
+ ],
+ "scriptPairs": [],
+ "lines": [],
+ "collisions": [],
+ "color": {
+  "neutral": 1,
+  "image": 0,
+  "hues": [
+   {
+    "hue": 263,
+    "area": 0,
+    "text": 0.054,
+    "status": false,
+    "where": [
+     "main > section.card > span.tag"
+    ]
+   },
+   {
+    "hue": 150,
+    "area": 0,
+    "text": 0.027,
+    "status": true,
+    "where": [
+     "tr > td > span.badge-success"
+    ]
+   },
+   {
+    "hue": 28,
+    "area": 0,
+    "text": 0.014,
+    "status": true,
+    "where": [
+     "tr > td > span.badge-error"
+    ]
+   }
+  ]
+ },
+ "spacing": [
+  [
+   8,
+   77
+  ],
+  [
+   16,
+   28
+  ],
+  [
+   2,
+   8
+  ],
+  [
+   12,
+   4
+  ]
+ ],
+ "icons": [
+  {
+   "mode": "stroke",
+   "size": 20,
+   "stroke": 1.75,
+   "count": 4,
+   "sample": "header > nav > svg"
+  }
+ ],
+ "images": [],
+ "figures": [],
+ "decorations": [],
+ "limits": []
+}
