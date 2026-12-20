@@ -24,13 +24,14 @@ import type {
 import { PRODUCT_TYPES } from '../types.js';
 import { copyChecks, type CopyCheckClaim } from '../copy/audit.js';
 import { assetChecks } from '../structure/assets.js';
+import { CRAFT_CHECKS, craftAuditChecks } from '../craft/checks.js';
 
 export const AUDIT_GROUP_IDS = [
-  'build', 'layout', 'fidelity', 'content', 'behavior', 'principles', 'docs', 'anti-patterns', 'structure', 'copy', 'assets',
+  'build', 'layout', 'fidelity', 'content', 'behavior', 'principles', 'docs', 'anti-patterns', 'structure', 'copy', 'assets', 'craft',
 ] as const;
 export type AuditGroupId = (typeof AUDIT_GROUP_IDS)[number];
 /** The tool-answered groups are opt-in so that plans requested without includeGroups keep their earlier checks and hash. */
-const OPT_IN_GROUP_IDS: readonly AuditGroupId[] = ['structure', 'copy', 'assets'];
+const OPT_IN_GROUP_IDS: readonly AuditGroupId[] = ['structure', 'copy', 'assets', 'craft'];
 export const DEFAULT_AUDIT_GROUP_IDS: readonly AuditGroupId[] = AUDIT_GROUP_IDS.filter((group) => !OPT_IN_GROUP_IDS.includes(group));
 export const REVISION_GROUP_IDS: readonly AuditGroupId[] = ['structure', 'behavior'];
 
@@ -71,6 +72,7 @@ export interface ResolvedAuditCheck {
     | { kind: 'structure'; patternId: string; scope: 'global' | 'style' | 'must-have'; claim: StructureClaim }
     | { kind: 'copy'; patternId: string; claim: CopyCheckClaim }
     | { kind: 'assets'; checkId: string }
+    | { kind: 'craft'; checkId: string; foundationId: string }
     | { kind: 'revision'; inventory: string }
     | { kind: 'principle'; principle: 'design' | 'ux'; principleId: string; verifyIndex: number; method: VerifyMethodClass };
   /** Present on principle verify checks: an asserted verdict needs conclusive evidence gathered by one of these methods. */
@@ -513,6 +515,21 @@ export function planDesignAudit(
       source: { kind: 'assets', checkId: check.id },
     }))
     : [];
+  const craft: ResolvedAuditCheck[] = !revision && includeGroups.includes('craft')
+    ? craftAuditChecks(locale).map((check) => ({
+      id: check.id,
+      groupId: 'craft',
+      criterion: check.criterion,
+      why: check.why,
+      remediation: check.remediation,
+      severity: check.severity,
+      evidenceTypes: check.evidenceTypes,
+      automation: check.automation,
+      applicability: check.applicability,
+      surfaceTags: ['global'],
+      source: { kind: 'craft', checkId: check.id, foundationId: CRAFT_CHECKS.find((c) => c.id === check.id)!.foundationId },
+    }))
+    : [];
   const revisionPlan: ResolvedAuditCheck[] = revision
     ? revisionChecks(input.productType).filter((check) => includeGroups.includes(check.groupId)).map((check) => ({
       id: check.id,
@@ -531,7 +548,7 @@ export function planDesignAudit(
     ...designPrincipleIds.map((id) => principleVerifyChecks('design', repo.getDesignPrinciple(id)!, locale, labels[locale].verificationFix)),
     ...uxPrincipleIds.map((id) => principleVerifyChecks('ux', repo.getPrinciple(id)!, locale, labels[locale].verificationFix)),
   ].flat();
-  const checks = [...catalogChecks, ...principleChecks, ...structure, ...copy, ...assets, ...revisionPlan];
+  const checks = [...catalogChecks, ...principleChecks, ...structure, ...copy, ...assets, ...craft, ...revisionPlan];
 
   const stateAtlasUnmappedSurfaces: UxSurface[] = surfaces
     .filter((surface) => surface !== 'global' && !repo.getSurface(surface));

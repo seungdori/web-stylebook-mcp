@@ -5,8 +5,13 @@ import { L, type FoundationSource } from './types.js';
 const source = (
   id: string, title: string, publisher: string, url: string,
   kind: FoundationSource['kind'], supports: FoundationSource['supports'],
-  standard?: FoundationSource['standard'],
-): FoundationSource => ({ id, title, publisher, url, kind, supports, reviewedAt: '2026-10-28', ...(standard ? { standard } : {}) });
+  standard?: FoundationSource['standard'], reviewedAt = '2026-10-28',
+): FoundationSource => ({ id, title, publisher, url, kind, supports, reviewedAt, ...(standard ? { standard } : {}) });
+/** Sources of the craft foundations, read on 2026-11-27 (Apple, Material and Google Fonts pages rendered in a browser). */
+const craft = (
+  id: string, title: string, publisher: string, url: string,
+  kind: FoundationSource['kind'], supports: FoundationSource['supports'],
+): FoundationSource => source(id, title, publisher, url, kind, supports, undefined, '2026-11-27');
 const wcag = (id: string, title: string, slug: string, criterion: string, level: 'A' | 'AA' | 'AAA', supports: FoundationSource['supports']) =>
   source(id, title, 'W3C WAI', `https://www.w3.org/WAI/WCAG22/Understanding/${slug}.html`, 'standard-explanation', supports, { name: 'WCAG 2.2', criterion, level });
 
@@ -69,6 +74,36 @@ export const FOUNDATION_SOURCES: FoundationSource[] = [
     L('Horizontal-writing content reflows at 320 CSS pixels without lost content/function or two-axis scrolling; necessary two-dimensional regions have exceptions.', '가로쓰기 콘텐츠는 320 CSS 픽셀에서 내용·기능 손실이나 양방향 스크롤 없이 재배치되어야 하며 필수 2차원 영역에는 예외가 있습니다.', '横書きの内容は320 CSSピクセルで内容や機能を失わず二方向スクロールなしに再配置し、必須の二次元領域には例外があります。')),
   wcag('text-spacing', 'Understanding SC 1.4.12: Text Spacing', 'text-spacing', '1.4.12', 'AA',
     L('Specified user spacing overrides must not lose content/function. They are resilience tests, not mandatory default typography; script exceptions apply.', '명시된 사용자 간격 재정의에도 내용·기능이 유지되어야 합니다. 기본 서체 강제값이 아닌 내구성 검사이며 문자 체계 예외가 적용됩니다.', '指定された利用者の間隔変更でも内容と機能を保ちます。既定の組版の強制値ではなく耐性の検査で、文字体系の例外があります。')),
-  wcag('interaction-motion', 'Understanding SC 2.3.3: Animation from Interactions', 'animation-from-interactions', '2.3.3', 'AAA',
+  craft('type-scale-tokens', 'md.sys.typescale tokens (Material 3)', 'Google, Material Web', 'https://github.com/material-components/material-web/blob/main/tokens/versions/v0_192/_md-sys-typescale.scss', 'design-guidance',
+    L('Material 3 sets display text at a tighter relative line height than body text (64/57 px against 24/16 px), slightly negative tracking only at the largest display size, and positive tracking on body and small labels.', 'Material 3는 제목 글자의 상대 행간을 본문보다 좁게 두고(57px에 64px, 16px에 24px), 가장 큰 제목에만 약간 음의 자간을, 본문과 작은 라벨에는 양의 자간을 줍니다.', 'Material 3 は見出しの相対行送りを本文より詰め(57pxに64px、16pxに24px)、最大の見出しだけにわずかな負のトラッキング、本文と小さなラベルには正のトラッキングを与えます。')),
+  craft('apple-typography', 'Typography', 'Apple Human Interface Guidelines', 'https://developer.apple.com/design/human-interface-guidelines/typography', 'design-guidance',
+    L('Tracking is tuned per size: SF Pro adds space below 12 pt and removes it at text sizes, while its display cut is drawn tighter and takes positive tracking. Use few typefaces; mixing many obscures hierarchy.', '자간은 크기마다 조정합니다. SF Pro는 12pt 아래에서 자간을 벌리고 본문 크기에서 좁히며, 제목용 형태는 처음부터 좁게 그려져 양의 자간을 씁니다. 글꼴 수는 적게 둡니다. 여러 글꼴을 섞으면 위계가 흐려집니다.', 'トラッキングはサイズごとに調整します。SF Pro は12pt未満で字間を広げ本文サイズで詰め、見出し用の字形は最初から詰めて描かれ正のトラッキングを使います。書体の数は少なくします。多く混ぜると階層がぼやけます。')),
+  craft('line-spacing', 'Line spacing', 'Butterick’s Practical Typography', 'https://practicaltypography.com/line-spacing.html', 'design-guidance',
+    L('Body line spacing works at about 120–145% of the font size; fonts that run small need less.', '본문 행간은 글자 크기의 약 120~145%가 알맞고, 작게 보이는 글꼴은 덜 필요합니다.', '本文の行送りは文字サイズの約120〜145%が適し、小さく見える書体はそれより少なくて済みます。')),
+  craft('letterspacing', 'Letterspacing', 'Butterick’s Practical Typography', 'https://practicaltypography.com/letterspacing.html', 'design-guidance',
+    L('All caps and small caps need 5–12% extra letterspacing, most at small sizes; lowercase normally needs none, and headline sizes are traditionally tracked tighter.', '대문자와 작은 대문자는 5~12% 자간을 더해야 하고 작은 크기일수록 중요합니다. 소문자는 보통 필요 없고, 큰 제목은 전통적으로 자간을 줄입니다.', '大文字とスモールキャップには5〜12%の字間を足し、小さいサイズほど重要です。小文字には通常不要で、大きな見出しは伝統的に字間を詰めます。')),
+  craft('headings', 'Headings', 'Butterick’s Practical Typography', 'https://practicaltypography.com/headings.html', 'design-guidance',
+    L('Use few heading levels (two or three) and the smallest change that separates them; in documents, weight and space can do the work of size.', '제목 단계는 두세 개로 적게 두고, 구별되는 가장 작은 차이를 씁니다. 문서에서는 크기 대신 굵기와 여백으로 구별할 수 있습니다.', '見出しの段階は二つか三つに抑え、区別できる最小の差を使います。文書ではサイズの代わりに太さと余白で区別できます。')),
+  craft('system-fonts', 'System fonts', 'Butterick’s Practical Typography', 'https://practicaltypography.com/system-fonts.html', 'design-guidance',
+    L('System fonts are overexposed, so work that needs a distinct voice should look beyond them; screen-tuned system fonts remain serviceable for everyday text.', '시스템 글꼴은 너무 흔해서, 고유한 인상이 필요한 작업은 다른 글꼴을 찾아야 합니다. 화면용으로 다듬은 시스템 글꼴은 일상적인 글에는 충분합니다.', 'システムフォントはありふれているため、固有の印象が必要な仕事では他の書体を探します。画面向けに調整されたシステムフォントは日常の文章には十分です。')),
+  craft('pairing-typefaces', 'Pairing typefaces', 'Google Fonts Knowledge', 'https://fonts.google.com/knowledge/choosing_type/pairing_typefaces', 'design-guidance',
+    L('A second typeface earns its place by doing a different job, such as data beside editorial text; it should differ enough to tell apart without competing, and one family can already create contrast with size, case and tracking.', '두 번째 글꼴은 편집 글 옆의 데이터처럼 다른 일을 할 때 필요합니다. 구별될 만큼 달라야 하지만 서로 다투면 안 되고, 한 글꼴 가족만으로도 크기·대소문자·자간으로 대비를 만들 수 있습니다.', '二つ目の書体は、編集記事の横のデータのように別の役目があるときに使います。見分けられるほど違い、かつ競合しないことが必要で、一つのファミリーでもサイズ・大文字小文字・字間で対比をつくれます。')),
+  craft('font-size-adjust', 'font-size-adjust', 'MDN Web Docs', 'https://developer.mozilla.org/en-US/docs/Web/CSS/font-size-adjust', 'internationalization',
+    L('CSS can scale a font so that its x-height, cap height or ideographic height matches a target proportion, which aligns the apparent size of mixed or fallback fonts.', 'CSS로 글꼴의 x-height, 대문자 높이, 한자 높이를 목표 비율에 맞춰 크기를 조정할 수 있고, 섞어 쓰거나 대체되는 글꼴의 보이는 크기를 맞출 수 있습니다.', 'CSS で書体の x-height、キャップハイト、漢字の高さを目標の比率に合わせて大きさを調整でき、混在や代替の書体の見かけの大きさを揃えられます。')),
+  craft('font-synthesis', 'font-synthesis', 'MDN Web Docs', 'https://developer.mozilla.org/en-US/docs/Web/CSS/font-synthesis', 'internationalization',
+    L('Browsers synthesize bold and italic a font lacks; Chinese, Japanese and Korean fonts often lack them, and synthesis there can impede legibility.', '브라우저는 글꼴에 없는 굵은꼴과 기울임꼴을 흉내 내어 만듭니다. 한중일 글꼴에는 이런 변형이 없는 경우가 많고, 흉내 낸 글자는 읽기를 방해할 수 있습니다.', 'ブラウザは書体にない太字や斜体を合成します。中日韓の書体はこれらを持たないことが多く、合成は読みやすさを損なうことがあります。')),
+  craft('klreq', 'Requirements for Hangul Text Layout and Typography (draft note)', 'W3C Internationalization', 'https://www.w3.org/TR/klreq/', 'internationalization',
+    L('Korean separates words with spaces and may break lines by syllable or by word (eojeol); Hangul has no extra inter-character space by default. A draft note.', '한국어는 띄어쓰기로 낱말을 나누고 음절 단위나 어절 단위로 줄을 바꿀 수 있으며, 한글 글자 사이는 기본적으로 띄우지 않습니다. 초안 노트입니다.', '韓国語は分かち書きで語を区切り、音節単位または語節単位で改行でき、ハングルの字間は既定では空けません。草案ノートです。')),
+  craft('word-break', 'CSS Text Module Level 3: word-break', 'W3C CSS Working Group', 'https://www.w3.org/TR/css-text-3/#word-break-property', 'internationalization',
+    L('word-break: keep-all keeps Korean words whole so lines break at spaces, as in English; normal allows a break between any two Hangul syllables. Language tailoring needs a declared lang.', 'word-break: keep-all은 한국어 낱말을 끊지 않아 영어처럼 띄어쓰기에서 줄이 바뀌고, normal은 한글 두 음절 사이 어디서나 줄을 바꿉니다. 언어별 처리에는 lang 선언이 필요합니다.', 'word-break: keep-all は韓国語の語を分けず英語のように空白で改行し、normal はハングルの任意の二音節間で改行します。言語別の処理には lang の宣言が必要です。')),
+  craft('text-wrap', 'text-wrap', 'MDN Web Docs', 'https://developer.mozilla.org/en-US/docs/Web/CSS/text-wrap', 'design-guidance',
+    L('text-wrap: balance evens line lengths for headings and captions (Chromium up to six lines, Firefox ten); pretty uses a slower algorithm for body text and keeps single short last lines to a minimum.', 'text-wrap: balance는 제목과 캡션의 줄 길이를 고르게 합니다(Chromium은 6줄, Firefox는 10줄까지). pretty는 본문에 느린 알고리즘을 써서 마지막 줄에 짧은 낱말 하나가 남는 일을 줄입니다.', 'text-wrap: balance は見出しやキャプションの行長をそろえます(Chromium は6行、Firefox は10行まで)。pretty は本文に遅いアルゴリズムを使い、最終行に短い語が一つだけ残ることを減らします。')),
+  craft('interface-icons', 'Icons', 'Apple Human Interface Guidelines', 'https://developer.apple.com/design/human-interface-guidelines/icons', 'design-guidance',
+    L('Interface icons share one size, level of detail, stroke weight and perspective, and their weight matches the adjacent text unless one is meant to stand out.', '인터페이스 아이콘은 크기·세부 수준·선 굵기·시점을 하나로 맞추고, 어느 한쪽을 강조할 때가 아니면 아이콘 굵기를 옆 글자 굵기에 맞춥니다.', 'インターフェースのアイコンは大きさ、詳細度、線の太さ、視点をそろえ、どちらかを強調する場合を除きアイコンの太さを隣の文字に合わせます。')),
+  craft('apple-color', 'Color', 'Apple Human Interface Guidelines', 'https://developer.apple.com/design/human-interface-guidelines/color', 'design-guidance',
+    L('Reserve color for elements that benefit from emphasis, such as status and primary actions, and avoid coloring many controls; too much color overwhelms and weakens labels.', '색은 상태나 주요 행동처럼 강조가 필요한 요소에만 쓰고 여러 컨트롤에 색을 칠하지 않습니다. 색이 많으면 화면이 벅차고 라벨이 읽기 어려워집니다.', '色は状態や主要な操作など強調が役立つ要素に限り、多くの操作部を着色しません。色が多すぎると画面が騒がしくなり、ラベルが読みにくくなります。')),
+  craft('competitive-evaluation', 'Competitive Usability Evaluations', 'Nielsen Norman Group', 'https://www.nngroup.com/articles/competitive-usability-evaluations/', 'usability-heuristic',
+    L('Comparing a design with two to four other products is a research input for improving it, not a verdict on which one is best.', '디자인을 다른 제품 2~4개와 비교하는 일은 개선을 위한 조사 자료이며, 어느 쪽이 가장 좋은지 판정하는 일이 아닙니다.', 'デザインを他の製品2〜4件と比べることは改善のための調査材料であり、どれが最良かの判定ではありません。')),
+  wcag('interaction-motion','Understanding SC 2.3.3: Animation from Interactions', 'animation-from-interactions', '2.3.3', 'AAA',
     L('Nonessential interaction-triggered motion can be disabled. This AAA criterion is distinct from rules for automatically started motion.', '필수적이지 않은 상호작용 유발 움직임은 끌 수 있어야 합니다. 이 AAA 기준은 자동 시작 움직임 기준과 구별됩니다.', '必須でない操作起因の動きは無効にできます。このAAA基準は自動開始の動きの基準とは区別されます。')),
 ];

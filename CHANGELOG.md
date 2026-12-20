@@ -6,6 +6,52 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Craft guidance: seven techniques that make a page look finished and well matched, in English,
+  Korean and Japanese, as design foundations of the new category `craft`: type pairing and script
+  harmony, tracking and leading by size, few sizes with clear steps, line breaks (headings take
+  `text-wrap: balance`, plus `word-break: keep-all` in Korean and `<wbr>` or `word-break: auto-phrase`
+  in Japanese), color restraint and spacing rhythm, consistent assets, and calibration against
+  reference pages. Fifteen sources (Apple HIG, Material 3 tokens,
+  Butterick, Google Fonts Knowledge, MDN, W3C klreq and CSS Text, NN/g) back them.
+  `get_design_improvement_plan` returns them with `category: "craft"`.
+- `audit_rendered_craft`: judges what the craft probe measures on the rendered page (two viewports per
+  call, up to three reference pages) and returns findings per viewport, fixes, differences from the
+  references, and evidence and results for the new opt-in `craft` group of `get_design_audit_plan`
+  (15 checks, one of them for headings whose last line is under 30% of the longest or one short
+  word), in English, Korean or Japanese. Findings are shortened when needed so the result stays
+  under 16 KiB for targetIds of 64 characters or fewer. A measurement with too little visible text
+  (for example content revealed on scroll) gets NOT_VERIFIED rather than a pass. A PASS means a value sits inside its band, not that the page is
+  beautiful.
+- Resources: `webstylebook://craft/probe.js` (the probe as one expression for `page.evaluate` or a
+  console), `webstylebook://craft/probe-playwright.js` (the same as a Playwright function) and
+  `webstylebook://craft/guide/{locale}` (techniques, checks, bands and steps). The manifest lists them
+  under `craft`.
+- `get_design_principle_plan` adds `craft`: the techniques that refine the selected principles, with
+  their checks, when one applies. Craft foundations list their `checks` in improvement plans and in
+  `webstylebook://foundations/{id}`.
+
+### Changed
+
+- `start_ui_design` lists `audit_rendered_craft` in `next`, and the server instructions,
+  `webstylebook://workflows/new-ui`, the `build-page` prompt, the skill and the client blocks run it
+  after `audit_copy`.
+- The improve-ui workflow asks for category `craft` on look-and-finish requests and for before/after
+  craft measurements in verification; `comparative-iteration` adds them as measured conventions.
+  The foundation library, its content hash and every improvement plan hash change.
+- 17 tools (was 16).
+
+### For maintainers
+
+- `scripts/craft-measure.mjs` measures pages with the probe in a local headless Chrome over the
+  DevTools protocol, scrolling each page first, and can run the audit; it is not part of the package.
+- `tests/fixtures/craft/` holds two pages with planted defects, their fixed versions, a page painted in
+  one brand color, a page of Japanese headings, and their probe measurements. `npm run visual:benchmark` budgets the `audit_rendered_craft` result at 16 KiB.
+- `docs/research/craft-calibration.md` records the sources and the calibration on eleven public sites.
+- Korean and Japanese headings in `compose_design_tokens` still get zero tracking until the next
+  visual sync brings the website's resolver, which keeps half of the authored tightening.
+
 ## [0.25.0] — 2026-11-25
 
 ### Breaking

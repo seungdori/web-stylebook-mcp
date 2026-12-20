@@ -28,13 +28,17 @@ args.json` (`tools` lists them, `schema <tool>` shows the arguments, `read <uri>
    produced and its check, and the selected UX principles with their cautions.
 4. **`audit_page_structure`** on the rendered HTML and CSS with the same `styleId` and `productType`,
    and **`audit_copy`** on the rendered HTML with the same `locale` and `productType`. Replace each
-   finding with the move or rewrite it names, then run both again.
-5. **`get_design_audit_plan`** with `includeGroups` holding the default groups plus `structure`, `copy`
-   and `assets`, the same `styleId`, `productType` and `locale`, and the principle ids you used. Inspect
-   the actual rendered UI, source and interactions for every check, the `principles` group included.
-   Every PASS needs observed evidence; missing evidence is NOT_VERIFIED. Then call
+   finding with the move or rewrite it names, then run both again. Then run the craft probe
+   (`webstylebook://craft/probe.js`) in the rendered page at a phone width and a wide one and pass what it
+   returns to **`audit_rendered_craft`** with the same `pageRole` and `locale`: it measures type pairing,
+   tracking and leading by size, size steps, line breaks, color, spacing and assets. Fix what it lists
+   and measure again.
+5. **`get_design_audit_plan`** with `includeGroups` holding the default groups plus `structure`, `copy`,
+   `assets` and `craft`, the same `styleId`, `productType` and `locale`, and the principle ids you used.
+   Inspect the actual rendered UI, source and interactions for every check, the `principles` group
+   included. Every PASS needs observed evidence; missing evidence is NOT_VERIFIED. Then call
    **`validate_design_audit_result`** with the same plan query, its `planHash`, the targets you
-   inspected, evidence references, and the `evidence` and `results` the two audit tools returned.
+   inspected, evidence references, and the `evidence` and `results` the audit tools returned.
    `valid` describes contract validity, never design quality.
 
 For real-world examples, call `search_design_references` with a narrow query and `get_design_reference`

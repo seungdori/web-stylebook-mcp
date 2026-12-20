@@ -30,7 +30,7 @@ API 키 없음. 모델 호출 없음. 네트워크 없음. 프로젝트 파일�
 끝내지 않습니다. 사용자가 명시한 검토 전용 요청은 읽기만 하며, 새 UI나 새 시각 방향에는 기존
 방향 선택 도구를 사용합니다.
 
-진입점은 `get_design_improvement_plan`입니다. **원론 지식 24개·적용 예시 48개·출처 30개**를
+진입점은 `get_design_improvement_plan`입니다. **원론 지식 31개·적용 예시 62개·출처 45개**를
 영어·한국어·일본어로 제공하고, 호스트가 실행할 흐름도 함께 반환합니다. 원본 UI를 캡처한 뒤
 실제 과업과 비교 대상의 조건을 `context`에 기록합니다:
 
@@ -347,6 +347,45 @@ MCP는 제출된 증거의 범위와 일관성을 검사하고 **실제 파일 �
 
 필수 요소의 상태는 `present`(있음), `missing`(없음), `misplaced`(페이지에는 있지만 첫 화면에는 없음), `not-verified`(확인 못 함) 중 하나입니다. `not-verified`는 스타일시트가 선택자 한도를 넘었거나, 페이지 끝까지 분석하지 못했거나, 첫 화면을 정할 섹션이 없을 때입니다. 필수 요소마다 `structure-must-have-<id>` 검사도 있습니다. `get_design_audit_plan`에 `structure` 그룹과 `productType`을 함께 넘기면, 감사가 돌려준 evidence와 results를 그대로 검증할 수 있습니다. 탐지는 마크업, ARIA role, 영어·한국어·일본어로 된 보이는 텍스트를 읽습니다. 숨긴 요소(`hidden`, `display: none`, 시각적으로 숨긴 `sr-only` 상자, `aria-hidden="true"`)는 세지 않습니다. 기본 컨트롤은 안정적으로 찾습니다. 옵션 선택은 `select`나 라디오 그룹, 검색은 `input type="search"`, 날짜는 `time` 요소로 찾습니다.
 
+## 렌더한 화면의 완성도
+
+사용성 검사는 무엇이 고장 났는지 찾습니다. 완성도(craft)는 페이지가 다듬어지고 잘 어울려 보이게 하는
+기술입니다. 기술 일곱 가지가 있고, 각각 브라우저에서 재는 검사가 붙어 있습니다.
+
+| 기술 | `audit_rendered_craft`가 재는 것 |
+|---|---|
+| 글꼴 짝짓기와 문자 조화 | 역할별 글꼴 수, 같은 갈래의 글꼴 둘, 브랜드·편집 페이지의 기본 시스템 글꼴, 흉내 낸 굵은꼴, 라틴 대비 한글·가나의 높이와 획 굵기 |
+| 크기별 자간과 행간 | 크기 구간·문자 체계별 자간과 행간, 서로 닿는 줄 |
+| 적은 크기 단계, 뚜렷한 차이 | 크기와 단계의 수, 거의 같은 제목 크기, 본문 대비 주 제목 크기 |
+| 읽기 좋은 줄바꿈 | 한국어 어절 중간 끊김, 낱말 하나로 끝나는 짧은 문단, 마지막 줄이 가장 긴 줄의 30% 미만이거나 짧은 낱말 하나인 제목(`text-wrap: balance`, 한국어 제목의 `word-break: keep-all`, 일본어·중국어 제목의 `<wbr>`이나 `word-break: auto-phrase`가 빠졌는지도 표시), 가로 스크롤 |
+| 색 절제와 간격 리듬 | 강조 색상과 유채색 면적(상태 색은 따로), 간격 값과 격자 |
+| 에셋 일관성 | 아이콘 방식·선 굵기·크기, 이미지 처리, 도판의 글꼴과 색, 숨겨서 비교할 장식 |
+| 참고 사이트로 맞추기 | 참고 페이지 두세 곳에서 잰 같은 값과, 결정할 차이 |
+
+글꼴을 불러온 뒤 렌더한 페이지에서 휴대폰 폭과 넓은 폭으로 probe를 실행하세요. 먼저 끝까지 스크롤했다가 돌아와서
+스크롤로 나타나는 내용을 띄우세요. probe가 보지 못한 글자는 `hiddenChars`로 알려 주고, 잰 글자가 너무 적으면
+통과 대신 `NOT_VERIFIED`가 나옵니다.
+
+```bash
+npx -y web-stylebook-mcp read webstylebook://craft/probe.js > craft-probe.js
+```
+
+```js
+const measurement = await page.evaluate(readFileSync('craft-probe.js', 'utf8')); // Playwright
+```
+
+`webstylebook://craft/probe-playwright.js`는 같은 probe를 Playwright 함수 `async (page) => ...`로 감싼
+것입니다. 파일에서 Playwright 코드를 실행하는 도구에 씁니다. 결과는 `pageRole`, `locale`과 함께
+`measurements`에 넘기고(호출당 두 개), `targetId`는 감사 대상과 맞추세요. 참고 페이지에서 같은 probe로 잰
+결과는 `reference`에 넣습니다.
+
+도구는 뷰포트별 결과, `fixes`, 그리고 `get_design_audit_plan`의 선택 그룹 `craft`에 쓸 evidence와 results를
+요청한 언어로 돌려줍니다. 결과를 16 KiB 안에 두려고 필요하면 결과 목록을 줄이고, 그 사실을 `limits`에 적습니다. 결과마다 `targetId`가 반복되므로, 이 한도는 64자 이하의 id에서만 지켜집니다. URL처럼 더 긴 id를 쓰면 결과가 한도를 넘을 수 있습니다. `webstylebook://craft/guide/{locale}`에는 기술, 검사, 기준 범위, 단계가 있습니다. 기준 범위는
+저작한 출발값이며, 결함을 심은 페이지와 잘 만든 사이트 열한 곳으로 보정했습니다([보정 기록](./research/craft-calibration.md)).
+PASS는 잰 값이 기준 범위 안에 있다는 뜻이지 페이지가 아름답다는 뜻이 아닙니다. `craft-decoration-purpose`와
+`craft-reference-match`는 직접 캡처하고 판단해야 합니다. `get_design_principle_plan`은 고른 원칙을 다듬는
+craft 기술을 알려 주고, `get_design_improvement_plan`은 `category: "craft"`로 그 기술을 돌려줍니다.
+
 ## 에이전트가 이걸로 만든 결과물
 
 다른 브리프 — *"흩어진 고객 피드백(지원 티켓, 세일즈 콜, 앱 리뷰, 슬랙)을 하나의 우선순위 로드맵으로 정리해주는 B2B SaaS **Throughline**의 마케팅 랜딩."* 레이아웃도, 히어로도, 스타일도 지정하지 않았습니다. 동반 스킬을 따라 에이전트는 스톡 히어로로 도망치는 대신 **제품의 핵심 아이디어에서** 첫 화면을 구성했습니다 — 오른쪽 절반은 다른 사이트에 복붙할 수 있는 장식 카드가 아니라, 제품의 실제 메커니즘(피드백 소스가 모여 자동 랭킹된 로드맵이 되는)을 그린 맞춤 다이어그램입니다.
@@ -494,7 +533,8 @@ Before writing HTML, CSS, JSX or other UI code for a new page or screen, call `s
 (web-stylebook MCP server) once with the product context and `pageRole`. If tools are listed by
 name only, load it first. For dashboards and charts, use it with your chart skill. Call
 `compose_design_tokens` when you write CSS or a theme. After building, run `audit_page_structure`
-and `audit_copy` on the rendered page, fix what they find, then call `get_design_audit_plan` and
+and `audit_copy` on the rendered page, then `audit_rendered_craft` with the craft probe's measurements
+(`webstylebook://craft/probe.js`), fix what they find, then call `get_design_audit_plan` and
 `validate_design_audit_result`.
 ```
 
@@ -516,6 +556,7 @@ and `audit_copy` on the rendered page, fix what they find, then call `get_design
 | **`get_design_audit_plan`** | 안정적인 검사 ID·심각도·적용 조건·필요 증거·수정 방향·사용자용 콘텐츠 검사·선택 원칙 검사·UI 상태 범위를 담은 다국어 감사 계획 | 프로젝트를 실제로 봤다고 가장하지 않으며, 증거가 없으면 `PASS`가 아니라 `NOT_VERIFIED`입니다 |
 | **`validate_design_audit_result`** | plan query·대상 행렬·지속 가능한 증거 참조·검사/대상별 판정을 검증하고 정규화 판정과 안정 hash를 반환 | 범위와 증거 정합성을 검증할 뿐 시각 품질을 판정하지 않으며, `valid: true`는 전체 디자인 통과가 아닙니다 |
 | **`audit_copy`** | 페이지의 보이는 텍스트(또는 일반 텍스트)에서 찾은 템플릿 문구와 출처 없는 주장을 selector나 줄, 일치한 문구, 고칠 방향과 함께 줍니다. `productType`을 주면 보이스의 존댓말 체계와 문장 길이도 봅니다. `copy` 그룹의 evidence와 results를 16 KiB 안에 줍니다 | 독해가 아니라 패턴 검사입니다. 템플릿 문구는 판단하기 전까지 관찰이고, 깨끗한 결과가 좋은 문구라는 뜻은 아닙니다 |
+| **`audit_rendered_craft`** | craft probe가 렌더한 화면에서 잰 글꼴 짝, 크기별 자간·행간, 크기 단계, 줄바꿈, 색 절제, 간격, 아이콘·이미지·도판: 뷰포트별 결과, 수정법, 참고 페이지와의 차이, `craft` 그룹용 evidence와 results를 16 KiB 안에 | probe는 호스트가 실행하고 서버는 그 JSON을 판정합니다. PASS는 값이 기준 범위 안에 있다는 뜻이지 페이지가 아름답다는 뜻이 아닙니다 |
 | **`audit_page_structure`** | 넘겨받은 HTML·CSS에서 일반 금지 패턴과 스타일 전용 금지 항목을 찾아, 위치·관찰값·고른 스타일의 대체 무브와 함께 반환합니다. `productType`을 주면 페이지에 없거나 첫 화면 밖에 있는 필수 요소도 알려 줍니다. `structure` 감사 그룹용 증거와 결과도 만듭니다 | 브라우저가 아니라 선언된 스타일로 판단하며, 결과가 깨끗해도 디자인 통과가 아닙니다 |
 | **`compare_page_revisions`** | 리디자인 전후를 비교해 링크, 폼 필드와 라벨, 선택지, 폼 버튼, 핸들러, 테스트 훅, 스크립트 선택자, 제목, 그림, 랜드마크, 보이는 단어 수, 제품 필수 요소 중 무엇을 유지·문구 변경·삭제했는지 알려 줍니다. 의도한 삭제는 `acknowledged`로 표시합니다. `revisionPreservation` 감사 계획용 증거와 결과도 만듭니다 | 브라우저가 아니라 정적 마크업 비교이며, 스크립트를 실행하거나 스크린샷을 남기지 않습니다 |
 
@@ -601,6 +642,7 @@ webstylebook://design-md/{id}
 webstylebook://workflows/improve-ui · /workflows/new-ui
 webstylebook://typography/pairings · /typography/pairings/{id}
 webstylebook://copy/guide/{locale} · /copy/patterns/{locale}
+webstylebook://craft/guide/{locale} · /craft/probe.js · /craft/probe-playwright.js
 ```
 
 스타일 상세에는 `locale`, `mode`, 기대하는 `revision`을 쿼리로 지정할 수 있습니다. 예: `webstylebook://styles/brutalist-grid?locale=ko&mode=light`. 선택한 언어와 모드 1개의 명세를 반환하며, 지원하지 않는 값·중복 인자·알 수 없는 쿼리 이름은 명확한 오류로 반환합니다.
@@ -620,7 +662,7 @@ webstylebook://copy/guide/{locale} · /copy/patterns/{locale}
 `build-page` · `improve-ui` · `design-product` · `design-screen` · `complete-ui-states` · `redesign-with-style` · `audit-design-direction` · `audit-design-principles` · `audit-ux-principles`
 
 `build-page`는 `product`, `pageRole`, `locale`을 받아 새 페이지 하나를 `start_ui_design`부터
-`audit_page_structure`, `audit_copy`를 거쳐 `validate_design_audit_result`까지 진행합니다.
+`audit_page_structure`, `audit_copy`, `audit_rendered_craft`를 거쳐 `validate_design_audit_result`까지 진행합니다.
 
 `improve-ui`는 기존 화면의 구현·전후 비교 흐름을 시작합니다. 일상적인 재승인 대신 실행을
 막는 정보만 질문합니다. `audit-design-direction`은 명시적인 검토용이며 범위를 생략하면
@@ -709,7 +751,7 @@ viewport·phase·범위 규칙은 validator에 있고 `planHash`에 들어가지
 `scopeExclusions`는 선택 사항이며, result hash는 `scopeExclusions`를 줬을 때만 그것을 포함합니다.
 `includeGroups`에 `structure`를 넣고 `styleId`를 주면,
 plan에 금지 패턴마다 자동 검사가 1개씩 붙고(`styleId`가 없으면 과업 판단을 `manual` 증거로 받는 `shape-observation` 보조 검사가 붙습니다), `productType`을 주면 필수 요소마다 1개씩 더 붙습니다. `audit_page_structure`는 이 검사 id에 맞는 evidence와
-results를 돌려주고, validator는 그대로 받습니다. 선택 그룹 `copy`는 plan의 `locale`에 해당하는 문구 패턴마다 검사를 1개씩 붙이고(`productType`을 주면 보이스 검사도 붙습니다), `audit_copy`가 답합니다. 선택 그룹 `assets`는 글꼴과 이미지 검사를 붙이고(`assets-font-choice`는 `styleId`가 있을 때만), `audit_page_structure`의 `assets.evidence`와 `assets.results`가 답합니다. `revisionPreservation: true`를 주면 plan에는 `compare_page_revisions`가 답하는 `redesign-kept-*` 검사만 들어갑니다. 재검증 가능한 비교를 위해 plan,
+results를 돌려주고, validator는 그대로 받습니다. 선택 그룹 `copy`는 plan의 `locale`에 해당하는 문구 패턴마다 검사를 1개씩 붙이고(`productType`을 주면 보이스 검사도 붙습니다), `audit_copy`가 답합니다. 선택 그룹 `assets`는 글꼴과 이미지 검사를 붙이고(`assets-font-choice`는 `styleId`가 있을 때만), `audit_page_structure`의 `assets.evidence`와 `assets.results`가 답합니다. 선택 그룹 `craft`는 craft 검사 15개를 붙이고 `audit_rendered_craft`가 답합니다. `craft-decoration-purpose`와 `craft-reference-match`에는 스크린샷과 manual 증거가 필요합니다. `revisionPreservation: true`를 주면 plan에는 `compare_page_revisions`가 답하는 `redesign-kept-*` 검사만 들어갑니다. 재검증 가능한 비교를 위해 plan,
 evidence bundle, 정규화된 result의 content-addressed hash도 반환합니다. 이 툴은 artifact를
 직접 열지 않으며 계약 유효성을 디자인 품질 점수로 바꾸지 않습니다.
 

@@ -1,6 +1,7 @@
 import { text, texts } from '../localization.js';
 import type { CatalogRepository } from '../catalog/repository.js';
 import { DESIGN_CONCERNS } from '../types.js';
+import { CRAFT_FOUNDATIONS } from '../foundations/craft.js';
 import type {
   DesignConcern, DesignPrinciple, DesignPrincipleCategory, Lang, UxPhase, UxSurface,
   PrincipleMatchMode,
@@ -46,6 +47,11 @@ export interface DesignPrinciplePlan {
     locale: Lang;
   };
   principles: PlannedDesignPrinciple[];
+  /**
+   * Craft techniques that refine the selected principles, measured on the rendered page by audit_rendered_craft.
+   * Present only when a selected principle has one, so plans without them keep their shape.
+   */
+  craft?: Array<{ foundationId: string; name: string; principleIds: string[]; checks: string[]; resourceUri: string }>;
   coverage: {
     selected: number;
     matching: number;
@@ -81,6 +87,7 @@ const labels: Record<Lang, {
   guidance: string[];
   weakSelectors: (matching: number, total: number) => string;
   strictNoMatches: string;
+  craft: string;
 }> = {
   en: {
     requested: 'requested directly',
@@ -94,6 +101,7 @@ const labels: Record<Lang, {
       'Verify placement with real content, edge cases, and target viewport sizes before treating the composition as complete.',
     ],
     weakSelectors: (matching, total) => `These selectors matched ${matching} of ${total} principles, so they did not narrow the catalog — the returned set reflects relevance ranking, not a targeted filter. Add more specific concerns, or pass explicit principleIds, when you need a precise set.`,
+    craft: 'craft lists the techniques that refine these principles toward a finished look; build with them, then run webstylebook://craft/probe.js in the rendered page and audit_rendered_craft to measure them.',
     strictNoMatches: 'No design principle matched every selector dimension. Keep strict matching and remove only the least relevant selector, or pass explicit principleIds; do not silently treat a ranked union as an exact match.',
   },
   ko: {
@@ -108,6 +116,7 @@ const labels: Record<Lang, {
       '구성이 완성되었다고 판단하기 전에 실제 콘텐츠, 경계 사례, 목표 화면 크기에서 배치를 검증하세요.',
     ],
     weakSelectors: (matching, total) => `이 조건은 원칙 ${total}개 중 ${matching}개와 일치해서 카탈로그를 거의 좁히지 못했습니다. 결과는 필터링이 아니라 관련성 순위에 따른 것입니다. 정확한 집합이 필요하면 더 구체적인 concerns를 넣거나 principleIds를 직접 지정하세요.`,
+    craft: 'craft는 이 원칙을 완성도 있게 다듬는 기술입니다. 이 기술로 만들고, 렌더한 페이지에서 webstylebook://craft/probe.js를 실행한 뒤 audit_rendered_craft로 재세요.',
     strictNoMatches: '모든 조건 차원에 동시에 맞는 디자인 원칙이 없습니다. 엄격 일치를 유지한 채 가장 덜 중요한 조건 하나만 빼거나 principleIds를 직접 지정하세요. 순위 합집합을 정확한 일치처럼 조용히 사용하면 안 됩니다.',
   },
   ja: {
@@ -122,6 +131,7 @@ const labels: Record<Lang, {
       '構成を完成とする前に、実際のコンテンツ、境界ケース、対象画面サイズで配置を検証してください。',
     ],
     weakSelectors: (matching, total) => `この条件は原則${total}件のうち${matching}件に一致し、カタログをほとんど絞り込めていません。返る集合はフィルタではなく関連度の順位によるものです。厳密な集合が必要なら、より具体的なconcernsを加えるか、principleIdsを直接指定してください。`,
+    craft: 'craft はこれらの原則を仕上がりのよい見た目へ磨く技術です。これらで作り、描画したページで webstylebook://craft/probe.js を実行してから audit_rendered_craft で測ります。',
     strictNoMatches: 'すべての条件軸に一致するデザイン原則はありません。厳密一致を保ったまま重要度の最も低い条件だけを外すか、principleIdsを明示してください。順位付き和集合を完全一致として黙って扱わないでください。',
   },
 };
@@ -289,6 +299,17 @@ export function planDesignPrinciples(
     guidance.unshift(labels[locale].strictNoMatches);
   }
 
+  const principles = matching.slice(0, limit).map((item) => materialize(item, locale, repo));
+  const selectedIds = new Set(principles.map((principle) => principle.id));
+  const craft = CRAFT_FOUNDATIONS
+    .map((entry) => ({ entry, principleIds: entry.relatedPrincipleIds.filter((id) => selectedIds.has(id)) }))
+    .filter(({ principleIds: ids }) => ids.length)
+    .map(({ entry, principleIds: ids }) => ({
+      foundationId: entry.id, name: text(entry.name, locale), principleIds: ids, checks: [...(entry.checks ?? [])],
+      resourceUri: `webstylebook://foundations/${entry.id}${locale === 'en' ? '' : `?locale=${locale}`}`,
+    }));
+  if (craft.length) guidance.push(labels[locale].craft);
+
   return {
     query: {
       principleIds,
@@ -299,7 +320,8 @@ export function planDesignPrinciples(
       limit,
       locale,
     },
-    principles: matching.slice(0, limit).map((item) => materialize(item, locale, repo)),
+    principles,
+    ...(craft.length ? { craft } : {}),
     coverage: {
       selected: Math.min(matching.length, limit),
       matching: matching.length,

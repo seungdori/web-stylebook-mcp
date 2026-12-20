@@ -20,7 +20,7 @@
 pass of the `web-stylebook-design` skill, run by Claude Opus 5.5 with no human edits. Fictional
 data. [How it was made, what was measured, and what it does not show →](./docs/demo/README.md)</sub>
 
-- **It knows design.** It bundles 24 researched foundations with 30 attributed sources, 25
+- **It knows design.** It bundles 31 researched foundations with 45 attributed sources, 25
   interface principles, 23 UX principles, 48 visual directions and 520 real-world references. Each
   rule says when it applies, when it does not, and how to check the result.
 - **It makes the agent finish the job.** The agent captures the page, plans, edits the real source,
@@ -159,8 +159,9 @@ reason, the checks that ran, and what was not verified.
 
 For a new page, describe the product instead, for example *"a landing page for a payments API"*.
 The agent calls `start_ui_design` for the direction, page structure, fonts, photo plan and copy
-brief, and `compose_design_tokens` if it needs a theme. After building, `audit_page_structure` and
-`audit_copy` check the page, and `validate_design_audit_result` records the checks.
+brief, and `compose_design_tokens` if it needs a theme. After building, `audit_page_structure`,
+`audit_copy` and `audit_rendered_craft` check the page, and `validate_design_audit_result` records
+the checks.
 
 If you ask for a review only, the agent audits and reports without editing anything.
 
@@ -182,7 +183,7 @@ npx -y web-stylebook-mcp call get_design_improvement_plan --input plan-args.json
 | For | Tools |
 |---|---|
 | Improving an existing UI | `get_design_improvement_plan`, `compare_page_revisions`, `validate_design_improvement_result` |
-| Reviewing | `get_design_audit_plan`, `audit_page_structure`, `audit_copy`, `validate_design_audit_result` |
+| Reviewing | `get_design_audit_plan`, `audit_page_structure`, `audit_copy`, `audit_rendered_craft`, `validate_design_audit_result` |
 | Choosing a direction | `start_ui_design`, `recommend_design_direction`, `compare_design_directions`, `search_design_references`, `get_design_reference` |
 | Principles and states | `get_design_principle_plan`, `get_ux_principle_plan`, `get_ui_state_plan` |
 | Building | `compose_design_tokens` (JSON, CSS variables, Tailwind, TypeScript or DESIGN.md) |

@@ -51,6 +51,12 @@ semantic-inventory comparisons can provide preservation evidence when HTML/CSS i
 For a DOM UI, save `compare_page_revisions` output and its separate audit-contract validation as
 preservation evidence. Do not treat those static checks as visual or interaction results.
 
+When the request is about look and finish (type, line breaks, color, spacing, assets), run the craft
+probe (`webstylebook://craft/probe.js`) on the before and the after page under the same conditions and
+save both `audit_rendered_craft` results as visual evidence. Report them as measured conventions: a
+value that moves into its band supports a gain, but it does not prove the page looks better, and the
+user's judgement of the side-by-side comparison wins.
+
 Checks use `pass`, `fail`, `not-verified`, `not-applicable`. Only behavior and build can be marked
 not applicable, with a concrete summary and evidence (for example a truly static, noninteractive
 surface). Visual comparison, preservation and affected accessibility still apply to static UI.
