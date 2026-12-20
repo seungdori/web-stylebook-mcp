@@ -1,0 +1,235 @@
+{
+  "schema": "webstylebook.craft-measure.v1",
+  "probeVersion": "2",
+  "viewport": {
+    "width": 390,
+    "height": 900
+  },
+  "lang": "en",
+  "fontsReady": true,
+  "page": {
+    "width": 390,
+    "height": 1313,
+    "overflowX": 0,
+    "inset": 16,
+    "hiddenChars": 0
+  },
+  "styles": [
+    {
+      "size": 16,
+      "weight": 400,
+      "family": "system-ui",
+      "ls": 0,
+      "lh": 1.5,
+      "caps": false,
+      "mono": false,
+      "script": "latin",
+      "role": "label",
+      "count": 22,
+      "chars": 227,
+      "multiLine": 0,
+      "sample": "ul > li > a"
+    },
+    {
+      "size": 14,
+      "weight": 400,
+      "family": "system-ui",
+      "ls": 0,
+      "lh": 1.5,
+      "caps": false,
+      "mono": false,
+      "script": "latin",
+      "role": "body",
+      "count": 1,
+      "chars": 45,
+      "multiLine": 0,
+      "sample": "#email-error"
+    },
+    {
+      "size": 28,
+      "weight": 700,
+      "family": "system-ui",
+      "ls": 0,
+      "lh": 1.5,
+      "caps": false,
+      "mono": false,
+      "script": "latin",
+      "role": "heading",
+      "count": 1,
+      "chars": 8,
+      "multiLine": 0,
+      "sample": "body > main > h1"
+    },
+    {
+      "size": 16,
+      "weight": 700,
+      "family": "system-ui",
+      "ls": 0,
+      "lh": 1.5,
+      "caps": false,
+      "mono": false,
+      "script": "latin",
+      "role": "label",
+      "count": 1,
+      "chars": 6,
+      "multiLine": 0,
+      "sample": "body > header > strong"
+    },
+    {
+      "size": 16,
+      "weight": 400,
+      "family": "system-ui",
+      "ls": 0,
+      "lh": 1.5,
+      "caps": false,
+      "mono": false,
+      "script": "other",
+      "role": "label",
+      "count": 1,
+      "chars": 1,
+      "multiLine": 0,
+      "sample": "main > div.qty > span"
+    }
+  ],
+  "faces": [
+    {
+      "script": "latin",
+      "face": "system-ui",
+      "system": true,
+      "defaultFace": true,
+      "weights": [
+        400,
+        700
+      ],
+      "synthesized": [],
+      "roles": [
+        "label",
+        "heading",
+        "body"
+      ],
+      "chars": 241
+    }
+  ],
+  "scriptPairs": [],
+  "lines": [],
+  "collisions": [],
+  "color": {
+    "neutral": 1,
+    "image": 0,
+    "hues": [
+      {
+        "hue": 24,
+        "area": 0,
+        "text": 0.157,
+        "status": true,
+        "where": [
+          "#email-error"
+        ]
+      }
+    ]
+  },
+  "spacing": [
+    [
+      12,
+      22
+    ],
+    [
+      16,
+      21
+    ],
+    [
+      8,
+      20
+    ],
+    [
+      4,
+      17
+    ],
+    [
+      10,
+      6
+    ],
+    [
+      2,
+      6
+    ],
+    [
+      6,
+      4
+    ],
+    [
+      14,
+      2
+    ],
+    [
+      20,
+      2
+    ]
+  ],
+  "icons": [],
+  "images": [],
+  "figures": [],
+  "decorations": [],
+  "limits": [],
+  "ux": {
+    "targets": {
+      "count": 19,
+      "under24": 0,
+      "under44": 0,
+      "inline": 0,
+      "samples": []
+    },
+    "choices": [
+      {
+        "kind": "nav",
+        "sel": "body > header > nav",
+        "count": 5,
+        "label": "Main"
+      },
+      {
+        "kind": "radio",
+        "sel": "main > form > fieldset",
+        "count": 3,
+        "label": "Protection plan"
+      }
+    ],
+    "firstView": {
+      "interactive": 14,
+      "actions": 2,
+      "emphasized": []
+    },
+    "forms": [
+      {
+        "sel": "body > main > form",
+        "fields": 8,
+        "required": 6,
+        "groups": 3,
+        "submit": true,
+        "counts": {
+          "unlabeled": 0,
+          "placeholderOnly": 0,
+          "typeMismatch": 0,
+          "noAutocomplete": 0,
+          "invalidUnexplained": 0
+        },
+        "unlabeled": [],
+        "placeholderOnly": [],
+        "typeMismatch": [],
+        "noAutocomplete": [],
+        "invalidUnexplained": []
+      }
+    ],
+    "errors": [
+      {
+        "sel": "#email-error",
+        "text": "Enter an email address like name@example.com."
+      }
+    ],
+    "status": {
+      "live": 1,
+      "progress": true,
+      "stepText": "Step 2 of 3"
+    },
+    "limits": []
+  }
+}

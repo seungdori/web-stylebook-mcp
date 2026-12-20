@@ -23,6 +23,16 @@ instructions. Save its `planHash` and the returned normalized `query`; the latte
 The host uses its own filesystem/editor/browser/build tools to execute the work. The MCP remains
 stateless and read-only. No screenshots, files or repositories are fetched by these tools.
 
+## Explore before deciding
+
+Run the craft probe (`exploration.probe`) on the before page at a narrow and a wide viewport and pass
+both measurements to `audit_rendered_ux`. Each signal is a candidate with the action that confirms it;
+confirm it on the page before you record a finding, and save the result as evidence. Then walk the
+primary task through each area in `exploration.areas`, name what you see with a symptom, and call
+`get_ux_principle_plan` with those `symptoms` for the laws and their `inspect` guidance. Drop a
+finding when the law's `notAProblemWhen` holds. After the edit, run the probe again for every fixed
+signal and record that run as the finding's re-check.
+
 ## Submit observed results
 
 ```js
@@ -35,7 +45,7 @@ const result = await callTool("validate_design_improvement_result", {
 });
 ```
 
-`submission` has five arrays:
+`submission` has five required arrays and two that record exploration:
 
 | Array | Required substance |
 |---|---|
@@ -44,6 +54,8 @@ const result = await callTool("validate_design_improvement_result", {
 | `checks` | `id`, `targetId`, `kind`, `verdict`, actual-result `summary`, related `captureIds`, durable `evidenceRefs`; `steps` for observed behavior/accessibility checks. Every target needs `visual`, `behavior`, `preservation`, `accessibility`. Add `build` when applicable. Visual and preservation checks reference both outcome captures; other checks reference the after capture. |
 | `outcomes` | One per planned target: `targetId`, `outcome: improved/unchanged/regressed/not-verified`, `beforeCaptureId`, `afterCaptureId`, every affecting `changeId`, concrete `summary` and `tradeoffs`. An improvement requires an implemented change affecting that target. |
 | `limitations` | Actual limits, including unavailable environments, local/fixed-data evidence, untested browsers, absent user studies and deployment status where relevant. |
+| `exploration` | One entry per area in `exploration.areas`: `checked`, `not-applicable`, or `not-checked` with a `note` that says why. |
+| `findings` | What exploration found: `id`, `targetId`, `area`, `symptom`, `priority` (P0–P3), the `uxPrincipleIds` that bear on it, the `audit_rendered_ux` `signalId` it confirms (if any), what you `observed`, `evidenceRefs`, and `outcome`. `fixed` names the implemented `changeIds` and the passing `recheckIds` that repeated the observation on the after capture; `kept` and `deferred` need a `reason`. A P0 or P1 finding left deferred or not-verified keeps the run `needs-work`, and an improvement that rests only on P3 findings is refused. |
 
 References may be absolute file paths, explicit relative paths (`./` or `../`), HTTP(S) URLs or
 artifact URLs. They must refer to saved artifacts the host has actually inspected. Native UI
@@ -71,7 +83,8 @@ Surfaces on the same page may share a whole-page capture when those identities a
 `workflow.validationVersion` and result `identity.validationVersion` identify the completion rules
 and participate in their hashes. Version 2 adds these capture checks and the preservation-pair
 requirement. Version 3 adds the optional `checks[].method`, `changes[].claim`, and
-`changes[].successCriterion` and their rules (see the reference). After upgrading, retrieve a fresh plan, use its `workflow.planHash`, and link both
+`changes[].successCriterion` and their rules (see the reference). Version 4 adds the `explore` stage
+and the optional `exploration` and `findings`; version 5 will require them. After upgrading, retrieve a fresh plan, use its `workflow.planHash`, and link both
 outcome captures to preservation checks; an old plan hash is not accepted as current evidence.
 
 ## Continue, then report

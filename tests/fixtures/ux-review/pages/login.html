@@ -1,0 +1,11 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sign in</title>
+<style>body{font:16px system-ui;margin:0;background:#fff;color:#111}main{max-width:380px;margin:64px auto;padding:0 16px}label{display:block;margin:16px 0 4px;font-weight:600}input[type=email],input[type=password]{width:100%;box-sizing:border-box;padding:12px;border:1px solid #888;border-radius:6px;font:inherit}button{margin-top:20px;width:100%;padding:12px;background:#2152d9;color:#fff;border:0;border-radius:6px;font:inherit}.row{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:14px}.sso{background:#fff;color:#111;border:1px solid #888}a{color:#2152d9}</style></head>
+<body><main><h1>Sign in</h1>
+<form action="/login" method="post">
+<label for="email">Email</label><input id="email" name="email" type="email" autocomplete="username" required>
+<label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required>
+<div class="row"><label style="display:inline;margin:0;font-weight:400"><input type="checkbox" name="remember"> Remember me</label><a href="/forgot">Forgot password?</a></div>
+<button type="submit">Sign in</button>
+<button type="button" class="sso">Continue with Google</button>
+</form>
+<p>New here? <a href="/signup">Create an account</a></p></main></body></html>

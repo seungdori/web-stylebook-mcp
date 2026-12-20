@@ -1,3 +1,5 @@
+import type { UxMeasurement } from '../ux/types.js';
+
 /** What the craft probe returns for one rendered viewport (webstylebook://craft/probe.js). */
 export const CRAFT_MEASURE_SCHEMA = 'webstylebook.craft-measure.v1';
 
@@ -120,4 +122,6 @@ export interface CraftMeasurement {
   decorations: Array<{ sel: string; w: number; h: number; kind: 'aria-hidden' | 'empty-alt' | 'presentation' | 'background' }>;
   /** Parts the probe could not finish, for example a cap reached. */
   limits: string[];
+  /** Probe 2 and later: what the page offers to act on, for audit_rendered_ux. */
+  ux?: UxMeasurement;
 }

@@ -17,6 +17,15 @@ const stages = [
     tools: ['get_design_improvement_plan'],
   },
   {
+    id: 'explore',
+    instruction: L(
+      'Explore before deciding. Run the probe (exploration.probe) on the rendered page at a narrow and a wide viewport and call audit_rendered_ux. Walk the primary task through every area in exploration.areas, doing what each says, and confirm each signal on the page. Record what blocks or slows the task as findings: a symptom, the laws get_ux_principle_plan returns for it, a priority (P0–P3) and evidence. Check each law\'s inspect.notAProblemWhen before calling it a problem. Mark every area checked, not-applicable or not-checked with a reason. Fix P0 and P1 first; P3 is visual finish, not a UX improvement.',
+      '수정을 정하기 전에 탐색합니다. 렌더된 페이지의 좁은 화면과 넓은 화면에서 측정 스크립트(exploration.probe)를 실행하고 audit_rendered_ux를 호출합니다. exploration.areas의 모든 영역에서 각 항목이 말하는 대로 주된 과업을 수행하고, 신호마다 페이지에서 확인합니다. 과업을 막거나 느리게 하는 것을 발견 항목으로 기록합니다: 증상, get_ux_principle_plan이 그 증상에 돌려준 법칙, 우선순위(P0~P3), 증거. 문제라고 판단하기 전에 법칙의 inspect.notAProblemWhen을 확인합니다. 모든 영역을 checked, not-applicable, 또는 이유를 적은 not-checked로 표시합니다. P0과 P1을 먼저 고칩니다. P3은 시각적 완성도이며 UX 개선이 아닙니다.',
+      '修正を決める前に探索します。描画されたページの狭い画面と広い画面で測定スクリプト(exploration.probe)を実行し、audit_rendered_uxを呼びます。exploration.areasの全領域で各項目の指示どおりに主なタスクを行い、シグナルごとにページで確認します。タスクを妨げる・遅くするものを発見事項として記録します: 症状、get_ux_principle_planがその症状に返した法則、優先度(P0〜P3)、証拠。問題と判断する前に法則のinspect.notAProblemWhenを確認します。全領域をchecked、not-applicable、または理由付きのnot-checkedで示します。P0とP1を先に直します。P3は見た目の仕上げで、UX改善ではありません。',
+    ),
+    tools: ['audit_rendered_ux', 'get_ux_principle_plan', 'get_ui_state_plan'],
+  },
+  {
     id: 'decide',
     instruction: L(
       'Use the selected foundations to connect an observed task obstacle to a conditional remedy and an observable success check. Record baseline strengths in context.constraints and compare each gain against losses in group membership, useful visible information, continuity and reading comfort. Keep the original as a valid alternative. Consider counterexamples, working behavior and product identity. Prioritize task completion, information hierarchy and legibility before decoration. Do not force a new style, wider spacing, fewer cards or a font change without evidence. Retrieve omitted relevant foundations as needed; for look and finish (type pairing, tracking and leading, size steps, line breaks, color and spacing, assets), retrieve category craft.',

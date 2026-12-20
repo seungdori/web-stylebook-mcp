@@ -77,16 +77,28 @@ API 키 없음. 모델 호출 없음. 네트워크 없음. 프로젝트 파일�
 `category`·`foundationIds`로 좁힐 수 있고 필터 간에는 AND, 관심사 내부에는 OR를 적용합니다.
 목록은 `webstylebook://foundations`에서 볼 수 있습니다.
 
+수정을 정하기 전에 탐색합니다(`explore` 단계). 계획의 `exploration`은 주된 과업을 직접 해 볼 8개 영역
+(첫 화면, 위계, 메뉴와 이동, 입력, 상태, 좁은 화면, 키보드, 반복 사용), 우선순위 P0~P3, 본 것을 부를
+증상 목록, 먼저 찾아볼 UX 법칙 최대 6개를 줍니다. 법칙마다 `inspect`가 붙습니다. 물어볼 질문,
+에이전트가 직접 할 수 있는 확인, 조사로만 답할 수 있는 확인, 법칙을 적용하지 않는 경우입니다.
+좁은 화면과 넓은 화면에서 craft probe(probe 2는 UX도 잽니다)를 실행해 **`audit_rendered_ux`**에
+넘기세요. 24×24px보다 작은 대상, 선택지가 많은 결정, 서로 경쟁하는 채워진 버튼, 이름 없는 필드,
+고치는 방법을 말하지 않는 오류 같은 후보를 돌려줍니다. 후보마다 증상, 법칙, 확인할 행동이 붙습니다.
+`get_ux_principle_plan`에 `symptoms`를 주면 관찰한 증상과 관련된 법칙을 먼저 고릅니다. P3은
+시각적 완성도이며, 그것만으로는 UX 개선이 아닙니다.
+
 수정 후 **`validate_design_improvement_result`**에 `plan`(`get_design_improvement_plan`에 보낸
 입력 그대로), `expectedPlanHash`(반환된 `workflow.planHash`), 그리고 실제 캡처·변경 파일과 diff·
-관찰한 검사·대상별 결과·한계를 담은 `submission`을 제출합니다.
+관찰한 검사·대상별 결과·한계를 담은 `submission`을 제출합니다. 탐색에서 찾은 것(`findings`)과
+살펴본 영역(`exploration`)도 함께 넣으세요. 발견 항목마다 증상, 법칙, 우선순위, 결과를 적고, `fixed`는
+구현한 변경과 통과한 재확인이 있어야 합니다. 둘은 검증 버전 4에서는 선택이고(빼면 이 규칙들을 적용하지 않습니다) 버전 5부터 필수입니다.
 
 ```jsonc
 // → validate_design_improvement_result
 {
   "plan": { "surface": "data-table", "concerns": ["scanability", "focus", "consistency"], "context": { … } },
   "expectedPlanHash": "sha256:…",
-  "submission": { "captures": […], "changes": […], "checks": […], "outcomes": […], "limitations": […] }
+  "submission": { "captures": […], "changes": […], "checks": […], "outcomes": […], "limitations": […], "exploration": […], "findings": […] }
 }
 ```
 
@@ -400,7 +412,8 @@ craft 기술을 알려 주고, `get_design_improvement_plan`은 `category: "craf
 flowchart LR
     A[기존 UI + 사용자 과업] --> B[호스트가 원본 캡처]
     B --> C[get_design_improvement_plan]
-    C --> D[호스트가 실제 수정·검증]
+    C --> X[호스트가 탐색: probe, audit_rendered_ux, 직접 해 보기]
+    X --> D[호스트가 실제 수정·검증]
     D --> E[validate_design_improvement_result]
     E -->|needs-work| D
     E -->|complete / no-change| F[전후 비교·결과 보고]
@@ -548,13 +561,14 @@ and `audit_copy` on the rendered page, then `audit_rendered_craft` with the craf
 | **`search_design_references`** | 실제 디자인 레퍼런스를 텍스트·카테고리·태그로 제한 검색하고 간결한 다국어 관찰 결과 제공 | 스크린샷이나 브랜드 자산 복제가 아니라 출처가 붙은 연구 요약을 반환합니다 |
 | **`get_design_reference`** | 팔레트·레이아웃·인터랙션·모션 관찰, 정규화 토큰, 원본 리비전, 출처와 권리 고지를 포함한 레퍼런스 1건 | 원 사이트 카피·서체·스크린샷·시각 정체성의 권리는 각 권리자에게 있습니다 |
 | **`get_design_principle_plan`** | 시각적 관심사·화면·설계 단계·원칙 ID로 고른 배치/적용/검증 계획 — 가능한 경우 출처 링크 포함 | 제작 원칙은 경험 법칙이나 고정 레시피가 아니라 검증 가능한 점검 질문입니다 |
-| **`get_ux_principle_plan`** | 결과 목표·화면·설계 단계·원칙 ID로 고른 적용/검증 계획 — 질문·주의점·근거 신뢰도·참고 링크 포함 | 원칙은 보편 법칙이나 사용자 조사의 대체물이 아니라 맥락별 점검 질문입니다 |
+| **`get_ux_principle_plan`** | 관찰한 증상·결과 목표·화면·설계 단계·원칙 ID로 고른 적용/검증 계획 — 질문·주의점·근거 신뢰도·참고 링크와 `inspect`(실제 페이지에서 법칙을 찾는 방법) 포함 | 원칙은 보편 법칙이나 사용자 조사의 대체물이 아니라 맥락별 점검 질문입니다 |
 | **`get_ui_state_plan`** | 표면(데이터 테이블·폼·체크아웃·채팅·개발자 콘솔)의 필수/권장/도메인 UI 상태 — 트리거·표시 필수·금지·접근성·모션 | 에이전트가 잊는 상태까지: 빈·에러·로딩·엣지 |
 | **`compose_design_tokens`** | 역할 기반 토큰을 `json` / `css-variables` / `tailwind` / `typescript`로 출력하거나 `DESIGN.md` 파일 하나(`design-md`)로 내보내며, 공통 시각 명세를 선택하면 스타일 원본과 편집값을 보존 | 명세에 작성된 색상 모드를 사용하며, 명시적으로 수락한 대비 수정만 적용합니다 |
 | **`get_design_audit_plan`** | 안정적인 검사 ID·심각도·적용 조건·필요 증거·수정 방향·사용자용 콘텐츠 검사·선택 원칙 검사·UI 상태 범위를 담은 다국어 감사 계획 | 프로젝트를 실제로 봤다고 가장하지 않으며, 증거가 없으면 `PASS`가 아니라 `NOT_VERIFIED`입니다 |
 | **`validate_design_audit_result`** | plan query·대상 행렬·지속 가능한 증거 참조·검사/대상별 판정을 검증하고 정규화 판정과 안정 hash를 반환 | 범위와 증거 정합성을 검증할 뿐 시각 품질을 판정하지 않으며, `valid: true`는 전체 디자인 통과가 아닙니다 |
 | **`audit_copy`** | 페이지의 보이는 텍스트(또는 일반 텍스트)에서 찾은 템플릿 문구와 출처 없는 주장을 selector나 줄, 일치한 문구, 고칠 방향과 함께 줍니다. `productType`을 주면 보이스의 존댓말 체계와 문장 길이도 봅니다. `copy` 그룹의 evidence와 results를 16 KiB 안에 줍니다 | 독해가 아니라 패턴 검사입니다. 템플릿 문구는 판단하기 전까지 관찰이고, 깨끗한 결과가 좋은 문구라는 뜻은 아닙니다 |
 | **`audit_rendered_craft`** | craft probe가 렌더한 화면에서 잰 글꼴 짝, 크기별 자간·행간, 크기 단계, 줄바꿈, 색 절제, 간격, 아이콘·이미지·도판: 뷰포트별 결과, 수정법, 참고 페이지와의 차이, `craft` 그룹용 evidence와 results를 16 KiB 안에 | probe는 호스트가 실행하고 서버는 그 JSON을 판정합니다. PASS는 값이 기준 범위 안에 있다는 뜻이지 페이지가 아름답다는 뜻이 아닙니다 |
+| **`audit_rendered_ux`** | craft probe(probe 2)가 렌더한 화면에서 잰 UX 법칙 후보: 여백 없이 24×24px보다 작은 대상(WCAG 2.5.8), 선택지가 많은 결정, 첫 화면에서 경쟁하는 채워진 버튼, 이름이 없거나 placeholder뿐인 필드, 묶지 않은 긴 폼, 이메일·전화·URL을 받는 텍스트 필드, 빠진 autocomplete, 연결되지 않았거나 막연한 오류 — 후보마다 증상, 법칙, 우선순위 힌트, 확인할 행동 | 판정이 아니라 후보입니다. 에이전트가 페이지에서 하나씩 확인합니다. 제출 후 상태, 키보드, 응답 시간은 직접 해 봐야 합니다 |
 | **`audit_page_structure`** | 넘겨받은 HTML·CSS에서 일반 금지 패턴과 스타일 전용 금지 항목을 찾아, 위치·관찰값·고른 스타일의 대체 무브와 함께 반환합니다. `productType`을 주면 페이지에 없거나 첫 화면 밖에 있는 필수 요소도 알려 줍니다. `structure` 감사 그룹용 증거와 결과도 만듭니다 | 브라우저가 아니라 선언된 스타일로 판단하며, 결과가 깨끗해도 디자인 통과가 아닙니다 |
 | **`compare_page_revisions`** | 리디자인 전후를 비교해 링크, 폼 필드와 라벨, 선택지, 폼 버튼, 핸들러, 테스트 훅, 스크립트 선택자, 제목, 그림, 랜드마크, 보이는 단어 수, 제품 필수 요소 중 무엇을 유지·문구 변경·삭제했는지 알려 줍니다. 의도한 삭제는 `acknowledged`로 표시합니다. `revisionPreservation` 감사 계획용 증거와 결과도 만듭니다 | 브라우저가 아니라 정적 마크업 비교이며, 스크립트를 실행하거나 스크린샷을 남기지 않습니다 |
 

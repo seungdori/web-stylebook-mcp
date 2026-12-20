@@ -97,21 +97,36 @@ for (const locale of ['en', 'ko', 'ja']) for (const pageRole of [undefined, ...P
   if (bytes > craftMaximum.bytes) craftMaximum = { bytes, locale, pageRole: pageRole ?? '' };
 }
 const craftAuditMs = (performance.now() - craftBegan) / craftCalls;
+// audit_rendered_ux: the whole MCP tool result for the checkout fixture with every planted defect at both widths
+// (tests/fixtures/ux), for every language and surface and none.
+const { auditRenderedUx, renderUxAudit, UX_AUDIT_BUDGET_BYTES } = await import('../dist/ux/audit.js');
+const uxPages = ['checkout-defects-390', 'checkout-defects-1440'].map((name) => JSON.parse(readFileSync(new URL(`../tests/fixtures/ux/${name}.json`, import.meta.url), 'utf8')));
+let uxMaximum = { bytes: 0, locale: '', surface: '' };
+let uxCalls = 0;
+const uxBegan = performance.now();
+for (const locale of ['en', 'ko', 'ja']) for (const surface of [undefined, ...repo.listSurfaces().map((entry) => entry.id)]) {
+  const result = auditRenderedUx({ measurements: uxPages, locale, ...(surface ? { surface } : {}) });
+  const bytes = Buffer.byteLength(JSON.stringify(ok(result, renderUxAudit(result))));
+  uxCalls++;
+  if (bytes > uxMaximum.bytes) uxMaximum = { bytes, locale, surface: surface ?? '' };
+}
+const uxAuditMs = (performance.now() - uxBegan) / uxCalls;
 const packed = JSON.parse(execFileSync('npm', ['pack', '--dry-run', '--json'], { encoding: 'utf8' }))[0];
 const report = {
   schema: 'webstylebook.visual-benchmark.v1', runtime: process.version, platform: process.platform,
   catalogHash: repo.contentHash, visualHash: repo.visualContractMetadata.contentHash,
   startupMs, firstContractCallMs, warmContractCallMs, warmLegacyCallMs,
-  measurement: 'composeDesignTokens return object, excluding the MCP text fallback and envelope; start_ui_design, audit_copy, audit_page_structure and audit_rendered_craft whole MCP tool result',
+  measurement: 'composeDesignTokens return object, excluding the MCP text fallback and envelope; start_ui_design, audit_copy, audit_page_structure, audit_rendered_craft and audit_rendered_ux whole MCP tool result',
   maximumSelectedComposedJsonResult: maximum,
   maximumStartUiDesignToolResult: { ...startMaximum, calls: startCalls, warmCallMs: startUiDesignMs },
   maximumAuditCopyToolResult: { ...copyMaximum, calls: copyCalls, warmCallMs: auditCopyMs },
   maximumAuditPageStructureToolResult: { ...structureMaximum, calls: structureCalls, warmCallMs: structureAuditMs },
   maximumAuditRenderedCraftToolResult: { ...craftMaximum, calls: craftCalls, warmCallMs: craftAuditMs },
+  maximumAuditRenderedUxToolResult: { ...uxMaximum, calls: uxCalls, warmCallMs: uxAuditMs },
   visualArtifactBytes: statSync(new URL('../generated/visual-contracts.v1.json', import.meta.url)).size,
   catalogBytes: statSync(new URL('../generated/catalog.v1.json', import.meta.url)).size,
   packageBytes: packed.size, packageUnpackedBytes: packed.unpackedSize,
-  budgets: { selectedComposedJsonResultBytes: 48 * 1024, startUiDesignToolResultBytes: START_UI_DESIGN_BUDGET_BYTES, auditCopyToolResultBytes: COPY_AUDIT_BUDGET_BYTES, auditPageStructureToolResultBytes: STRUCTURE_AUDIT_BUDGET_BYTES, auditRenderedCraftToolResultBytes: CRAFT_AUDIT_BUDGET_BYTES, visualArtifactBytes: 1024 * 1024, packageBytes: 1536 * 1024 },
+  budgets: { selectedComposedJsonResultBytes: 48 * 1024, startUiDesignToolResultBytes: START_UI_DESIGN_BUDGET_BYTES, auditCopyToolResultBytes: COPY_AUDIT_BUDGET_BYTES, auditPageStructureToolResultBytes: STRUCTURE_AUDIT_BUDGET_BYTES, auditRenderedCraftToolResultBytes: CRAFT_AUDIT_BUDGET_BYTES, auditRenderedUxToolResultBytes: UX_AUDIT_BUDGET_BYTES, visualArtifactBytes: 1024 * 1024, packageBytes: 1536 * 1024 },
 };
 process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
-if (maximum.bytes > report.budgets.selectedComposedJsonResultBytes || startMaximum.bytes > report.budgets.startUiDesignToolResultBytes || copyMaximum.bytes > report.budgets.auditCopyToolResultBytes || structureMaximum.bytes > report.budgets.auditPageStructureToolResultBytes || craftMaximum.bytes > report.budgets.auditRenderedCraftToolResultBytes || report.visualArtifactBytes > report.budgets.visualArtifactBytes || report.packageBytes > report.budgets.packageBytes) process.exitCode = 1;
+if (maximum.bytes > report.budgets.selectedComposedJsonResultBytes || startMaximum.bytes > report.budgets.startUiDesignToolResultBytes || copyMaximum.bytes > report.budgets.auditCopyToolResultBytes || structureMaximum.bytes > report.budgets.auditPageStructureToolResultBytes || craftMaximum.bytes > report.budgets.auditRenderedCraftToolResultBytes || uxMaximum.bytes > report.budgets.auditRenderedUxToolResultBytes || report.visualArtifactBytes > report.budgets.visualArtifactBytes || report.packageBytes > report.budgets.packageBytes) process.exitCode = 1;

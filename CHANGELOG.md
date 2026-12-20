@@ -6,6 +6,30 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `audit_rendered_ux` finds UX-law candidates on the rendered page from the craft probe: targets under
+  24×24 px, decisions with many options, competing filled actions, unnamed or placeholder-only fields,
+  long ungrouped forms, text fields for email, phone or URL, missing autocomplete, and errors that are
+  not tied to their field or do not say how to fix. Each candidate names its symptom, the UX laws behind
+  it, a priority hint and the action that confirms it.
+- An `explore` stage in the improvement workflow, between the before capture and the decision. The plan's
+  new `exploration` lists eight areas to walk the task through, priorities P0–P3, symptoms, and up to six
+  UX laws to look for first.
+- `get_ux_principle_plan` takes `symptoms` (what you saw on the page) and ranks the laws that bear on
+  them. Each returned law carries `inspect`: the question to ask, the checks an agent can run, the checks
+  only research answers, and when the law does not apply.
+- `validate_design_improvement_result` accepts `findings` and `exploration`. A fixed finding needs an
+  implemented change and a passing re-check, a P0 or P1 finding left open keeps the run `needs-work`, and
+  an improvement that rests only on visual finish (P3) is refused. Both are optional now and will be
+  required in the next validation version; until then a run without `findings` skips these rules.
+
+### Changed
+
+- Improvement validation version 4: improvement plan hashes change.
+- Craft probe 2 also measures UX (`measurement.ux`). `audit_rendered_craft` accepts measurements from
+  probe 1 and 2.
+
 ## [0.26.0] — 2026-12-20
 
 ### Added

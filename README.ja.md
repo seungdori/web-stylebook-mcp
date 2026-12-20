@@ -142,9 +142,12 @@ Windsurf と Claude Desktop の設定は[リファレンス](./docs/reference.ja
 
 > ダッシュボードを改善して、オンコール担当者が問題のある箇所を真っ先に確認できるようにしてください。
 
-エージェントはページをキャプチャして `get_design_improvement_plan` を呼び出します。次にコードを編集し、
+エージェントはページをキャプチャして `get_design_improvement_plan` を呼び出します。何かを変える前に、まず探索します。
+`audit_rendered_ux` でページを測り、小さすぎる操作対象、選択肢の多すぎる判断、競合するボタン、名前のない入力欄、
+直し方を示さないエラーを見つけます。狭い画面、キーボード、エラー状態など 8 つの領域で主なタスクを実際に行い、
+見つけた問題の UX 法則を `get_ux_principle_plan` で確認します。次にタスクを最も妨げる問題から直し、
 `compare_page_revisions` で既存の要素が保たれたかを確認したうえで、`validate_design_improvement_result` で締めくくります。
-変更前後のスクリーンショット、変更ごとの理由、実行した確認、未検証の項目が得られます。
+変更前後のスクリーンショット、発見事項と関連する法則・対応結果、変更ごとの理由、実行した確認、未検証の項目が得られます。
 
 新しいページの場合は、代わりに製品を説明してください。例えば *「決済 API のランディングページ」* のように書きます。
 エージェントは `start_ui_design` で方向性、ページの構成、フォント、写真の計画、文言の指針を受け取り、
@@ -170,7 +173,7 @@ npx -y web-stylebook-mcp call get_design_improvement_plan --input plan-args.json
 
 | 用途 | ツール |
 |---|---|
-| 既存 UI の改善 | `get_design_improvement_plan`, `compare_page_revisions`, `validate_design_improvement_result` |
+| 既存 UI の改善 | `get_design_improvement_plan`, `audit_rendered_ux`, `compare_page_revisions`, `validate_design_improvement_result` |
 | レビュー | `get_design_audit_plan`, `audit_page_structure`, `audit_copy`, `audit_rendered_craft`, `validate_design_audit_result` |
 | 方向性の選択 | `start_ui_design`, `recommend_design_direction`, `compare_design_directions`, `search_design_references`, `get_design_reference` |
 | 原則と状態 | `get_design_principle_plan`, `get_ux_principle_plan`, `get_ui_state_plan` |

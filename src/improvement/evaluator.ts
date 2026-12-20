@@ -1,8 +1,11 @@
 import { stableHashOf } from '../catalog/stable-hash.js';
 import { FOUNDATIONS } from '../foundations/catalog.js';
-import { planDesignImprovement } from '../foundations/planner.js';
-import type { FoundationPlanInput } from '../foundations/types.js';
-import { IMPROVEMENT_CHECKS, IMPROVEMENT_VALIDATION_VERSION, improvementSubmissionSchema, type ImprovementContext, type ImprovementSubmission } from './schema.js';
+import { bundledCatalog, planDesignImprovement } from '../foundations/planner.js';
+import { L, type FoundationPlanInput } from '../foundations/types.js';
+import type { CatalogRepository } from '../catalog/repository.js';
+import { text } from '../localization.js';
+import { EXPLORE_AREAS, UX_PRIORITIES } from '../ux/explore.js';
+import { AREA_STATUSES, FINDING_OUTCOMES, IMPROVEMENT_CHECKS, IMPROVEMENT_VALIDATION_VERSION, improvementSubmissionSchema, type ImprovementContext, type ImprovementSubmission } from './schema.js';
 import { renderImprovementResult } from './render.js';
 import { localizeImprovementAction } from './actions.js';
 
@@ -46,12 +49,21 @@ function completionFor(hasIssues: boolean, noChange: boolean): ImprovementComple
   return { status: 'complete', ready: true };
 }
 
+const notesText = {
+  notRecorded: L(
+    'No findings or exploration coverage were recorded. They are optional in validation version 4 and required from version 5: record what exploration found, its laws, priority and outcome, and which areas you checked.',
+    '발견 항목과 탐색 범위를 기록하지 않았습니다. 검증 버전 4에서는 선택이고 버전 5부터 필수입니다. 탐색에서 찾은 것, 관련 법칙, 우선순위, 결과, 살펴본 영역을 기록하세요.',
+    '発見事項と探索範囲が記録されていません。検証バージョン4では任意、バージョン5から必須です。探索で見つけたもの、関連する法則、優先度、結果、確認した領域を記録してください。',
+  ),
+  missingAreas: L('Exploration areas not reported', '보고하지 않은 탐색 영역', '報告されていない探索領域'),
+};
+
 /** Offline consistency and completion checks. Never opens artifacts or executes host commands. */
-export function evaluateDesignImprovement(input: ImprovementResultInput) {
+export function evaluateDesignImprovement(input: ImprovementResultInput, repo: CatalogRepository = bundledCatalog()) {
   const parsed = improvementSubmissionSchema.safeParse(input.submission);
   if (!parsed.success) throw new ImprovementResultError(parsed.error.message);
   const submission = parsed.data;
-  const plan = planDesignImprovement(input.plan);
+  const plan = planDesignImprovement(input.plan, repo);
   const targets = plan.workflow.context?.targets ?? [];
   const targetIds = new Set(targets.map((target) => target.id));
   const issues: ImprovementIssue[] = [];
@@ -205,6 +217,51 @@ export function evaluateDesignImprovement(input: ImprovementResultInput) {
     if (!checks.some((check) => check.targetId === target.id && check.kind === kind)) issue('CHECK_MISSING', 'incomplete', `Missing ${kind} verification.`, `Observe and record the ${kind} result for this target.`, target.id);
   }
 
+  // Findings and exploration coverage: optional in v4; when given, each finding has to end somewhere honest.
+  const findings = submission.findings ?? [];
+  unique(findings.map((finding) => finding.id), 'finding id');
+  const checkById = new Map(checks.map((check) => [check.id, check]));
+  for (const finding of findings) {
+    unknownTarget(finding.targetId, `Finding ${finding.id}`);
+    const unknown = [...finding.uxPrincipleIds.filter((id) => !repo.getPrinciple(id)), ...(finding.designPrincipleIds ?? []).filter((id) => !repo.getDesignPrinciple(id))];
+    if (unknown.length) issue('FINDING_UNKNOWN_PRINCIPLE', 'contract', `Finding ${finding.id} cites unknown principles: ${unknown.join(', ')}.`, 'Use principle ids that get_ux_principle_plan or get_design_principle_plan returned.', finding.targetId);
+    if (finding.outcome === 'fixed') {
+      const fixes = (finding.changeIds ?? []).map((id) => changes.get(id))
+        .filter((change) => change?.status === 'implemented' && change.targetIds.includes(finding.targetId) && change.files.length && change.diffRef);
+      if (!fixes.length) issue('FINDING_FIX_MISSING', 'contract', `Finding ${finding.id} is marked fixed without an implemented change for its target.`, 'Link the implemented change that fixes it, or mark the finding deferred or kept with a reason.', finding.targetId);
+      const rechecks = (finding.recheckIds ?? []).map((id) => checkById.get(id)).filter((check) => check?.targetId === finding.targetId && check.verdict === 'pass');
+      if (!rechecks.length) issue('FINDING_RECHECK_MISSING', 'incomplete', `Finding ${finding.id} has no passing re-check on the after capture.`, 'Repeat the observation that found it on the edited page, record it as a check, and list that check in recheckIds.', finding.targetId);
+    }
+    if ((finding.outcome === 'kept' || finding.outcome === 'deferred') && !finding.reason) {
+      issue('FINDING_REASON_MISSING', 'incomplete', `Finding ${finding.id} is ${finding.outcome} without a reason.`, 'Say why it is not a problem here (kept) or why it waits (deferred).', finding.targetId);
+    }
+    if ((finding.priority === 'P0' || finding.priority === 'P1') && (finding.outcome === 'deferred' || finding.outcome === 'not-verified')) {
+      issue('FINDING_BLOCKER_OPEN', 'incomplete', `${finding.priority} finding ${finding.id} is ${finding.outcome}: ${finding.observed}`, 'Fix P0 and P1 findings in this round. If something outside the page stops you, put that blocker in the reason and report the run as needs-work: an open P0 or P1 finding cannot complete.', finding.targetId);
+    } else if (finding.outcome === 'not-verified') {
+      issue('FINDING_UNVERIFIED', 'incomplete', `Finding ${finding.id} was not confirmed.`, 'Confirm the finding on the page or drop it; an unconfirmed signal is not a finding.', finding.targetId);
+    }
+  }
+  // Visual finish (P3) is worth doing, but it does not carry a claimed UX improvement on its own.
+  for (const outcome of submission.outcomes) {
+    const fixed = findings.filter((finding) => finding.targetId === outcome.targetId && finding.outcome === 'fixed');
+    if (outcome.outcome === 'improved' && fixed.length && fixed.every((finding) => finding.priority === 'P3')) {
+      issue('IMPROVEMENT_FROM_FINISH_ONLY', 'contract', 'The improvement rests only on visual-finish (P3) findings.', 'Report the target as unchanged with the finish work listed, or record the task obstacle the change removes.', outcome.targetId);
+    }
+  }
+  const exploration = submission.exploration;
+  if (exploration) {
+    unique(exploration.map((entry) => entry.area), 'exploration area');
+    for (const entry of exploration) {
+      if (entry.status === 'not-checked' && !entry.note) issue('EXPLORATION_REASON_MISSING', 'incomplete', `Area ${entry.area} was not checked and gives no reason.`, 'Check the area, or say why it could not be checked.');
+    }
+  }
+  const locale = plan.query.locale;
+  const missingAreas = exploration ? EXPLORE_AREAS.filter((area) => !exploration.some((entry) => entry.area === area)) : [];
+  const notes = [
+    ...(!findings.length && !exploration ? [text(notesText.notRecorded, locale)] : []),
+    ...(missingAreas.length ? [`${text(notesText.missingAreas, locale)}: ${missingAreas.join(', ')}`] : []),
+  ];
+
   const normalizedOutcomes = submission.outcomes.map((outcome) => ({
     ...outcome,
     outcome: outcome.outcome === 'regressed' ? 'regressed' as const : issues.some((item) => !item.targetId || item.targetId === outcome.targetId) ? 'not-verified' as const : outcome.outcome,
@@ -220,16 +277,25 @@ export function evaluateDesignImprovement(input: ImprovementResultInput) {
     identity: { validationVersion: IMPROVEMENT_VALIDATION_VERSION, planHash: plan.workflow.planHash, resultHash: stableHashOf({ validationVersion: IMPROVEMENT_VALIDATION_VERSION, planHash: plan.workflow.planHash, expectedPlanHash: input.expectedPlanHash, submission }) },
     valid: !issues.some((item) => item.kind === 'contract'),
     completion,
-    coverage: { plannedTargets: targets.length, reportedTargets: outcomes.size, matchedPairs, implementedChanges: implementedChanges.length, requiredChecksPerTarget: [...IMPROVEMENT_CHECKS] },
+    coverage: {
+      plannedTargets: targets.length, reportedTargets: outcomes.size, matchedPairs, implementedChanges: implementedChanges.length, requiredChecksPerTarget: [...IMPROVEMENT_CHECKS],
+      exploration: exploration ? { ...Object.fromEntries(AREA_STATUSES.map((status) => [status, exploration.filter((entry) => entry.status === status).map((entry) => entry.area)])), missing: missingAreas } : null,
+      findings: {
+        recorded: findings.length,
+        byPriority: Object.fromEntries(UX_PRIORITIES.map((priority) => [priority, findings.filter((finding) => finding.priority === priority).length])),
+        byOutcome: Object.fromEntries(FINDING_OUTCOMES.map((outcome) => [outcome, findings.filter((finding) => finding.outcome === outcome).length])),
+      },
+    },
     checks,
     outcomes: normalizedOutcomes,
     issues,
     nextActions: [...new Set(issues.map((item) => `${item.targetId ? `[${item.targetId}] ` : ''}${item.nextAction}`))],
+    notes,
   };
 }
 
-export function validateDesignImprovementResult(input: ImprovementResultInput) {
-  const result = evaluateDesignImprovement(input);
+export function validateDesignImprovementResult(input: ImprovementResultInput, repo: CatalogRepository = bundledCatalog()) {
+  const result = evaluateDesignImprovement(input, repo);
   return { ...result, reportMarkdown: renderImprovementResult(input, result) };
 }
 

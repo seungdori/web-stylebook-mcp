@@ -337,6 +337,117 @@
     ],
     "limitations": [
       "This is an illustrative contract fixture, not evidence of a real UI improvement. Every /example-* reference must be replaced with actual observed artifacts."
+    ],
+    "exploration": [
+      {
+        "area": "first-view",
+        "status": "checked",
+        "note": "Opened both targets at their recorded viewports and noted what the first screen shows before scrolling."
+      },
+      {
+        "area": "hierarchy",
+        "status": "checked",
+        "note": "Compared the incident rows the on-call task needs first against what draws attention."
+      },
+      {
+        "area": "navigation",
+        "status": "checked",
+        "note": "Moved between the form and the incident list and back without losing entered values."
+      },
+      {
+        "area": "input",
+        "status": "checked",
+        "note": "Submitted the form empty and with a malformed email."
+      },
+      {
+        "area": "states",
+        "status": "checked",
+        "note": "Reproduced the validation-error state and an empty incident filter."
+      },
+      {
+        "area": "narrow",
+        "status": "checked",
+        "note": "Ran the probe at 390 and 1440 px and walked the form at 390 px."
+      },
+      {
+        "area": "keyboard",
+        "status": "checked",
+        "note": "Completed the form and sorted the table with the keyboard only."
+      },
+      {
+        "area": "repetition",
+        "status": "not-checked",
+        "note": "No repeat-use session was available for this fixture."
+      }
+    ],
+    "findings": [
+      {
+        "id": "error-not-tied",
+        "targetId": "contact-mobile",
+        "area": "input",
+        "symptom": "unclear-errors",
+        "priority": "P1",
+        "uxPrincipleIds": [
+          "postels-law",
+          "cognitive-load"
+        ],
+        "designPrincipleIds": [
+          "errors-say-how-to-fix"
+        ],
+        "signalId": "error-link",
+        "observed": "After an invalid submit the email field is marked invalid, but the only message is a generic banner above the form.",
+        "evidenceRefs": [
+          "/example-evidence/contact-mobile-ux-before.json"
+        ],
+        "outcome": "fixed",
+        "changeIds": [
+          "clarify-form"
+        ],
+        "recheckIds": [
+          "contact-mobile-behavior"
+        ]
+      },
+      {
+        "id": "numbers-unaligned",
+        "targetId": "incidents-desktop",
+        "area": "hierarchy",
+        "symptom": "hard-to-compare",
+        "priority": "P2",
+        "uxPrincipleIds": [
+          "cognitive-load"
+        ],
+        "designPrincipleIds": [
+          "numbers-compare-at-a-glance"
+        ],
+        "observed": "Duration values sit at different horizontal positions, so rows cannot be compared by scanning one column.",
+        "evidenceRefs": [
+          "/example-evidence/incidents-desktop-before.png"
+        ],
+        "outcome": "fixed",
+        "changeIds": [
+          "align-table"
+        ],
+        "recheckIds": [
+          "incidents-desktop-visual"
+        ]
+      },
+      {
+        "id": "many-status-filters",
+        "targetId": "incidents-desktop",
+        "area": "first-view",
+        "symptom": "many-choices",
+        "priority": "P2",
+        "uxPrincipleIds": [
+          "hicks-law"
+        ],
+        "signalId": "choice-count",
+        "observed": "The status filter offers nine options at the same level.",
+        "evidenceRefs": [
+          "/example-evidence/incidents-desktop-ux-before.json"
+        ],
+        "outcome": "kept",
+        "reason": "On-call staff know these statuses and pick one by name; grouping them would add a step to a familiar choice."
+      }
     ]
   }
 }

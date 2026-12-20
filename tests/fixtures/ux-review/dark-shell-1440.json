@@ -1,0 +1,148 @@
+{
+  "schema": "webstylebook.craft-measure.v1",
+  "probeVersion": "2",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "lang": "en",
+  "fontsReady": true,
+  "page": {
+    "width": 1440,
+    "height": 900,
+    "overflowX": 0,
+    "inset": null,
+    "hiddenChars": 0
+  },
+  "styles": [
+    {
+      "size": 15,
+      "weight": 400,
+      "family": "system-ui",
+      "ls": 0,
+      "lh": null,
+      "caps": false,
+      "mono": false,
+      "script": "latin",
+      "role": "label",
+      "count": 16,
+      "chars": 113,
+      "multiLine": 0,
+      "sample": "ul > li > a"
+    },
+    {
+      "size": 15,
+      "weight": 700,
+      "family": "system-ui",
+      "ls": 0,
+      "lh": null,
+      "caps": false,
+      "mono": false,
+      "script": "latin",
+      "role": "label",
+      "count": 1,
+      "chars": 4,
+      "multiLine": 0,
+      "sample": "#root > div.topbar > strong"
+    }
+  ],
+  "faces": [
+    {
+      "script": "latin",
+      "face": "system-ui",
+      "system": true,
+      "defaultFace": true,
+      "weights": [
+        400,
+        700
+      ],
+      "synthesized": [],
+      "roles": [
+        "label"
+      ],
+      "chars": 113
+    }
+  ],
+  "scriptPairs": [],
+  "lines": [],
+  "collisions": [],
+  "color": {
+    "neutral": 1,
+    "image": 0,
+    "hues": []
+  },
+  "spacing": [
+    [
+      10,
+      48
+    ],
+    [
+      20,
+      12
+    ],
+    [
+      16,
+      12
+    ],
+    [
+      12,
+      4
+    ],
+    [
+      4,
+      2
+    ],
+    [
+      8,
+      2
+    ],
+    [
+      15,
+      2
+    ]
+  ],
+  "icons": [],
+  "images": [],
+  "figures": [],
+  "decorations": [],
+  "limits": [],
+  "ux": {
+    "targets": {
+      "count": 15,
+      "under24": 0,
+      "under44": 15,
+      "inline": 0,
+      "samples": []
+    },
+    "choices": [
+      {
+        "kind": "nav",
+        "sel": "#root > div.topbar > nav",
+        "count": 9,
+        "label": ""
+      }
+    ],
+    "firstView": {
+      "interactive": 15,
+      "actions": 6,
+      "emphasized": [
+        {
+          "sel": "#root > div > button.btn",
+          "label": "New issue"
+        },
+        {
+          "sel": "#root > div.card > button.btn",
+          "label": "Invite"
+        }
+      ]
+    },
+    "forms": [],
+    "errors": [],
+    "status": {
+      "live": 0,
+      "progress": false,
+      "stepText": null
+    },
+    "limits": []
+  }
+}

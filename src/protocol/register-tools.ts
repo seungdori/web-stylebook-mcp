@@ -75,6 +75,8 @@ import { improvementContextSchema, improvementSubmissionSchema } from '../improv
 import { ImprovementResultError, validateDesignImprovementResult } from '../improvement/evaluator.js';
 import { CRAFT_LIMITS, CraftAuditError, auditRenderedCraft, renderCraftAudit, type AuditRenderedCraftInput } from '../craft/evaluate.js';
 import { zCraftMeasurement } from '../craft/schema.js';
+import { UX_SYMPTOMS } from '../ux/explore.js';
+import { UX_LIMITS, UxAuditError, auditRenderedUx, renderUxAudit, type AuditRenderedUxInput } from '../ux/audit.js';
 import { CRAFT_PROBE_PLAYWRIGHT_URI, CRAFT_PROBE_URI } from '../craft/probe.js';
 import { CRAFT_GUIDE_URI } from '../craft/guide.js';
 
@@ -227,6 +229,7 @@ function toToolError(e: unknown, repo: CatalogRepository): ToolError {
     e.unknownId ? nearestIds(e.unknownId, FOUNDATIONS.map((entry) => entry.id)) : undefined);
   if (e instanceof ImprovementResultError) return new ToolError('INVALID_INPUT', e.message);
   if (e instanceof CraftAuditError) return new ToolError('INVALID_INPUT', e.message);
+  if (e instanceof UxAuditError) return new ToolError('INVALID_INPUT', e.message);
   if (e instanceof ToolError) return e;
   if (e instanceof StatePlanError) {
     return new ToolError('STATE_SURFACE_NOT_FOUND', e.message, repo.listSurfaces().map((s) => s.id));
@@ -417,7 +420,7 @@ export function registerTools(server: McpServer, repo: CatalogRepository): void 
     annotations: READ_ONLY,
   }, async (args): Promise<ToolResult> => {
     try {
-      const plan = planDesignImprovement(args);
+      const plan = planDesignImprovement(args, repo);
       return ok(plan, renderImprovementPlan(plan), plan.foundations.map((entry) => entry.resourceUri));
     } catch (error) { return errorResult(toToolError(error, repo)); }
   });
@@ -433,7 +436,7 @@ export function registerTools(server: McpServer, repo: CatalogRepository): void 
     annotations: READ_ONLY,
   }, async (args): Promise<ToolResult> => {
     try {
-      const result = validateDesignImprovementResult(args);
+      const result = validateDesignImprovementResult(args, repo);
       return ok(result, JSON.stringify(result, null, 2));
     } catch (error) { return errorResult(toToolError(error, repo)); }
   });
@@ -467,10 +470,13 @@ export function registerTools(server: McpServer, repo: CatalogRepository): void 
 
   server.registerTool('get_ux_principle_plan', {
     title: 'Plan relevant UX principles',
-    description: 'Call before designing a flow when you need evidence-labeled UX principles for its task outcome. Select a small, evidence-labeled set of UX principles for a target outcome, surface, design phase, or explicit principle ids. Returns design questions, application steps, verification checks, cautions, references, and relevance scores. Treat the result as decision prompts rather than universal laws.',
+    description: 'Call before designing a flow when you need evidence-labeled UX principles for its task outcome, or while improving a page to find the laws that bear on what you observed (symptoms). Select a small, evidence-labeled set of UX principles for observed symptoms, a target outcome, surface, design phase, or explicit principle ids; symptoms rank first. Returns design questions, application steps, verification checks, cautions, references, relevance scores, and inspect: how to look for each law on a real page (the question to ask, checks you can run, checks only research answers, and when it does not apply). Treat the result as decision prompts rather than universal laws.',
     inputSchema: {
       principleIds: z.array(z.string().min(1).max(100)).max(12).optional(),
       outcomes: z.array(z.enum(UX_OUTCOMES)).max(8).optional(),
+      symptoms: z.array(z.enum(UX_SYMPTOMS)).max(8)
+        .describe('what you observed on the page (from audit_rendered_ux or your walkthrough); ranks the laws that bear on it first')
+        .optional(),
       surface: z.enum(UX_SURFACES).optional(),
       phase: z.enum(UX_PHASES).optional(),
       matchMode: z.enum(PRINCIPLE_MATCH_MODES)
@@ -571,6 +577,22 @@ export function registerTools(server: McpServer, repo: CatalogRepository): void 
     try {
       const result = auditRenderedCraft(args as AuditRenderedCraftInput);
       return ok(result as unknown as Record<string, unknown>, renderCraftAudit(result));
+    } catch (e) { return errorResult(toToolError(e, repo)); }
+  });
+
+  server.registerTool('audit_rendered_ux', {
+    title: 'Find UX-law candidates on the rendered page: target size, choices, emphasis, form labels and errors',
+    description: `Call while improving or checking an existing page, after it renders, to find where UX laws may be broken before you walk through the task. Run the probe from ${CRAFT_PROBE_URI} (or ${CRAFT_PROBE_PLAYWRIGHT_URI}) in the page at a narrow and a wide viewport (probe 2 adds measurement.ux) and pass what it returns; the server never opens the page. Measures targets under 24×24 px without clear space (WCAG 2.5.8), decisions with many options, competing filled actions in the first view, fields without a name or named only by a placeholder, long ungrouped forms, text fields that hold email, phone or URL, personal-data fields without autocomplete, and errors that are missing, untied or say nothing about the fix. Returns candidates, not verdicts: each signal names its symptom, the UX laws and design principles that bear on it, a priority hint (P0 blocks the task to P3 visual finish) and the action that confirms it on the page, plus what the probe cannot see (states after submit, keyboard, timing) and the get_ux_principle_plan call for the symptoms. Read-only and offline.`,
+    inputSchema: {
+      measurements: z.array(zCraftMeasurement).min(1).max(UX_LIMITS.measurements).describe('what the probe returned, one per viewport (narrow and wide); measurement.ux is required, so use probe 2 or later'),
+      surface: z.enum(UX_SURFACES).describe('the surface being improved, passed on to the get_ux_principle_plan call it suggests').optional(),
+      locale: LOCALE.optional(),
+    },
+    annotations: READ_ONLY,
+  }, async (args): Promise<ToolResult> => {
+    try {
+      const result = auditRenderedUx(args as AuditRenderedUxInput);
+      return ok(result as unknown as Record<string, unknown>, renderUxAudit(result));
     } catch (e) { return errorResult(toToolError(e, repo)); }
   });
 

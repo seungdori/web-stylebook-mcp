@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checkout with planted UX defects</title>
+<!-- Planted: 9 top-level nav items, 3 filled actions in the first view, 12 plan radios, 16px icon buttons packed together,
+     11 ungrouped fields, placeholder-only and unnamed fields, text inputs for email and phone, no autocomplete,
+     an invalid field with an untied error, and generic error wording. -->
+<style>
+  body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: #1a1a1a; background: #fff; }
+  header { display: flex; flex-wrap: wrap; gap: 12px; padding: 12px 16px; border-bottom: 1px solid #ddd; }
+  nav ul { display: flex; flex-wrap: wrap; gap: 12px; list-style: none; margin: 0; padding: 0; }
+  nav a { color: #1a1a1a; }
+  .hero { padding: 16px; }
+  .hero h1 { margin: 0 0 8px; font-size: 28px; }
+  .cta { display: inline-block; padding: 10px 16px; margin: 4px; color: #fff; text-decoration: none; border-radius: 6px; font-weight: 600; }
+  .buy { background: #e4002b; } .trial { background: #0a7cff; } .app { background: #12a150; }
+  .qty { display: flex; gap: 2px; align-items: center; padding: 0 16px; }
+  .qty button { width: 16px; height: 16px; padding: 0; font-size: 12px; line-height: 1; border: 1px solid #999; background: #f4f4f4; }
+  .plans { padding: 0 16px; }
+  form { padding: 16px; display: grid; gap: 8px; max-width: 520px; }
+  input, select { font: inherit; padding: 6px 8px; border: 1px solid #999; border-radius: 4px; }
+  .error { color: #b00020; font-size: 14px; }
+  .pay { background: #e4002b; color: #fff; border: 0; padding: 10px 16px; border-radius: 6px; font: inherit; }
+</style>
+</head>
+<body>
+<header>
+  <strong>ShopCo</strong>
+  <nav aria-label="Main"><ul>
+    <li><a href="#">New</a></li><li><a href="#">Women</a></li><li><a href="#">Men</a></li><li><a href="#">Kids</a></li>
+    <li><a href="#">Home</a></li><li><a href="#">Beauty</a></li><li><a href="#">Sale</a></li><li><a href="#">Brands</a></li>
+    <li><a href="#">Gift cards</a></li>
+  </ul></nav>
+</header>
+<section class="hero">
+  <h1>Checkout</h1>
+  <a class="cta buy" href="#pay">Buy now</a>
+  <a class="cta trial" href="#">Start free trial</a>
+  <a class="cta app" href="#">Get the app</a>
+</section>
+<div class="qty" aria-label="Quantity">
+  <span>Wireless earbuds</span>
+  <button type="button" aria-label="Decrease">−</button>
+  <button type="button" aria-label="Increase">+</button>
+  <button type="button" aria-label="Remove">×</button>
+</div>
+<div class="plans">
+  <p>Choose a protection plan</p>
+  <label><input type="radio" name="plan" value="0"> None</label>
+  <label><input type="radio" name="plan" value="1"> 1 month</label>
+  <label><input type="radio" name="plan" value="2"> 2 months</label>
+  <label><input type="radio" name="plan" value="3"> 3 months</label>
+  <label><input type="radio" name="plan" value="4"> 4 months</label>
+  <label><input type="radio" name="plan" value="5"> 5 months</label>
+  <label><input type="radio" name="plan" value="6"> 6 months</label>
+  <label><input type="radio" name="plan" value="7"> 9 months</label>
+  <label><input type="radio" name="plan" value="8"> 1 year</label>
+  <label><input type="radio" name="plan" value="9"> 18 months</label>
+  <label><input type="radio" name="plan" value="10"> 2 years</label>
+  <label><input type="radio" name="plan" value="11"> 3 years</label>
+</div>
+<form id="pay" novalidate>
+  <label>Full name <input type="text" name="fullname" required></label>
+  <input type="text" name="email" placeholder="Email" required aria-invalid="true">
+  <div class="error">Invalid input</div>
+  <input type="text" name="phone" placeholder="Phone">
+  <label>Address <input type="text" name="address" required></label>
+  <label>City <input type="text" name="city" required></label>
+  <label>Postal code <input type="text" name="postal" required></label>
+  <label>Country <select name="country"><option>United States</option><option>Canada</option><option>Mexico</option></select></label>
+  <input type="text" name="card" placeholder="Card number" required>
+  <label>Expiry <input type="text" name="exp" required></label>
+  <label>CVC <input type="text" name="cvc" required></label>
+  <input type="text" name="promo">
+  <div class="error" role="alert">Error</div>
+  <button class="pay" type="submit">Pay</button>
+</form>
+</body>
+</html>

@@ -20,7 +20,7 @@ describe('existing-UI completion across a mobile form and a desktop table', () =
     const plan = planDesignImprovement(value.plan);
     expect(plan.workflow.defaultIntent).toBe('implement-verify-report');
     expect(plan.workflow.executor).toBe('host-agent');
-    expect(plan.workflow.stages.map((stage) => stage.id)).toEqual(['capture-before', 'decide', 'implement', 'verify', 'report']);
+    expect(plan.workflow.stages.map((stage) => stage.id)).toEqual(['capture-before', 'explore', 'decide', 'implement', 'verify', 'report']);
     const result = validateDesignImprovementResult(value);
     expect(result.completion).toEqual({ status: 'complete', ready: true });
     expect(result.valid).toBe(true);
@@ -111,6 +111,7 @@ describe('existing-UI completion across a mobile form and a desktop table', () =
 
   it('allows honest no-change without manufacturing edits, but does not reward changes with no verified gain', () => {
     const value = input();
+    delete value.submission.findings; // these fixed findings name the changes this case removes; tests/ux.test.ts covers findings
     value.submission.changes = [];
     value.submission.outcomes.forEach((outcome) => { outcome.outcome = 'unchanged'; outcome.changeIds = []; outcome.summary = 'The existing hierarchy already supports the task; no justified change.'; });
     expect(validateDesignImprovementResult(value).completion).toEqual({ status: 'no-change', ready: true });
@@ -120,6 +121,7 @@ describe('existing-UI completion across a mobile form and a desktop table', () =
 
   it('reaches no-change after reverting changes, and reopens it when verification fails', () => {
     const value = input();
+    delete value.submission.findings;
     value.submission.changes.forEach((change) => { change.status = 'reverted'; });
     value.submission.outcomes.forEach((outcome) => { outcome.outcome = 'unchanged'; });
     const unchanged = validateDesignImprovementResult(value);
@@ -141,6 +143,7 @@ describe('existing-UI completion across a mobile form and a desktop table', () =
     value.plan.context!.userTask = 'Read static information in a native viewer.';
     value.plan.context!.targets.forEach((target) => { target.surface = 'content'; });
     value.expectedPlanHash = planDesignImprovement(value.plan).workflow.planHash;
+    delete value.submission.findings; // a static surface has no behavior re-check for the fixed form finding
     value.submission.captures.forEach((capture) => { delete capture.stylesRef; capture.structureRef = '/example-evidence/native-structure.json'; });
     value.submission.checks.filter((check) => check.kind === 'behavior').forEach((check) => { check.verdict = 'not-applicable'; check.summary = 'Static read-only information surface, with no input or navigation controls.'; delete check.steps; });
     expect(validateDesignImprovementResult(value).completion.status).toBe('complete');

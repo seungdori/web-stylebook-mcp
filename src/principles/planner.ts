@@ -1,6 +1,7 @@
 import { text, texts } from '../localization.js';
 import type { CatalogRepository } from '../catalog/repository.js';
 import { UX_OUTCOMES } from '../types.js';
+import { SYMPTOMS, UX_SYMPTOMS, inspectFor, type UxSymptom } from '../ux/explore.js';
 import type {
   Lang, PrincipleMatchMode, UxOutcome, UxPhase, UxPrinciple, UxSurface,
 } from '../types.js';
@@ -8,6 +9,8 @@ import type {
 export interface UxPrinciplePlanInput {
   principleIds?: string[];
   outcomes?: UxOutcome[];
+  /** What was observed on the page; the strongest selector, because it comes from the page rather than its type. */
+  symptoms?: UxSymptom[];
   surface?: UxSurface;
   phase?: UxPhase;
   matchMode?: PrincipleMatchMode;
@@ -30,12 +33,15 @@ export interface PlannedUxPrinciple {
   relatedPrincipleIds: string[];
   referenceUrl: string;
   resourceUri: string;
+  /** How to look for this law on a real page: the question, runnable checks, research-only checks, and when it does not apply. */
+  inspect: ReturnType<typeof inspectFor>;
 }
 
 export interface UxPrinciplePlan {
   query: {
     principleIds: string[];
     outcomes: UxOutcome[];
+    symptoms: UxSymptom[];
     surface?: UxSurface;
     phase?: UxPhase;
     matchMode: PrincipleMatchMode;
@@ -87,6 +93,7 @@ const WEAK_SELECTOR_RATIO = 0.9;
 const labels: Record<Lang, {
   requested: string;
   outcomes: string;
+  symptoms: string;
   surface: string;
   globalSurface: string;
   phase: string;
@@ -97,6 +104,7 @@ const labels: Record<Lang, {
   en: {
     requested: 'requested directly',
     outcomes: 'supports outcome',
+    symptoms: 'bears on observed symptom',
     surface: 'applies to surface',
     globalSurface: 'applies across surfaces',
     phase: 'useful during phase',
@@ -111,6 +119,7 @@ const labels: Record<Lang, {
   ko: {
     requested: '직접 지정됨',
     outcomes: '목표 결과와 연결',
+    symptoms: '관찰한 증상과 관련',
     surface: '해당 화면에 적용',
     globalSurface: '여러 화면에 공통 적용',
     phase: '해당 단계에서 유용',
@@ -125,6 +134,7 @@ const labels: Record<Lang, {
   ja: {
     requested: '直接指定',
     outcomes: '目的の成果に対応',
+    symptoms: '観察した症状に関係',
     surface: '対象画面に適用',
     globalSurface: '画面横断で適用',
     phase: '対象フェーズで有効',
@@ -155,6 +165,12 @@ function scorePrinciple(
   const whyRelevant: string[] = [];
   const label = labels[locale];
 
+  const matchedSymptoms = (input.symptoms ?? []).filter((symptom) => SYMPTOMS[symptom].uxPrincipleIds.includes(principle.id));
+  if (matchedSymptoms.length) {
+    score += matchedSymptoms.length * 6;
+    whyRelevant.push(`${label.symptoms}: ${matchedSymptoms.join(', ')}`);
+  }
+
   const matchedOutcomes = (input.outcomes ?? []).filter((outcome) => principle.outcomeTags.includes(outcome));
   if (matchedOutcomes.length) {
     score += matchedOutcomes.length * 4;
@@ -183,6 +199,9 @@ function matchesAllSelectors(
   outcomes: UxOutcome[],
 ): boolean {
   if (outcomes.length && !outcomes.some((outcome) => principle.outcomeTags.includes(outcome))) {
+    return false;
+  }
+  if (input.symptoms?.length && !input.symptoms.some((symptom) => SYMPTOMS[symptom].uxPrincipleIds.includes(principle.id))) {
     return false;
   }
   if (input.surface
@@ -216,6 +235,7 @@ function materialize(
     relatedPrincipleIds: principle.relatedPrincipleIds,
     referenceUrl: principle.referenceUrl,
     resourceUri: `webstylebook://principles/${principle.id}`,
+    inspect: inspectFor(principle, locale),
   };
 }
 
@@ -226,6 +246,8 @@ export function planUxPrinciples(
   const principleIds = [...new Set(input.principleIds ?? [])];
   const requestedOutcomes = new Set(input.outcomes ?? []);
   const outcomes = UX_OUTCOMES.filter((outcome) => requestedOutcomes.has(outcome));
+  const requestedSymptoms = new Set(input.symptoms ?? []);
+  const symptoms = UX_SYMPTOMS.filter((symptom) => requestedSymptoms.has(symptom));
   const locale = input.locale ?? 'en';
   const matchMode = input.matchMode ?? 'ranked-union';
   if (principleIds.length > MAX_LIMIT) {
@@ -241,9 +263,9 @@ export function planUxPrinciples(
     MAX_LIMIT,
   );
 
-  if (!principleIds.length && !outcomes.length && !input.surface && !input.phase) {
+  if (!principleIds.length && !outcomes.length && !symptoms.length && !input.surface && !input.phase) {
     throw new PrinciplePlanError(
-      'provide at least one selector: principleIds, outcomes, surface, or phase',
+      'provide at least one selector: principleIds, symptoms, outcomes, surface, or phase',
     );
   }
 
@@ -255,7 +277,7 @@ export function planUxPrinciples(
         throw new PrinciplePlanError(`unknown UX principle '${id}'`, 'UX_PRINCIPLE_NOT_FOUND', id);
       }
       const catalogIndex = repo.data.uxPrinciples.findIndex((item) => item.id === id);
-      const scored = scorePrinciple(principle, { ...input, outcomes }, locale, catalogIndex);
+      const scored = scorePrinciple(principle, { ...input, outcomes, symptoms }, locale, catalogIndex);
       return {
         ...scored,
         whyRelevant: [labels[locale].requested, ...scored.whyRelevant],
@@ -266,12 +288,12 @@ export function planUxPrinciples(
     matching = repo.data.uxPrinciples
       .map((principle, catalogIndex) => scorePrinciple(
         principle,
-        { ...input, outcomes },
+        { ...input, outcomes, symptoms },
         locale,
         catalogIndex,
       ))
       .filter((item) => item.score > 0 && (
-        matchMode === 'ranked-union' || matchesAllSelectors(item.principle, input, outcomes)
+        matchMode === 'ranked-union' || matchesAllSelectors(item.principle, { ...input, symptoms }, outcomes)
       ))
       .sort((a, b) => b.score - a.score || (
         a.principle.id < b.principle.id ? -1 : a.principle.id > b.principle.id ? 1 : 0
@@ -291,6 +313,7 @@ export function planUxPrinciples(
     query: {
       principleIds,
       outcomes,
+      symptoms,
       surface: input.surface,
       phase: input.phase,
       matchMode,

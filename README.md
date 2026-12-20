@@ -40,8 +40,7 @@ Click the button:
 
 [![Add web-stylebook to Cursor](https://cursor.com/deeplink/mcp-install-dark.svg)](https://cursor.com/install-mcp?name=web-stylebook&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsIndlYi1zdHlsZWJvb2stbWNwQGxhdGVzdCJdfQ==)
 
-The button opens Cursor's install deeplink. If Cursor does not open, paste the deeplink into your
-browser:
+If Cursor does not open, paste the deeplink into your browser:
 
 ```text
 cursor://anysphere.cursor-deeplink/mcp/install?name=web-stylebook&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsIndlYi1zdHlsZWJvb2stbWNwQGxhdGVzdCJdfQ==
@@ -99,8 +98,7 @@ whether the server connects.
 codex mcp add web-stylebook -- npx -y web-stylebook-mcp@latest
 ```
 
-The command adds the server to `~/.codex/config.toml`. You can also add these lines to that file
-yourself:
+Or add these lines to `~/.codex/config.toml` yourself:
 
 ```toml
 [mcp_servers.web-stylebook]
@@ -152,10 +150,12 @@ Ask for a change to a screen you already have:
 
 > Improve the dashboard so on-call sees what is broken first.
 
-The agent captures the page and calls `get_design_improvement_plan`. Then it edits your code,
-checks what the edit kept with `compare_page_revisions`, and finishes with
-`validate_design_improvement_result`. You get before/after screenshots, each change with its
-reason, the checks that ran, and what was not verified.
+The agent captures the page and calls `get_design_improvement_plan`. It measures the page with
+`audit_rendered_ux` and walks the main task through eight areas, such as narrow screens and error
+states, to find what blocks it. Then it fixes the worst first, checks what the edit kept with
+`compare_page_revisions`, and finishes with `validate_design_improvement_result`. You get
+before/after screenshots, each finding with its UX law, each change with its reason, and what was
+not verified.
 
 For a new page, describe the product instead, for example *"a landing page for a payments API"*.
 The agent calls `start_ui_design` for the direction, page structure, fonts, photo plan and copy
@@ -182,14 +182,11 @@ npx -y web-stylebook-mcp call get_design_improvement_plan --input plan-args.json
 
 | For | Tools |
 |---|---|
-| Improving an existing UI | `get_design_improvement_plan`, `compare_page_revisions`, `validate_design_improvement_result` |
+| Improving an existing UI | `get_design_improvement_plan`, `audit_rendered_ux`, `compare_page_revisions`, `validate_design_improvement_result` |
 | Reviewing | `get_design_audit_plan`, `audit_page_structure`, `audit_copy`, `audit_rendered_craft`, `validate_design_audit_result` |
 | Choosing a direction | `start_ui_design`, `recommend_design_direction`, `compare_design_directions`, `search_design_references`, `get_design_reference` |
 | Principles and states | `get_design_principle_plan`, `get_ux_principle_plan`, `get_ui_state_plan` |
 | Building | `compose_design_tokens` (JSON, CSS variables, Tailwind, TypeScript or DESIGN.md) |
-
-The [reference](./docs/reference.md) has an example for each tool, the result contracts, the
-resources and prompts, and the CLI.
 
 ## More
 

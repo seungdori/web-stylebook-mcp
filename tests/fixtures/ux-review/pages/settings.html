@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Settings</title>
+<style>body{font:15px system-ui;margin:0;background:#fafafa}main{max-width:720px;margin:32px auto;padding:0 16px}section{background:#fff;border:1px solid #e5e5e5;border-radius:8px;padding:20px;margin-bottom:20px}label{display:block;font-weight:600;margin:12px 0 4px}input[type=text],select{width:100%;box-sizing:border-box;padding:10px;border:1px solid #bbb;border-radius:6px;font:inherit}.toggle{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid #eee}.switch{appearance:none;width:40px;height:22px;border-radius:11px;background:#ccc;position:relative;cursor:pointer;margin:0}.switch:checked{background:#2a7}.switch::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff}.switch:checked::after{left:20px}.save{background:#111;color:#fff;border:0;padding:10px 18px;border-radius:6px;font:inherit}.danger{background:#c22;color:#fff;border:0;padding:10px 18px;border-radius:6px;font:inherit}.icon{background:none;border:0;padding:4px;width:20px;height:20px}</style></head>
+<body><main><h1>Workspace settings</h1>
+<form>
+<section><h2>General</h2>
+<label for="ws">Workspace name</label><input type="text" id="ws" name="workspace_name" value="Acme">
+<label for="proj">Default project name</label><input type="text" id="proj" name="project_name" value="Website">
+<label for="tz">Time zone</label><select id="tz" name="tz"><option>UTC</option><option>Asia/Seoul</option><option>America/New_York</option></select>
+</section>
+<section><h2>Notifications</h2>
+<div class="toggle"><span id="l1">Email me about mentions</span><input class="switch" type="checkbox" role="switch" aria-labelledby="l1" checked></div>
+<div class="toggle"><span id="l2">Weekly digest</span><input class="switch" type="checkbox" role="switch" aria-labelledby="l2"></div>
+<div class="toggle"><span id="l3">Product updates</span><input class="switch" type="checkbox" role="switch" aria-labelledby="l3"></div>
+</section>
+<button class="save" type="submit">Save changes</button>
+</form>
+<section><h2>Danger zone</h2><p>Delete this workspace and all of its data.</p><button class="danger" type="button">Delete workspace</button></section>
+</main></body></html>

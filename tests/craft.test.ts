@@ -93,7 +93,8 @@ describe('the shipped probe', () => {
     expect(() => new Function(`return ${source}`)).not.toThrow();
     expect(source).not.toMatch(/\b(?:import|require|export)\b|__name\(/);
     expect(source).toContain('webstylebook.craft-measure.v1');
-    expect(Buffer.byteLength(source)).toBeLessThan(40 * 1024);
+    // Probe 2 measures UX too (measurement.ux, judged by audit_rendered_ux), so one run serves both audits.
+    expect(Buffer.byteLength(source)).toBeLessThan(56 * 1024);
     expect(craftProbePlaywrightSource()).toMatch(/^async \(page\) => page\.evaluate\(/);
     expect(CRAFT_PROBE_URI).toBe('webstylebook://craft/probe.js');
   });

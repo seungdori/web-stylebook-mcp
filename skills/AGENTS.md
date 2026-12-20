@@ -56,12 +56,15 @@ user already chose or asked you to just build, build.
 ### Existing UI: improve, fix, redesign
 
 Call `get_design_improvement_plan` with the user task and target matrix in `context`, save its `query`
-and `workflow.planHash`, and follow `webstylebook://workflows/improve-ui`: capture before, edit the
-real source, capture after under the same conditions, test behavior and accessibility, check what the
-edit kept with `compare_page_revisions`, then call `validate_design_improvement_result`. Keep working
-behavior and product identity, and report before/after, changes with reasons and what was not
-verified. Review-only requests stay read-only. Commit, push, release and deployment need their own
-authorization.
+and `workflow.planHash`, and follow `webstylebook://workflows/improve-ui`: capture before; explore
+before deciding (run the craft probe at a phone and a wide width, pass it to `audit_rendered_ux`, walk
+the primary task through every area in `exploration.areas`, confirm each signal, and look up the laws
+for what you found with `get_ux_principle_plan` and its `symptoms`); fix P0 and P1 findings first;
+edit the real source, capture after under the same conditions, test behavior and accessibility, check
+what the edit kept with `compare_page_revisions`, then call `validate_design_improvement_result` with
+your findings and exploration coverage. Keep working behavior and product identity, and report
+before/after, changes with reasons and what was not verified. Review-only requests stay read-only.
+Commit, push, release and deployment need their own authorization.
 
 ### Craft rules
 

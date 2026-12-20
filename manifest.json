@@ -40,6 +40,7 @@
     { "name": "audit_page_structure", "description": "Audit a built page for banned structural patterns" },
     { "name": "audit_copy", "description": "Audit page copy for template lines" },
     { "name": "audit_rendered_craft", "description": "Measure type, line breaks, color, spacing and assets on the rendered page" },
+    { "name": "audit_rendered_ux", "description": "Find UX-law candidates on the rendered page: target size, choices, emphasis, form labels and errors" },
     { "name": "compare_page_revisions", "description": "Check that a redesign kept the original page's content and behavior" },
     { "name": "validate_design_audit_result", "description": "Validate a design audit result contract" },
     { "name": "get_ui_state_plan", "description": "Plan UI states for a surface" },

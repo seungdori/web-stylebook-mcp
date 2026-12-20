@@ -1,0 +1,164 @@
+{
+  "schema": "webstylebook.craft-measure.v1",
+  "probeVersion": "2",
+  "viewport": {
+    "width": 390,
+    "height": 900
+  },
+  "lang": "en",
+  "fontsReady": true,
+  "page": {
+    "width": 390,
+    "height": 900,
+    "overflowX": 0,
+    "inset": null,
+    "hiddenChars": 0
+  },
+  "styles": [
+    {
+      "size": 16,
+      "weight": 400,
+      "family": "system-ui",
+      "ls": 0,
+      "lh": null,
+      "caps": false,
+      "mono": false,
+      "script": "latin",
+      "role": "label",
+      "count": 7,
+      "chars": 67,
+      "multiLine": 0,
+      "sample": "main > form > label"
+    },
+    {
+      "size": 32,
+      "weight": 700,
+      "family": "system-ui",
+      "ls": 0,
+      "lh": null,
+      "caps": false,
+      "mono": false,
+      "script": "latin",
+      "role": "heading",
+      "count": 1,
+      "chars": 15,
+      "multiLine": 0,
+      "sample": "body > main > h1"
+    }
+  ],
+  "faces": [
+    {
+      "script": "latin",
+      "face": "system-ui",
+      "system": true,
+      "defaultFace": true,
+      "weights": [
+        400,
+        700
+      ],
+      "synthesized": [],
+      "roles": [
+        "heading",
+        "label"
+      ],
+      "chars": 76
+    }
+  ],
+  "scriptPairs": [],
+  "lines": [],
+  "collisions": [],
+  "color": {
+    "neutral": 0.987,
+    "image": 0,
+    "hues": [
+      {
+        "hue": 157,
+        "area": 0.013,
+        "text": 0,
+        "status": false,
+        "where": [
+          "main > form > button"
+        ]
+      }
+    ]
+  },
+  "spacing": [
+    [
+      12,
+      8
+    ],
+    [
+      4,
+      6
+    ],
+    [
+      16,
+      3
+    ],
+    [
+      40,
+      2
+    ],
+    [
+      21.5,
+      2
+    ],
+    [
+      20,
+      2
+    ]
+  ],
+  "icons": [],
+  "images": [],
+  "figures": [],
+  "decorations": [],
+  "limits": [],
+  "ux": {
+    "targets": {
+      "count": 7,
+      "under24": 0,
+      "under44": 7,
+      "inline": 0,
+      "samples": []
+    },
+    "choices": [],
+    "firstView": {
+      "interactive": 7,
+      "actions": 1,
+      "emphasized": [
+        {
+          "sel": "main > form > button",
+          "label": "Continue"
+        }
+      ]
+    },
+    "forms": [
+      {
+        "sel": "body > main > form",
+        "fields": 6,
+        "required": 0,
+        "groups": 0,
+        "submit": true,
+        "counts": {
+          "unlabeled": 0,
+          "placeholderOnly": 0,
+          "typeMismatch": 0,
+          "noAutocomplete": 0,
+          "invalidUnexplained": 0
+        },
+        "unlabeled": [],
+        "placeholderOnly": [],
+        "typeMismatch": [],
+        "noAutocomplete": [],
+        "invalidUnexplained": []
+      }
+    ],
+    "errors": [],
+    "status": {
+      "live": 0,
+      "progress": false,
+      "stepText": null
+    },
+    "limits": []
+  }
+}

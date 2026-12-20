@@ -1,0 +1,144 @@
+{
+  "schema": "webstylebook.craft-measure.v1",
+  "probeVersion": "2",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "lang": "en",
+  "fontsReady": true,
+  "page": {
+    "width": 1440,
+    "height": 948,
+    "overflowX": 0,
+    "inset": null,
+    "hiddenChars": 0
+  },
+  "styles": [
+    {
+      "size": 15,
+      "weight": 400,
+      "family": "system-ui",
+      "ls": 0,
+      "lh": null,
+      "caps": false,
+      "mono": false,
+      "script": "latin",
+      "role": "label",
+      "count": 5,
+      "chars": 45,
+      "multiLine": 0,
+      "sample": "#app > div.bar > button.btn"
+    },
+    {
+      "size": 30,
+      "weight": 700,
+      "family": "system-ui",
+      "ls": 0,
+      "lh": null,
+      "caps": false,
+      "mono": false,
+      "script": "latin",
+      "role": "heading",
+      "count": 1,
+      "chars": 8,
+      "multiLine": 0,
+      "sample": "#app > h1"
+    }
+  ],
+  "faces": [
+    {
+      "script": "latin",
+      "face": "system-ui",
+      "system": true,
+      "defaultFace": true,
+      "weights": [
+        400,
+        700
+      ],
+      "synthesized": [],
+      "roles": [
+        "heading",
+        "label"
+      ],
+      "chars": 49
+    }
+  ],
+  "scriptPairs": [],
+  "lines": [],
+  "collisions": [],
+  "color": {
+    "neutral": 0.997,
+    "image": 0,
+    "hues": [
+      {
+        "hue": 277,
+        "area": 0.003,
+        "text": 0,
+        "status": false,
+        "where": [
+          "#app > div.bar > button.btn"
+        ]
+      }
+    ]
+  },
+  "spacing": [
+    [
+      10,
+      8
+    ],
+    [
+      16,
+      8
+    ],
+    [
+      24,
+      4
+    ],
+    [
+      20,
+      2
+    ],
+    [
+      8,
+      2
+    ],
+    [
+      15,
+      2
+    ]
+  ],
+  "icons": [],
+  "images": [],
+  "figures": [],
+  "decorations": [],
+  "limits": [],
+  "ux": {
+    "targets": {
+      "count": 4,
+      "under24": 0,
+      "under44": 4,
+      "inline": 0,
+      "samples": []
+    },
+    "choices": [],
+    "firstView": {
+      "interactive": 4,
+      "actions": 4,
+      "emphasized": [
+        {
+          "sel": "#app > div.bar > button.btn",
+          "label": "New project"
+        }
+      ]
+    },
+    "forms": [],
+    "errors": [],
+    "status": {
+      "live": 0,
+      "progress": false,
+      "stepText": null
+    },
+    "limits": []
+  }
+}

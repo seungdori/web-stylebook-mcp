@@ -1,0 +1,367 @@
+{
+  "schema": "webstylebook.craft-measure.v1",
+  "probeVersion": "2",
+  "viewport": {
+    "width": 390,
+    "height": 900
+  },
+  "lang": "",
+  "fontsReady": true,
+  "page": {
+    "width": 390,
+    "height": 1398,
+    "overflowX": 0,
+    "inset": 8,
+    "hiddenChars": 0
+  },
+  "styles": [
+    {
+      "size": 16,
+      "weight": 400,
+      "family": "Apple SD Gothic Neo",
+      "ls": 0,
+      "lh": 4.81,
+      "caps": false,
+      "mono": false,
+      "script": "latin",
+      "role": "label",
+      "count": 6,
+      "chars": 73,
+      "multiLine": 2,
+      "sample": "#login > label"
+    },
+    {
+      "size": 16,
+      "weight": 400,
+      "family": "Apple SD Gothic Neo",
+      "ls": 0,
+      "lh": 4.81,
+      "caps": false,
+      "mono": false,
+      "script": "hangul",
+      "role": "label",
+      "count": 6,
+      "chars": 32,
+      "multiLine": 1,
+      "sample": "#ko > label"
+    },
+    {
+      "size": 16,
+      "weight": 400,
+      "family": "Apple SD Gothic Neo",
+      "ls": 0,
+      "lh": 5,
+      "caps": false,
+      "mono": false,
+      "script": "han",
+      "role": "label",
+      "count": 4,
+      "chars": 16,
+      "multiLine": 1,
+      "sample": "#ja > label"
+    },
+    {
+      "size": 16,
+      "weight": 400,
+      "family": "Apple SD Gothic Neo",
+      "ls": 0,
+      "lh": null,
+      "caps": false,
+      "mono": false,
+      "script": "kana",
+      "role": "label",
+      "count": 1,
+      "chars": 9,
+      "multiLine": 0,
+      "sample": "#ja > label"
+    },
+    {
+      "size": 13.5,
+      "weight": 400,
+      "family": "Arial",
+      "ls": 0,
+      "lh": null,
+      "caps": false,
+      "mono": false,
+      "script": "latin",
+      "role": "label",
+      "count": 1,
+      "chars": 7,
+      "multiLine": 0,
+      "sample": "#login > button"
+    }
+  ],
+  "faces": [
+    {
+      "script": "latin",
+      "face": "Apple SD Gothic Neo",
+      "system": true,
+      "defaultFace": true,
+      "weights": [
+        400
+      ],
+      "synthesized": [],
+      "roles": [
+        "label"
+      ],
+      "chars": 67
+    },
+    {
+      "script": "hangul",
+      "face": "Apple SD Gothic Neo",
+      "system": true,
+      "defaultFace": true,
+      "weights": [
+        400
+      ],
+      "synthesized": [],
+      "roles": [
+        "label"
+      ],
+      "chars": 25
+    },
+    {
+      "script": "kana",
+      "face": "Apple SD Gothic Neo",
+      "system": true,
+      "defaultFace": true,
+      "weights": [
+        400
+      ],
+      "synthesized": [],
+      "roles": [
+        "label"
+      ],
+      "chars": 21
+    },
+    {
+      "script": "latin",
+      "face": "Arial",
+      "system": true,
+      "defaultFace": true,
+      "weights": [
+        400
+      ],
+      "synthesized": [],
+      "roles": [
+        "label"
+      ],
+      "chars": 6
+    }
+  ],
+  "scriptPairs": [],
+  "lines": [
+    {
+      "kind": "mid-word",
+      "sel": "#ko",
+      "text": "우편번호 / 주소",
+      "lines": 6,
+      "heading": false
+    },
+    {
+      "kind": "mid-word",
+      "sel": "#ko",
+      "text": "주소 / 상세주소",
+      "lines": 6,
+      "heading": false
+    },
+    {
+      "kind": "mid-word",
+      "sel": "#ko",
+      "text": "상세주소 / 이메일",
+      "lines": 6,
+      "heading": false
+    }
+  ],
+  "collisions": [],
+  "color": {
+    "neutral": 1,
+    "image": 0,
+    "hues": []
+  },
+  "spacing": [
+    [
+      6,
+      2
+    ]
+  ],
+  "icons": [],
+  "images": [],
+  "figures": [],
+  "decorations": [],
+  "limits": [],
+  "ux": {
+    "targets": {
+      "count": 19,
+      "under24": 0,
+      "under44": 19,
+      "inline": 0,
+      "samples": []
+    },
+    "choices": [],
+    "firstView": {
+      "interactive": 13,
+      "actions": 1,
+      "emphasized": []
+    },
+    "forms": [
+      {
+        "sel": "#ko",
+        "fields": 6,
+        "required": 0,
+        "groups": 0,
+        "submit": false,
+        "counts": {
+          "unlabeled": 0,
+          "placeholderOnly": 0,
+          "typeMismatch": 0,
+          "noAutocomplete": 6,
+          "invalidUnexplained": 0
+        },
+        "unlabeled": [],
+        "placeholderOnly": [],
+        "typeMismatch": [],
+        "noAutocomplete": [
+          {
+            "sel": "#k1",
+            "field": "name"
+          },
+          {
+            "sel": "#k2",
+            "field": "tel"
+          },
+          {
+            "sel": "#k3",
+            "field": "postal"
+          },
+          {
+            "sel": "#k4",
+            "field": "address"
+          },
+          {
+            "sel": "#k5",
+            "field": "address"
+          },
+          {
+            "sel": "#k6",
+            "field": "email"
+          }
+        ],
+        "invalidUnexplained": []
+      },
+      {
+        "sel": "#ja",
+        "fields": 5,
+        "required": 0,
+        "groups": 0,
+        "submit": false,
+        "counts": {
+          "unlabeled": 0,
+          "placeholderOnly": 0,
+          "typeMismatch": 0,
+          "noAutocomplete": 4,
+          "invalidUnexplained": 0
+        },
+        "unlabeled": [],
+        "placeholderOnly": [],
+        "typeMismatch": [],
+        "noAutocomplete": [
+          {
+            "sel": "#j1",
+            "field": "name"
+          },
+          {
+            "sel": "#j3",
+            "field": "postal"
+          },
+          {
+            "sel": "#j4",
+            "field": "address"
+          },
+          {
+            "sel": "#j5",
+            "field": "tel"
+          }
+        ],
+        "invalidUnexplained": []
+      },
+      {
+        "sel": "#co",
+        "fields": 4,
+        "required": 0,
+        "groups": 0,
+        "submit": false,
+        "counts": {
+          "unlabeled": 0,
+          "placeholderOnly": 0,
+          "typeMismatch": 3,
+          "noAutocomplete": 0,
+          "invalidUnexplained": 0
+        },
+        "unlabeled": [],
+        "placeholderOnly": [],
+        "typeMismatch": [
+          {
+            "sel": "#cp",
+            "expected": "tel"
+          },
+          {
+            "sel": "#te",
+            "expected": "email"
+          },
+          {
+            "sel": "#ae",
+            "expected": "email"
+          }
+        ],
+        "noAutocomplete": [],
+        "invalidUnexplained": []
+      },
+      {
+        "sel": "#login",
+        "fields": 2,
+        "required": 0,
+        "groups": 0,
+        "submit": true,
+        "counts": {
+          "unlabeled": 0,
+          "placeholderOnly": 0,
+          "typeMismatch": 0,
+          "noAutocomplete": 0,
+          "invalidUnexplained": 0
+        },
+        "unlabeled": [],
+        "placeholderOnly": [],
+        "typeMismatch": [],
+        "noAutocomplete": [],
+        "invalidUnexplained": []
+      },
+      {
+        "sel": "#admin",
+        "fields": 1,
+        "required": 0,
+        "groups": 0,
+        "submit": false,
+        "counts": {
+          "unlabeled": 0,
+          "placeholderOnly": 0,
+          "typeMismatch": 0,
+          "noAutocomplete": 0,
+          "invalidUnexplained": 0
+        },
+        "unlabeled": [],
+        "placeholderOnly": [],
+        "typeMismatch": [],
+        "noAutocomplete": [],
+        "invalidUnexplained": []
+      }
+    ],
+    "errors": [],
+    "status": {
+      "live": 0,
+      "progress": false,
+      "stepText": null
+    },
+    "limits": []
+  }
+}

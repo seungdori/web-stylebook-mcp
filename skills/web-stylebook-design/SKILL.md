@@ -66,7 +66,20 @@ this skill names a tool or a `webstylebook://` resource, `call` or `read` reache
    The default is 6 foundations, maximum 12; inspect `coverage.omittedIds` or browse
    `webstylebook://foundations` for additional relevant knowledge. The workflow resource is
    `webstylebook://workflows/improve-ui`.
-3. **Decide and implement.** Connect each observed obstacle to an applicable conditional remedy,
+3. **Explore before deciding.** Find what blocks or slows the task yourself; the user's words name
+   only part of it. Run the craft probe (`exploration.probe`; probe 2 also measures UX) on the
+   rendered page at a phone width and a wide one, and pass both to `audit_rendered_ux`. Its signals
+   are candidates: confirm each with the action it names before you call it a problem. Then walk the
+   primary task through every area in `exploration.areas` (first view, hierarchy, navigation,
+   input, states, narrow screens, keyboard, repeated use), doing what each says: submit forms empty
+   and with a wrong format, throttle the network, use only the keyboard. Name what you see with a
+   symptom from `exploration.symptoms` and call `get_ux_principle_plan` with those `symptoms`; read
+   each law's `inspect` and drop a finding when `notAProblemWhen` holds. Record findings with
+   target, area, symptom, laws, priority (P0 blocks the task to P3 visual finish) and evidence, and
+   mark each area checked, not-applicable or not-checked with a reason. Fix P0 and P1 first; P3 alone
+   is not a UX improvement. Laws are decision prompts: accessibility, safety, consent and truthful
+   feedback come first.
+4. **Decide and implement.** Connect each observed obstacle to an applicable conditional remedy,
    its counterexample, preservation constraint and observable success check. Fix task flow,
    information structure and legibility before decorative changes. Edit real source and record
    changed files plus a diff. A new style, direction preview or wholesale redesign is optional,
@@ -75,7 +88,7 @@ this skill names a tool or a `webstylebook://` resource, `call` or `read` reache
    Compare each proposed gain against losses to those working qualities. Keep the original as a
    valid alternative. Change only the relationship whose benefit is supported: do not bundle
    narrower navigation, wider prose, brighter surfaces and removed boundaries into a status fix.
-4. **Verify and compare.** Render the edited UI, wait for fonts and capture fresh after artifacts
+5. **Verify and compare.** Render the edited UI, wait for fonts and capture fresh after artifacts
    under the recorded conditions. Compare actual screenshots and exercise affected behavior,
    keyboard/focus, accessibility, responsive layout and recovery. Run appropriate build/tests.
    For DOM UIs, use `compare_page_revisions` on saved before/after HTML/CSS, the selectors scripts
@@ -87,16 +100,20 @@ this skill names a tool or a `webstylebook://` resource, `call` or `read` reache
    Existing content in the DOM is insufficient if more of its distinguishing text is truncated.
    Additional visible labels are insufficient if context already identifies the object or speaker.
    Compare grouping and reading comfort as well as technical contrast and overflow.
-5. **Validate completion.** Call `validate_design_improvement_result` with the exact plan query,
+   Repeat the observation behind each fixed finding (run the probe again for a signal) and record it
+   as a check.
+6. **Validate completion.** Call `validate_design_improvement_result` with the exact plan query,
    `expectedPlanHash: workflow.planHash`, and actual captures, changes, checks, outcomes and
    limitations. Read [the result contract and example](references/improvement-result.md) when
    assembling the submission. Each target needs visual, behavior, preservation and affected
-   accessibility checks. Record observed steps for behavior/accessibility. Follow `nextActions`
+   accessibility checks. Submit `findings` (each `fixed` one names its change and re-check) and
+   `exploration` coverage. Record observed steps for behavior/accessibility. Follow `nextActions`
    for `needs-work`; do not silently drop targets, mark a proposal implemented, or convert missing
    evidence into a pass. A justified fully verified no-change result is honest; do not manufacture
    edits merely to produce a difference.
-6. **Deliver the result.** Use the returned `reportMarkdown` as a starting point and provide
-   paired before/after images or direct artifact links, implemented changes and their reasons,
+7. **Deliver the result.** Use the returned `reportMarkdown` as a starting point and provide
+   paired before/after images or direct artifact links, what exploration found with its laws and
+   what became of each finding, implemented changes and their reasons,
    observed differences, checks performed, tradeoffs and remaining unverified work. A side-by-side
    or toggle report is useful when several screens are involved. Distinguish improved, unchanged,
    regressed and not-verified outcomes. Label fixed data and local verification; never imply

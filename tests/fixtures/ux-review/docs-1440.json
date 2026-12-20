@@ -1,0 +1,311 @@
+{
+  "schema": "webstylebook.craft-measure.v1",
+  "probeVersion": "2",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "lang": "en",
+  "fontsReady": true,
+  "page": {
+    "width": 1440,
+    "height": 900,
+    "overflowX": 0,
+    "inset": 308,
+    "hiddenChars": 0
+  },
+  "styles": [
+    {
+      "size": 14,
+      "weight": 400,
+      "family": "system-ui",
+      "ls": 0,
+      "lh": null,
+      "caps": false,
+      "mono": false,
+      "script": "latin",
+      "role": "label",
+      "count": 16,
+      "chars": 161,
+      "multiLine": 0,
+      "sample": "ul > li > a"
+    },
+    {
+      "size": 16,
+      "weight": 400,
+      "family": "system-ui",
+      "ls": 0,
+      "lh": 1.13,
+      "caps": false,
+      "mono": false,
+      "script": "latin",
+      "role": "body",
+      "count": 4,
+      "chars": 103,
+      "multiLine": 1,
+      "sample": "div.layout > article > p"
+    },
+    {
+      "size": 16,
+      "weight": 400,
+      "family": "system-ui",
+      "ls": 0,
+      "lh": null,
+      "caps": false,
+      "mono": false,
+      "script": "latin",
+      "role": "label",
+      "count": 6,
+      "chars": 60,
+      "multiLine": 0,
+      "sample": "ul > li > a"
+    },
+    {
+      "size": 16,
+      "weight": 400,
+      "family": "monospace",
+      "ls": 0,
+      "lh": null,
+      "caps": false,
+      "mono": true,
+      "script": "latin",
+      "role": "label",
+      "count": 1,
+      "chars": 47,
+      "multiLine": 0,
+      "sample": "article > pre > code"
+    },
+    {
+      "size": 12,
+      "weight": 700,
+      "family": "system-ui",
+      "ls": 0,
+      "lh": null,
+      "caps": true,
+      "mono": false,
+      "script": "latin",
+      "role": "heading",
+      "count": 2,
+      "chars": 24,
+      "multiLine": 0,
+      "sample": "aside > nav > h4"
+    },
+    {
+      "size": 32,
+      "weight": 700,
+      "family": "system-ui",
+      "ls": 0,
+      "lh": null,
+      "caps": false,
+      "mono": false,
+      "script": "latin",
+      "role": "heading",
+      "count": 1,
+      "chars": 12,
+      "multiLine": 0,
+      "sample": "div.layout > article > h1"
+    },
+    {
+      "size": 16,
+      "weight": 700,
+      "family": "system-ui",
+      "ls": 0,
+      "lh": null,
+      "caps": false,
+      "mono": false,
+      "script": "latin",
+      "role": "label",
+      "count": 1,
+      "chars": 9,
+      "multiLine": 0,
+      "sample": "body > header > strong"
+    },
+    {
+      "size": 13.5,
+      "weight": 400,
+      "family": "Arial",
+      "ls": 0,
+      "lh": null,
+      "caps": false,
+      "mono": false,
+      "script": "latin",
+      "role": "label",
+      "count": 2,
+      "chars": 5,
+      "multiLine": 0,
+      "sample": "article > p > button"
+    }
+  ],
+  "faces": [
+    {
+      "script": "latin",
+      "face": "system-ui",
+      "system": true,
+      "defaultFace": true,
+      "weights": [
+        400,
+        700
+      ],
+      "synthesized": [],
+      "roles": [
+        "label",
+        "heading",
+        "body"
+      ],
+      "chars": 342
+    },
+    {
+      "script": "latin",
+      "face": "monospace",
+      "system": true,
+      "defaultFace": true,
+      "weights": [
+        400
+      ],
+      "synthesized": [],
+      "roles": [
+        "label"
+      ],
+      "chars": 34
+    },
+    {
+      "script": "latin",
+      "face": "Arial",
+      "system": true,
+      "defaultFace": true,
+      "weights": [
+        400
+      ],
+      "synthesized": [],
+      "roles": [
+        "label"
+      ],
+      "chars": 5
+    }
+  ],
+  "scriptPairs": [],
+  "lines": [
+    {
+      "kind": "short-last",
+      "sel": "div.layout > article > p",
+      "text": "changelog.",
+      "lines": 2,
+      "heading": false,
+      "share": 0.11,
+      "words": 1
+    }
+  ],
+  "collisions": [],
+  "color": {
+    "neutral": 1,
+    "image": 0,
+    "hues": [
+      {
+        "hue": 264,
+        "area": 0,
+        "text": 0.107,
+        "status": false,
+        "where": [
+          "article > p > a"
+        ]
+      }
+    ]
+  },
+  "spacing": [
+    [
+      6,
+      36
+    ],
+    [
+      8,
+      32
+    ],
+    [
+      16,
+      16
+    ],
+    [
+      4,
+      10
+    ],
+    [
+      10,
+      8
+    ],
+    [
+      24,
+      6
+    ],
+    [
+      12,
+      2
+    ],
+    [
+      20,
+      2
+    ],
+    [
+      48,
+      2
+    ],
+    [
+      21.5,
+      2
+    ]
+  ],
+  "icons": [],
+  "images": [],
+  "figures": [],
+  "decorations": [],
+  "limits": [],
+  "ux": {
+    "targets": {
+      "count": 27,
+      "under24": 0,
+      "under44": 24,
+      "inline": 3,
+      "samples": []
+    },
+    "choices": [
+      {
+        "kind": "nav",
+        "sel": "body > header > nav",
+        "count": 4,
+        "label": "Main"
+      }
+    ],
+    "firstView": {
+      "interactive": 27,
+      "actions": 2,
+      "emphasized": []
+    },
+    "forms": [
+      {
+        "sel": "(no form element)",
+        "fields": 1,
+        "required": 0,
+        "groups": 0,
+        "submit": true,
+        "counts": {
+          "unlabeled": 0,
+          "placeholderOnly": 0,
+          "typeMismatch": 0,
+          "noAutocomplete": 0,
+          "invalidUnexplained": 0
+        },
+        "unlabeled": [],
+        "placeholderOnly": [],
+        "typeMismatch": [],
+        "noAutocomplete": [],
+        "invalidUnexplained": []
+      }
+    ],
+    "errors": [],
+    "status": {
+      "live": 0,
+      "progress": false,
+      "stepText": null
+    },
+    "limits": []
+  }
+}

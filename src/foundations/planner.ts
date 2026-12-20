@@ -6,6 +6,10 @@ import { FOUNDATION_SOURCES } from './sources.js';
 import { FOUNDATION_CATEGORIES, L, type DesignFoundation, type FoundationPlanInput } from './types.js';
 import { improvementContextSchema } from '../improvement/schema.js';
 import { improvementWorkflow } from '../improvement/workflow.js';
+import { CatalogRepository } from '../catalog/repository.js';
+import { CRAFT_PROBE_PLAYWRIGHT_URI, CRAFT_PROBE_URI } from '../craft/probe.js';
+import { UX_SYMPTOMS, inspectFor, localizeAreas, localizePriorities, SYMPTOMS } from '../ux/explore.js';
+import { uxProbeNote } from '../ux/audit.js';
 
 export class FoundationPlanError extends Error {
   constructor(message: string, readonly unknownId?: string) { super(message); this.name = 'FoundationPlanError'; }
@@ -47,7 +51,51 @@ export function localizeProtocol(locale: Lang) {
   };
 }
 
-export function planDesignImprovement(input: FoundationPlanInput) {
+let bundled: CatalogRepository | undefined;
+/** The bundled catalog, for callers that do not pass the server's repository (tests, scripts). */
+export const bundledCatalog = () => (bundled ??= CatalogRepository.load());
+
+const EXPLORE_LAWS = 6;
+const exploreText = {
+  purpose: L(
+    'Find what blocks or slows the task before deciding what to change. Measured signals and the walkthrough produce candidates; only what you confirm on the page becomes a finding.',
+    '무엇을 바꿀지 정하기 전에 과업을 막거나 느리게 하는 것을 찾습니다. 측정 신호와 직접 해 본 결과는 후보일 뿐이며, 페이지에서 확인한 것만 발견 항목이 됩니다.',
+    '何を変えるか決める前に、タスクを妨げる・遅くするものを見つけます。測定シグナルと実際の操作は候補にすぎず、ページで確認したものだけが発見事項になります。',
+  ),
+  record: L(
+    'Submit findings and exploration coverage with validate_design_improvement_result. They are optional in validation version 4 and required from version 5.',
+    '발견 항목과 탐색 범위를 validate_design_improvement_result에 함께 제출하세요. 검증 버전 4에서는 선택이고, 버전 5부터 필수입니다.',
+    '発見事項と探索範囲をvalidate_design_improvement_resultに提出します。検証バージョン4では任意、バージョン5から必須です。',
+  ),
+  linked: L('linked from design principles', '디자인 원칙에서 연결됨', 'デザイン原則から関連'),
+  surface: L('applies to surface', '해당 화면에 적용', '対象画面に適用'),
+};
+
+/** UX laws to look for first: those the selected foundations' design principles link to, then those tagged for the surface. */
+function exploreLaws(designPrincipleIds: string[], surface: string | undefined, repo: CatalogRepository, locale: Lang) {
+  const links = new Map<string, string[]>();
+  for (const id of designPrincipleIds) {
+    for (const uxId of repo.getDesignPrinciple(id)?.relatedUxPrincipleIds ?? []) links.set(uxId, [...(links.get(uxId) ?? []), id]);
+  }
+  return repo.data.uxPrinciples
+    .map((principle, order) => {
+      const via = links.get(principle.id) ?? [];
+      const onSurface = Boolean(surface && principle.surfaceTags.includes(surface as never));
+      return { principle, order, via, onSurface, score: via.length * 2 + (onSurface ? 1 : 0) };
+    })
+    .filter((item) => item.score > 0)
+    .sort((a, b) => b.score - a.score || a.order - b.order)
+    .slice(0, EXPLORE_LAWS)
+    .map(({ principle, via, onSurface }) => ({
+      id: principle.id,
+      name: text(principle.name, locale),
+      why: [...(via.length ? [`${text(exploreText.linked, locale)}: ${via.join(', ')}`] : []), ...(onSurface ? [`${text(exploreText.surface, locale)}: ${surface}`] : [])],
+      inspect: inspectFor(principle, locale),
+      resourceUri: `webstylebook://principles/${principle.id}`,
+    }));
+}
+
+export function planDesignImprovement(input: FoundationPlanInput, repo: CatalogRepository = bundledCatalog()) {
   const locale = input.locale ?? 'en';
   if (!['en', 'ko', 'ja'].includes(locale)) throw new FoundationPlanError('locale must be en, ko or ja');
   const contextResult = improvementContextSchema.optional().safeParse(input.context);
@@ -100,6 +148,16 @@ export function planDesignImprovement(input: FoundationPlanInput) {
     foundations: selected.map(({ foundation, matchedConcerns, exactSurface }) => ({ ...localizeFoundation(foundation, locale), match: { concerns: matchedConcerns, exactSurface } })),
     sources: localizeSources(sourceIds, locale),
     relatedPrincipleIds: [...new Set(selected.flatMap(({ foundation }) => foundation.relatedPrincipleIds))],
+    exploration: {
+      purpose: text(exploreText.purpose, locale),
+      probe: { uri: CRAFT_PROBE_URI, playwrightUri: CRAFT_PROBE_PLAYWRIGHT_URI, judge: 'audit_rendered_ux' as const, note: uxProbeNote(locale) },
+      areas: localizeAreas(locale),
+      priorities: localizePriorities(locale),
+      uxPrinciples: exploreLaws([...new Set(selected.flatMap(({ foundation }) => foundation.relatedPrincipleIds))], input.surface, repo, locale),
+      symptoms: UX_SYMPTOMS.map((id) => ({ id, label: text(SYMPTOMS[id].label, locale) })),
+      lawsFor: 'get_ux_principle_plan' as const,
+      record: text(exploreText.record, locale),
+    },
     notice: text(selected.length ? L('Inspect the actual UI and apply only rules whose conditions hold. The host performs edits, captures and verification; this offline tool retrieves knowledge only.', '실제 UI를 관찰하고 조건이 맞는 규칙만 적용하세요. 수정·캡처·검증은 호스트가 수행하며 이 오프라인 도구는 지식만 조회합니다.', '実UIを観察し条件に合う規則だけを適用します。編集、記録、検証はホストが行い、このオフラインツールは知識のみ取得します。') : L('No entry matches all filters. Relax an explicit filter or inspect the index; no fallback selection was invented.', '모든 필터에 맞는 항목이 없습니다. 필터를 명시적으로 완화하거나 목록을 확인하세요. 임의의 대체 항목을 고르지 않았습니다.', '全フィルターに合う項目がありません。明示的に条件を緩めるか一覧を確認します。任意の代替選択は行っていません。'), locale),
   };
 }

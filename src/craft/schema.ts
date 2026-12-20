@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { CRAFT_MEASURE_SCHEMA } from './types.js';
+import { zUxMeasurement } from '../ux/schema.js';
 
 /** Input bounds for one probe measurement: the probe's own caps with headroom, so a hand-edited one cannot grow without limit. */
 const num = z.number().finite();
@@ -42,4 +43,6 @@ export const zCraftMeasurement = z.object({
   figures: z.array(z.object({ sel, fonts: z.array(z.string().max(200)).max(8), hues: z.array(num).max(16) })).max(8),
   decorations: z.array(z.object({ sel, w: num, h: num, kind: z.enum(['aria-hidden', 'empty-alt', 'presentation', 'background']) })).max(16),
   limits: z.array(z.string().max(200)).max(10),
+  /** Probe 2 and later; audit_rendered_ux needs it, audit_rendered_craft ignores it. */
+  ux: zUxMeasurement.optional(),
 });

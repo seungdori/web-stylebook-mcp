@@ -1,0 +1,234 @@
+{
+  "schema": "webstylebook.craft-measure.v1",
+  "probeVersion": "2",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "lang": "en",
+  "fontsReady": true,
+  "page": {
+    "width": 1440,
+    "height": 900,
+    "overflowX": 0,
+    "inset": 24,
+    "hiddenChars": 0
+  },
+  "styles": [
+    {
+      "size": 16,
+      "weight": 400,
+      "family": "system-ui",
+      "ls": 0,
+      "lh": null,
+      "caps": false,
+      "mono": false,
+      "script": "latin",
+      "role": "label",
+      "count": 10,
+      "chars": 51,
+      "multiLine": 0,
+      "sample": "form > fieldset > legend"
+    },
+    {
+      "size": 16,
+      "weight": 400,
+      "family": "system-ui",
+      "ls": 0,
+      "lh": null,
+      "caps": false,
+      "mono": false,
+      "script": "latin",
+      "role": "body",
+      "count": 2,
+      "chars": 16,
+      "multiLine": 0,
+      "sample": "main > form > label"
+    },
+    {
+      "size": 32,
+      "weight": 700,
+      "family": "system-ui",
+      "ls": 0,
+      "lh": null,
+      "caps": false,
+      "mono": false,
+      "script": "latin",
+      "role": "heading",
+      "count": 1,
+      "chars": 11,
+      "multiLine": 0,
+      "sample": "body > main > h1"
+    },
+    {
+      "size": 13.5,
+      "weight": 400,
+      "family": "Arial",
+      "ls": 0,
+      "lh": null,
+      "caps": false,
+      "mono": false,
+      "script": "latin",
+      "role": "label",
+      "count": 1,
+      "chars": 4,
+      "multiLine": 0,
+      "sample": "main > form > button"
+    }
+  ],
+  "faces": [
+    {
+      "script": "latin",
+      "face": "system-ui",
+      "system": true,
+      "defaultFace": true,
+      "weights": [
+        400,
+        700
+      ],
+      "synthesized": [],
+      "roles": [
+        "heading",
+        "label",
+        "body"
+      ],
+      "chars": 76
+    },
+    {
+      "script": "latin",
+      "face": "Arial",
+      "system": true,
+      "defaultFace": true,
+      "weights": [
+        400
+      ],
+      "synthesized": [],
+      "roles": [
+        "label"
+      ],
+      "chars": 4
+    }
+  ],
+  "scriptPairs": [],
+  "lines": [],
+  "collisions": [],
+  "color": {
+    "neutral": 1,
+    "image": 0,
+    "hues": []
+  },
+  "spacing": [
+    [
+      12,
+      24
+    ],
+    [
+      2,
+      4
+    ],
+    [
+      21.5,
+      2
+    ],
+    [
+      5.5,
+      2
+    ],
+    [
+      10,
+      2
+    ],
+    [
+      6,
+      2
+    ]
+  ],
+  "icons": [],
+  "images": [],
+  "figures": [],
+  "decorations": [],
+  "limits": [],
+  "ux": {
+    "targets": {
+      "count": 11,
+      "under24": 2,
+      "under44": 5,
+      "inline": 0,
+      "samples": [
+        {
+          "sel": "form > div > span",
+          "w": 10,
+          "h": 18,
+          "label": "B"
+        },
+        {
+          "sel": "form > div > span",
+          "w": 10,
+          "h": 18,
+          "label": "A"
+        }
+      ]
+    },
+    "choices": [
+      {
+        "kind": "select",
+        "sel": "form > label > select[name=tz]",
+        "count": 40,
+        "label": "Time zone"
+      },
+      {
+        "kind": "checkbox",
+        "sel": "main > form > fieldset",
+        "count": 3,
+        "label": "Pick topics"
+      },
+      {
+        "kind": "checkbox",
+        "sel": "form > fieldset > fieldset",
+        "count": 3,
+        "label": "Digest"
+      },
+      {
+        "kind": "radio",
+        "sel": "main > form > div",
+        "count": 2,
+        "label": ""
+      }
+    ],
+    "firstView": {
+      "interactive": 11,
+      "actions": 1,
+      "emphasized": []
+    },
+    "forms": [
+      {
+        "sel": "body > main > form",
+        "fields": 8,
+        "required": 0,
+        "groups": 2,
+        "submit": true,
+        "counts": {
+          "unlabeled": 0,
+          "placeholderOnly": 0,
+          "typeMismatch": 0,
+          "noAutocomplete": 0,
+          "invalidUnexplained": 0
+        },
+        "unlabeled": [],
+        "placeholderOnly": [],
+        "typeMismatch": [],
+        "noAutocomplete": [],
+        "invalidUnexplained": []
+      }
+    ],
+    "errors": [],
+    "status": {
+      "live": 0,
+      "progress": false,
+      "stepText": null
+    },
+    "limits": [
+      "shadow DOM: 1 open shadow root(s) not measured"
+    ]
+  }
+}

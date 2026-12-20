@@ -151,9 +151,13 @@ Windsurf, Claude Desktop 설정은 [레퍼런스](./docs/reference.ko.md#설치)
 
 > 대시보드에서 당직자가 고장 난 곳을 먼저 볼 수 있게 고쳐 줘.
 
-에이전트는 화면을 캡처하고 `get_design_improvement_plan`을 호출합니다. 그다음 코드를 고치고,
-`compare_page_revisions`로 기존 요소가 유지됐는지 확인한 뒤 `validate_design_improvement_result`로
-마무리합니다. 전후 스크린샷, 바꾼 점과 이유, 실행한 확인, 확인하지 못한 부분을 받게 됩니다.
+에이전트는 화면을 캡처하고 `get_design_improvement_plan`을 호출합니다. 무엇을 바꾸기 전에 먼저
+탐색합니다. `audit_rendered_ux`로 페이지를 잽니다. 작은 클릭 대상, 선택지가 너무 많은 결정, 서로
+경쟁하는 버튼, 이름 없는 필드, 고치는 방법을 말하지 않는 오류를 찾습니다. 좁은 화면, 키보드, 오류 상태
+같은 8개 영역에서 주된 과업을 직접 해 보고, 찾은 문제의 UX 법칙을 `get_ux_principle_plan`으로
+확인합니다. 그다음 과업을 가장 크게 막는 문제부터 고치고, `compare_page_revisions`로 기존 요소가
+유지됐는지 확인한 뒤 `validate_design_improvement_result`로 마무리합니다. 전후 스크린샷, 발견 항목과
+관련 법칙·처리 결과, 바꾼 점과 이유, 실행한 확인, 확인하지 못한 부분을 받게 됩니다.
 
 새 페이지라면 제품을 설명하세요. 예를 들어 *"결제 API의 랜딩 페이지"*처럼요. 에이전트는
 `start_ui_design`으로 방향, 페이지 구조, 글꼴, 사진 계획, 문구 지침을 받고, 테마가 필요하면
@@ -179,7 +183,7 @@ npx -y web-stylebook-mcp call get_design_improvement_plan --input plan-args.json
 
 | 용도 | 툴 |
 |---|---|
-| 기존 UI 개선 | `get_design_improvement_plan`, `compare_page_revisions`, `validate_design_improvement_result` |
+| 기존 UI 개선 | `get_design_improvement_plan`, `audit_rendered_ux`, `compare_page_revisions`, `validate_design_improvement_result` |
 | 리뷰 | `get_design_audit_plan`, `audit_page_structure`, `audit_copy`, `audit_rendered_craft`, `validate_design_audit_result` |
 | 방향 고르기 | `start_ui_design`, `recommend_design_direction`, `compare_design_directions`, `search_design_references`, `get_design_reference` |
 | 원칙과 상태 | `get_design_principle_plan`, `get_ux_principle_plan`, `get_ui_state_plan` |

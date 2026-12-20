@@ -1,4 +1,5 @@
 import { CRAFT_MEASURE_SCHEMA, type CraftScript } from './types.js';
+import { uxMeasure } from '../ux/probe.js';
 
 /**
  * The craft probe: a script the host runs in the rendered page (Playwright page.evaluate, DevTools, a test runner) to
@@ -8,7 +9,7 @@ import { CRAFT_MEASURE_SCHEMA, type CraftScript } from './types.js';
  * The probe is assembled from the functions below with Function.prototype.toString, so each stays self-contained:
  * no imports, no module constants, nothing a compiler would have to rewrite. The pure ones are unit-tested in Node.
  */
-export const CRAFT_PROBE_VERSION = '1';
+export const CRAFT_PROBE_VERSION = '2';
 export const CRAFT_PROBE_URI = 'webstylebook://craft/probe.js';
 /**
  * Last-line bands the probe applies in the page and audit_rendered_craft applies again (CRAFT_BANDS): a heading's last
@@ -692,7 +693,7 @@ export async function craftMeasure(doc: any, win: any, bands: { headingLastShare
     if (r.width > 0 && (inset === null || r.left + scrollX < inset)) inset = Math.round(r.left + scrollX);
   }
   return {
-    schema: 'webstylebook.craft-measure.v1', probeVersion: '1',
+    schema: 'webstylebook.craft-measure.v1', probeVersion: '2',
     viewport: { width: win.innerWidth, height: win.innerHeight }, lang: root.getAttribute('lang') || '', fontsReady,
     page: { width: pageW, height: pageH, overflowX: Math.max(0, root.scrollWidth - root.clientWidth), inset, hiddenChars },
     styles: styleList.slice(0, 30), faces, scriptPairs, lines: lines.slice(0, 16), collisions: collisions.slice(0, 8),
@@ -703,10 +704,12 @@ export async function craftMeasure(doc: any, win: any, bands: { headingLastShare
     figures,
     decorations: decorations.slice(0, 10).map(({ area: _area, ...rest }) => rest),
     limits: LIMITS,
+    // Probe 2: what the page offers to act on, judged by audit_rendered_ux.
+    ux: uxMeasure(doc, win),
   };
 }
 
-const PROBE_FUNCTIONS = [scriptCounts, isKana, scriptOf, isHangul, oklchOf, hueDistance, clusterHues, splitLines, wordsOn, inUnicodeRange, rightmostRun, craftMeasure];
+const PROBE_FUNCTIONS = [scriptCounts, isKana, scriptOf, isHangul, oklchOf, hueDistance, clusterHues, splitLines, wordsOn, inUnicodeRange, rightmostRun, uxMeasure, craftMeasure];
 
 export const CRAFT_PROBE_PLAYWRIGHT_URI = 'webstylebook://craft/probe-playwright.js';
 

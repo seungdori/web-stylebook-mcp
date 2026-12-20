@@ -1,0 +1,243 @@
+{
+  "schema": "webstylebook.craft-measure.v1",
+  "probeVersion": "2",
+  "viewport": {
+    "width": 390,
+    "height": 900
+  },
+  "lang": "en",
+  "fontsReady": true,
+  "page": {
+    "width": 390,
+    "height": 928,
+    "overflowX": 0,
+    "inset": 37,
+    "hiddenChars": 0
+  },
+  "styles": [
+    {
+      "size": 15,
+      "weight": 400,
+      "family": "system-ui",
+      "ls": 0,
+      "lh": null,
+      "caps": false,
+      "mono": false,
+      "script": "latin",
+      "role": "label",
+      "count": 5,
+      "chars": 79,
+      "multiLine": 0,
+      "sample": "#l1"
+    },
+    {
+      "size": 15,
+      "weight": 600,
+      "family": "system-ui",
+      "ls": 0,
+      "lh": null,
+      "caps": false,
+      "mono": false,
+      "script": "latin",
+      "role": "label",
+      "count": 3,
+      "chars": 43,
+      "multiLine": 0,
+      "sample": "form > section > label"
+    },
+    {
+      "size": 15,
+      "weight": 400,
+      "family": "system-ui",
+      "ls": 0,
+      "lh": null,
+      "caps": false,
+      "mono": false,
+      "script": "latin",
+      "role": "body",
+      "count": 1,
+      "chars": 42,
+      "multiLine": 0,
+      "sample": "main > section > p"
+    },
+    {
+      "size": 22.5,
+      "weight": 700,
+      "family": "system-ui",
+      "ls": 0,
+      "lh": null,
+      "caps": false,
+      "mono": false,
+      "script": "latin",
+      "role": "heading",
+      "count": 3,
+      "chars": 31,
+      "multiLine": 0,
+      "sample": "form > section > h2"
+    },
+    {
+      "size": 30,
+      "weight": 700,
+      "family": "system-ui",
+      "ls": 0,
+      "lh": null,
+      "caps": false,
+      "mono": false,
+      "script": "latin",
+      "role": "heading",
+      "count": 1,
+      "chars": 18,
+      "multiLine": 0,
+      "sample": "body > main > h1"
+    }
+  ],
+  "faces": [
+    {
+      "script": "latin",
+      "face": "system-ui",
+      "system": true,
+      "defaultFace": true,
+      "weights": [
+        400,
+        600,
+        700
+      ],
+      "synthesized": [],
+      "roles": [
+        "heading",
+        "label",
+        "body"
+      ],
+      "chars": 192
+    }
+  ],
+  "scriptPairs": [],
+  "lines": [],
+  "collisions": [],
+  "color": {
+    "neutral": 0.981,
+    "image": 0,
+    "hues": [
+      {
+        "hue": 27,
+        "area": 0.017,
+        "text": 0,
+        "status": true,
+        "where": [
+          "main > section > button.danger"
+        ]
+      },
+      {
+        "hue": 162,
+        "area": 0.002,
+        "text": 0,
+        "status": false,
+        "where": [
+          "section > div.toggle > input.switch"
+        ]
+      }
+    ]
+  },
+  "spacing": [
+    [
+      20,
+      17
+    ],
+    [
+      10,
+      10
+    ],
+    [
+      18.5,
+      6
+    ],
+    [
+      18,
+      4
+    ],
+    [
+      12,
+      3
+    ],
+    [
+      4,
+      3
+    ],
+    [
+      32,
+      2
+    ],
+    [
+      16,
+      2
+    ],
+    [
+      15,
+      2
+    ]
+  ],
+  "icons": [],
+  "images": [],
+  "figures": [],
+  "decorations": [],
+  "limits": [],
+  "ux": {
+    "targets": {
+      "count": 8,
+      "under24": 0,
+      "under44": 8,
+      "inline": 0,
+      "samples": []
+    },
+    "choices": [
+      {
+        "kind": "select",
+        "sel": "#tz",
+        "count": 3,
+        "label": "Time zone"
+      }
+    ],
+    "firstView": {
+      "interactive": 8,
+      "actions": 2,
+      "emphasized": [
+        {
+          "sel": "main > form > button.save",
+          "label": "Save changes"
+        },
+        {
+          "sel": "main > section > button.danger",
+          "label": "Delete workspace"
+        }
+      ]
+    },
+    "forms": [
+      {
+        "sel": "body > main > form",
+        "fields": 6,
+        "required": 0,
+        "groups": 2,
+        "submit": true,
+        "counts": {
+          "unlabeled": 0,
+          "placeholderOnly": 0,
+          "typeMismatch": 0,
+          "noAutocomplete": 0,
+          "invalidUnexplained": 0
+        },
+        "unlabeled": [],
+        "placeholderOnly": [],
+        "typeMismatch": [],
+        "noAutocomplete": [],
+        "invalidUnexplained": []
+      }
+    ],
+    "errors": [],
+    "status": {
+      "live": 0,
+      "progress": false,
+      "stepText": null
+    },
+    "limits": []
+  }
+}

@@ -68,7 +68,7 @@ function scopeGate(
 export function registerPrompts(server: McpServer): void {
   server.registerPrompt('improve-ui', {
     title: 'Improve the real UI and report before/after results',
-    description: 'Default existing-UI flow: inspect, decide with design foundations, implement, verify and compare. Continues beyond a review; honors explicit review-only scope and reports concrete blockers honestly.',
+    description: 'Default existing-UI flow: inspect, explore the task against UX laws (audit_rendered_ux), decide with design foundations, implement, verify and compare. Continues beyond a review; honors explicit review-only scope and reports concrete blockers honestly.',
     argsSchema: {
       target: SUMMARY,
       goal: SUMMARY.optional(),

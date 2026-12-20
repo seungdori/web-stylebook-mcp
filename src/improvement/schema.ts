@@ -1,6 +1,8 @@
 import { z } from 'zod';
 import { AUDIT_EVIDENCE_METHODS } from '../audit/principle-verify.js';
 import { UX_SURFACES } from '../types.js';
+import { EXPLORE_AREAS, UX_PRIORITIES, UX_SYMPTOMS } from '../ux/explore.js';
+import { UX_SIGNALS } from '../ux/audit.js';
 
 const id = z.string().trim().min(1).max(160);
 const explanation = z.string().trim().min(1).max(2000);
@@ -38,7 +40,10 @@ export const IMPROVEMENT_CHECKS = ['visual', 'behavior', 'preservation', 'access
 export const IMPROVEMENT_CLAIMS = ['observed-defect', 'grounded-concern', 'improvement-hypothesis', 'style-preference'] as const;
 // Bind plans and results to the completion rules, independently of the wire schema.
 // v3 (#20): evidence methods on checks, claim kinds and success criteria on changes.
-export const IMPROVEMENT_VALIDATION_VERSION = 3;
+// v4: an explore stage, and optional exploration coverage and findings (required from v5).
+export const IMPROVEMENT_VALIDATION_VERSION = 4;
+export const FINDING_OUTCOMES = ['fixed', 'kept', 'deferred', 'not-verified'] as const;
+export const AREA_STATUSES = ['checked', 'not-applicable', 'not-checked'] as const;
 export const improvementSubmissionSchema = z.object({
   captures: z.array(z.object({
     id, targetId: id, phase: z.enum(['before', 'after']),
@@ -75,6 +80,21 @@ export const improvementSubmissionSchema = z.object({
     summary: explanation, tradeoffs: z.array(explanation).max(12),
   }).strict()).max(12),
   limitations: z.array(explanation).max(20),
+  exploration: z.array(z.object({
+    area: z.enum(EXPLORE_AREAS), status: z.enum(AREA_STATUSES),
+    note: explanation.optional().describe('What you did there, or why it was not checked'),
+  }).strict()).max(EXPLORE_AREAS.length).optional().describe('One entry per exploration area: checked, not-applicable, or not-checked with a reason'),
+  findings: z.array(z.object({
+    id, targetId: id, area: z.enum(EXPLORE_AREAS), symptom: z.enum(UX_SYMPTOMS),
+    priority: z.enum(UX_PRIORITIES).describe('P0 blocks the task, loses data or bars access; P1 repeated errors, missed key function or needless steps; P2 hierarchy, grouping, readability or consistency; P3 visual finish only'),
+    uxPrincipleIds: z.array(id).max(6), designPrincipleIds: z.array(id).max(6).optional(),
+    signalId: z.enum(UX_SIGNALS).optional().describe('The audit_rendered_ux signal this confirms; omit for a walkthrough finding'),
+    observed: explanation.describe('What you saw or did on the page, in the page\'s terms'),
+    evidenceRefs: z.array(artifactReference).max(10),
+    outcome: z.enum(FINDING_OUTCOMES).describe('fixed: an implemented change and a passing re-check; kept: not a problem here (say why); deferred: left for later (say why); not-verified'),
+    changeIds: z.array(id).max(12).optional(), recheckIds: z.array(id).max(12).optional().describe('Checks that re-ran the same observation on the after capture'),
+    reason: explanation.optional(),
+  }).strict()).max(60).optional().describe('What exploration found, each tied to a symptom, its laws, a priority and what became of it'),
 }).strict();
 
 export type ImprovementContext = z.infer<typeof improvementContextSchema>;
