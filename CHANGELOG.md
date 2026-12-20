@@ -6,75 +6,49 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.26.0] — 2026-12-20
+
 ### Added
 
-- Craft guidance: seven techniques that make a page look finished and well matched, in English,
-  Korean and Japanese, as design foundations of the new category `craft`: type pairing and script
-  harmony, tracking and leading by size, few sizes with clear steps, line breaks (headings take
-  `text-wrap: balance`, plus `word-break: keep-all` in Korean and `<wbr>` or `word-break: auto-phrase`
-  in Japanese), color restraint and spacing rhythm, consistent assets, and calibration against
-  reference pages. Fifteen sources (Apple HIG, Material 3 tokens,
-  Butterick, Google Fonts Knowledge, MDN, W3C klreq and CSS Text, NN/g) back them.
-  `get_design_improvement_plan` returns them with `category: "craft"`.
-- `audit_rendered_craft`: judges what the craft probe measures on the rendered page (two viewports per
-  call, up to three reference pages) and returns findings per viewport, fixes, differences from the
-  references, and evidence and results for the new opt-in `craft` group of `get_design_audit_plan`
-  (15 checks, one of them for headings whose last line is under 30% of the longest or one short
-  word), in English, Korean or Japanese. Findings are shortened when needed so the result stays
-  under 16 KiB for targetIds of 64 characters or fewer. A measurement with too little visible text
-  (for example content revealed on scroll) gets NOT_VERIFIED rather than a pass. A PASS means a value sits inside its band, not that the page is
-  beautiful.
-- Resources: `webstylebook://craft/probe.js` (the probe as one expression for `page.evaluate` or a
-  console), `webstylebook://craft/probe-playwright.js` (the same as a Playwright function) and
-  `webstylebook://craft/guide/{locale}` (techniques, checks, bands and steps). The manifest lists them
-  under `craft`.
-- `get_design_principle_plan` adds `craft`: the techniques that refine the selected principles, with
-  their checks, when one applies. Craft foundations list their `checks` in improvement plans and in
-  `webstylebook://foundations/{id}`.
+- `audit_rendered_craft` measures the rendered page with the craft probe at two viewports and returns
+  findings, fixes, differences from up to three reference pages, and evidence for the new opt-in `craft`
+  group of `get_design_audit_plan`, in English, Korean or Japanese (#67).
+- Craft guidance: seven techniques that make a page look finished (type pairing, tracking and leading by
+  size, few type sizes, Korean and Japanese line breaks, colour restraint and spacing rhythm, consistent
+  assets, calibration against reference pages), as `craft` foundations that improvement plans and
+  `get_design_principle_plan` return (#67).
+- Resources `webstylebook://craft/probe.js`, `webstylebook://craft/probe-playwright.js` and
+  `webstylebook://craft/guide/{locale}` (#67).
 
 ### Changed
 
-- `start_ui_design` lists `audit_rendered_craft` in `next`, and the server instructions,
-  `webstylebook://workflows/new-ui`, the `build-page` prompt, the skill and the client blocks run it
-  after `audit_copy`.
-- The improve-ui workflow asks for category `craft` on look-and-finish requests and for before/after
-  craft measurements in verification; `comparative-iteration` adds them as measured conventions.
-  The foundation library, its content hash and every improvement plan hash change.
-- 17 tools (was 16).
-- The catalog follows the website's redesign of 43 of the 48 styles: new layouts, colors, fonts,
-  constraints and recommendation facets. Recommendations change with them; for example `fusion-pure-noir`
-  is now a portfolio and exhibition style, and `console-launch` a campaign style.
-- 29 UX principles (was 23) and 31 interface design principles (was 25); every design principle has two
-  verify sentences. `get_design_audit_plan` classifies all of them, and the six new design principles are
-  linked from the foundations they refine.
-- 37 components (was 20). `toast-snackbar` became `toast`, and `badge-chip` became `badge` and `chip`.
-- The structure guides follow the redesigned specimen pages.
-- Type pairings that used fonts the website no longer loads use loaded faces instead: Literata, Instrument
-  Sans, Syne, Bowlby One, Readex Pro, Titan One, Work Sans, Big Shoulders Display, Jersey 10, Red Hat Mono
-  and DM Mono.
+- The catalog follows the website at `971a643`: 43 of the 48 styles were redesigned, and the catalog has
+  37 components (was 20), 29 UX principles (was 23) and 31 interface design principles (was 25).
+  Recommendations, structure guides and type pairings change with it (6ccd5ec).
+- The catalog content hash is now
+  `sha256:494a5aec22c6d2390c5d1a9a03fa22f5b3e5be0c6d6e640f53aff36d22dd666b`. The foundation library hash
+  and every improvement plan hash also change (#67, 6ccd5ec).
+- `start_ui_design`, the workflows, the `build-page` prompt, the skill and the client blocks run
+  `audit_rendered_craft` after `audit_copy`. 17 tools (was 16) (#67).
 - `compose_design_tokens` without `contract` keeps a style's authored faces when its display face is a
-  serif (the stack ends in `serif`, or its first face is named as one, such as Instrument Serif), as it
-  already did for editorial and mono styles, instead of the family's sans defaults.
-- Korean and Japanese display and heading roles keep half of the authored negative tracking, at most
-  -0.03em; other roles keep zero.
-- A variable font in `visualContract.typography.fonts` carries `weightRange`, and its `stylesheetUrl` loads
-  that whole range.
+  serif. Korean and Japanese display and heading roles keep half of the authored negative tracking, at
+  most -0.03em. A variable font carries `weightRange`, and its stylesheet loads that whole range (6ccd5ec).
 
 ### Deprecated
 
-- `webstylebook://components/toast-snackbar` and `webstylebook://components/badge-chip` return a notice with
-  the entries that replaced them. They are not listed and will be removed in a later release.
+- `webstylebook://components/toast-snackbar` and `webstylebook://components/badge-chip` return a notice
+  that names their replacements (`toast`; `badge` and `chip`). They will be removed in a later release
+  (6ccd5ec).
 
 ### For maintainers
 
-- `scripts/craft-measure.mjs` measures pages with the probe in a local headless Chrome over the
-  DevTools protocol, scrolling each page first, and can run the audit; it is not part of the package.
-- `tests/fixtures/craft/` holds two pages with planted defects, their fixed versions, a page painted in
-  one brand color, a page of Japanese headings, and their probe measurements. `npm run visual:benchmark` budgets the `audit_rendered_craft` result at 16 KiB.
-- `docs/research/craft-calibration.md` records the sources and the calibration on eleven public sites.
-- The catalog and visual contracts are synced to the website at `971a643`. The catalog content hash is now
-  `sha256:494a5aec22c6d2390c5d1a9a03fa22f5b3e5be0c6d6e640f53aff36d22dd666b`; the website parity fixture is
-  pinned to the same revision.
+- `scripts/craft-measure.mjs` and `tests/fixtures/craft/` calibrate the craft bands, and
+  `docs/research/craft-calibration.md` records the sources (#67).
+- The website parity fixture is pinned to `971a643` (6ccd5ec).
+
+### Unchanged
+
+- Dependencies.
 
 ## [0.25.0] — 2026-11-25
 
