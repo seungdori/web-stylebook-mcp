@@ -1,10 +1,10 @@
 {
   "catalogVersion": "0.10.1",
-  "contentHash": "sha256:494a5aec22c6d2390c5d1a9a03fa22f5b3e5be0c6d6e640f53aff36d22dd666b",
+  "contentHash": "sha256:3d949949b641384ac35405b2c76b7d3b4f98c850f60baccbedc4cfbe2d1652a5",
   "counts": {
     "auditChecks": 51,
     "components": 37,
-    "designPrinciples": 31,
+    "designPrinciples": 37,
     "designReferences": 520,
     "motionPatterns": 29,
     "principles": 29,

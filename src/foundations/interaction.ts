@@ -20,7 +20,7 @@ export const INTERACTION_FOUNDATIONS: DesignFoundation[] = [
   {
     id: 'state-continuity', category: 'feedback', name: L('State, feedback and continuity', '상태·피드백·연속성', '状態、応答、連続性'),
     principle: L('The same object should remain understandable through loading, success, emptiness, partial data and failure.', '같은 대상은 로딩·성공·빈 상태·부분 데이터·실패를 거쳐도 이해할 수 있어야 합니다.', '同じ対象は読込、成功、空、部分データ、失敗を通じ理解できる必要があります。'),
-    concerns: ['resilience', 'consistency', 'accessibility'], surfaces: ['search', 'data-table', 'chat', 'developer-console', 'form', 'checkout'], relatedPrincipleIds: ['complete-state-model', 'redundant-state-signals'], sourceIds: ['empty-states', 'status-message'],
+    concerns: ['resilience', 'consistency', 'accessibility'], surfaces: ['search', 'data-table', 'chat', 'developer-console', 'form', 'checkout'], relatedPrincipleIds: ['complete-state-model', 'redundant-state-signals', 'notifications-match-urgency'], sourceIds: ['empty-states', 'status-message'],
     observe: [L('Enumerate reachable states and what users see before, during and after each action; distinguish empty results from unavailable data.', '도달 가능한 상태와 행동 전·중·후 표시를 나열하고 빈 결과와 데이터 불가를 구별하세요.', '到達状態と操作前中後の表示を列挙し、空の結果と取得不能を区別します。')],
     decisions: [
       { when: L('Loading erases useful context or looks like finished emptiness.', '로딩이 맥락을 지우거나 완료된 빈 상태처럼 보입니다.', '読込が文脈を消すか完了した空状態に見えます。'), change: L('Keep relevant structure, label waiting or stale data, and use real progress only when measurable.', '관련 구조를 유지하고 대기·오래된 데이터를 표시하며 측정 가능한 경우에만 실제 진행률을 쓰세요.', '関連構造を保ち待機や古いデータを示し、測定可能な時だけ実進捗を使います。'), instead: L('Do not fabricate percentages, silently replace results or erase user input.', '진행률을 꾸미거나 결과를 몰래 바꾸거나 사용자 입력을 지우지 마세요.', '進捗率の捏造、結果の無通知変更、入力の消去をしません。') },
@@ -36,7 +36,7 @@ export const INTERACTION_FOUNDATIONS: DesignFoundation[] = [
   {
     id: 'error-recovery', category: 'feedback', name: L('Prevent mistakes and support recovery', '실수 예방과 복구', '誤りの予防と回復'),
     principle: L('Errors should retain useful work, explain the cause and provide a reachable recovery path.', '오류는 유용한 작업을 보존하고 원인을 설명하며 실행 가능한 복구 경로를 제공해야 합니다.', 'エラーでも有用な作業を保ち、原因を説明し到達可能な回復経路を提供します。'),
-    concerns: ['resilience', 'accessibility', 'readability'], surfaces: ['form', 'checkout', 'settings', 'chat', 'developer-console'], relatedPrincipleIds: ['recoverable-actions', 'complete-state-model', 'errors-say-how-to-fix'], sourceIds: ['validation', 'heuristics'],
+    concerns: ['resilience', 'accessibility', 'readability'], surfaces: ['form', 'checkout', 'settings', 'chat', 'developer-console'], relatedPrincipleIds: ['recoverable-actions', 'complete-state-model', 'errors-say-how-to-fix', 'ai-asks-before-acting'], sourceIds: ['validation', 'heuristics'],
     observe: [L('Follow invalid input, failed submission, cancel and retry; note whether the original data or consequences become unclear.', '잘못된 입력·제출 실패·취소·재시도를 따라가며 원본 데이터나 결과가 불명확해지는지 보세요.', '無効入力、送信失敗、取消、再試行を追い、元データや結果が不明になるか確認します。')],
     decisions: [
       { when: L('A failed form clears input or leaves errors far from their fields.', '폼 실패가 입력을 지우거나 오류를 필드에서 멀리 둡니다.', 'フォーム失敗で入力を消すか、エラーが欄から離れています。'), change: L('Retain answers, associate field errors, and provide a summary/navigation when needed.', '답을 유지하고 필드 오류를 연결하며 필요할 때 요약·이동 수단을 제공하세요.', '回答を保ち欄エラーを関連付け、必要に応じ概要や移動手段を提供します。'), instead: L('Do not blame invalid input for a service outage, permission failure or unknown submission result.', '서비스 중단·권한 문제·불명확한 제출 결과를 잘못된 입력 탓으로 돌리지 마세요.', 'サービス停止、権限、送信結果不明を入力ミスのせいにしません。') },

@@ -1,6 +1,6 @@
 {
   "catalogVersion": "0.10.1",
-  "contentHash": "sha256:494a5aec22c6d2390c5d1a9a03fa22f5b3e5be0c6d6e640f53aff36d22dd666b",
+  "contentHash": "sha256:3d949949b641384ac35405b2c76b7d3b4f98c850f60baccbedc4cfbe2d1652a5",
   "data": {
     "componentCategories": [
       {
@@ -1755,6 +1755,11 @@
             "publisher": "The Crit",
             "title": "Does your AI-built app look vibe-coded?",
             "url": "https://thecrit.co/resources/does-your-ai-built-app-look-vibe-coded"
+          },
+          {
+            "publisher": "Nielsen Norman Group",
+            "title": "The Fold Manifesto: Why the Page Fold Still Matters",
+            "url": "https://www.nngroup.com/articles/page-fold-manifesto/"
           }
         ],
         "relatedDesignPrincipleIds": [
@@ -1786,6 +1791,11 @@
             "en": "Show the first screen for five seconds to someone outside the team; they can say what the product does and what to do first.",
             "ja": "チーム外の人に最初の画面を5秒間見せ、製品が何をするものか、最初に何をすべきかを答えられるか確認します。",
             "ko": "팀 밖의 사람에게 첫 화면을 5초 동안 보여 준 뒤, 제품이 무엇을 하는지와 무엇을 먼저 해야 하는지 말할 수 있는지 확인하세요."
+          },
+          {
+            "en": "At a common desktop size and a common phone size, such as 1440 × 900 and 390 × 844, the headline, the supporting line, and the first action are all visible without scrolling.",
+            "ja": "1440 × 900、390 × 844のような一般的なデスクトップとスマートフォンの画面サイズで、見出し、補足文、最初の行動がすべてスクロールせずに見えるか確認します。",
+            "ko": "1440 × 900, 390 × 844처럼 흔한 데스크톱과 휴대폰 크기에서 제목, 보조 문장, 첫 행동이 모두 스크롤 없이 보이는지 확인하세요."
           }
         ]
       },
@@ -1805,6 +1815,11 @@
             "en": "Link each claim to something the reader can open: a case study, changelog, documentation page, or method note.",
             "ja": "各主張は、事例研究、変更履歴、ドキュメントページ、方法メモなど、読者が開ける資料につなぎます。",
             "ko": "각 주장을 독자가 열어 볼 수 있는 자료에 연결하세요. 사례 연구, 변경 내역, 문서 페이지, 측정 방법 설명이 그 예입니다."
+          },
+          {
+            "en": "Simplify the words, not the claim. Keep the condition, group, period, and uncertainty that change its meaning: “no difference within measurement error” does not mean “just as fast”.",
+            "ja": "言葉はやさしくしても、主張は変えません。意味を変える条件、対象、期間、不確かさはそのまま残します。「測定誤差の範囲内で差がない」は「同じくらい速い」という意味ではありません。",
+            "ko": "말은 쉽게 바꾸되 주장은 바꾸지 마세요. 의미를 바꾸는 조건, 대상, 기간, 불확실성은 그대로 두세요. “측정 오차 범위 안에서 차이가 없다”는 “똑같이 빠르다”는 뜻이 아닙니다."
           }
         ],
         "category": "intent-iteration",
@@ -1860,6 +1875,11 @@
             "publisher": "The Crit",
             "title": "Does your AI-built app look vibe-coded?",
             "url": "https://thecrit.co/resources/does-your-ai-built-app-look-vibe-coded"
+          },
+          {
+            "publisher": "Government Analysis Function",
+            "title": "Communicating quality, uncertainty and change",
+            "url": "https://analysisfunction.civilservice.gov.uk/policy-store/communicating-quality-uncertainty-and-change/"
           }
         ],
         "relatedDesignPrincipleIds": [
@@ -1891,6 +1911,11 @@
             "en": "Read the page with every image hidden; each claim still points to text that a reader can check.",
             "ja": "すべての画像を隠して読んでも、各主張が読者の確認できるテキストを指しているか確認します。",
             "ko": "모든 이미지를 가리고 페이지를 읽었을 때도 각 주장이 독자가 확인할 수 있는 텍스트를 가리키는지 확인하세요."
+          },
+          {
+            "en": "Compare each simplified sentence with its source: the sentence claims no more than the source does.",
+            "ja": "やさしく書き直した各文を出典と照らし合わせ、出典以上のことを主張していないか確認します。",
+            "ko": "쉽게 바꾼 문장마다 출처와 비교해, 출처보다 더 많은 것을 주장하지 않는지 확인하세요."
           }
         ]
       },
@@ -2104,6 +2129,11 @@
             "en": "Use one filled primary button per view, and show the other actions as secondary buttons, text buttons, or menu items.",
             "ja": "表示ごとに塗りつぶしの主ボタンは一つにし、ほかの操作は補助ボタン、テキストボタン、メニュー項目として見せます。",
             "ko": "채움 스타일의 주 버튼은 화면마다 하나만 쓰고, 나머지 동작은 보조 버튼, 텍스트 버튼, 메뉴 항목으로 보여주세요."
+          },
+          {
+            "en": "When a screen feels wrong, name the problem before changing it. If it is busy, remove, merge, or reorder content. If it is loud, reduce competing color, size, weight, borders, or motion.",
+            "ja": "画面に違和感があるときは、直す前に問題をはっきりさせます。内容が多くて混み合っているなら、内容を削除、統合、または並べ替えます。視覚効果が強すぎるなら、競合する色、大きさ、太さ、枠線、動きを抑えます。",
+            "ko": "화면이 어색하게 느껴지면 고치기 전에 문제를 먼저 짚으세요. 내용이 많아 복잡하면 내용을 빼거나, 합치거나, 순서를 바꾸세요. 시각 효과가 과하면 서로 경쟁하는 색, 크기, 굵기, 테두리, 움직임을 줄이세요."
           }
         ],
         "category": "hierarchy-semantics",
@@ -2441,6 +2471,11 @@
             "en": "Use the same name for the same place in the page title, the breadcrumb, and the selected navigation item.",
             "ja": "同じ場所は、ページタイトル、パンくず、選択中のナビゲーション項目で同じ名前を使います。",
             "ko": "같은 위치는 페이지 제목, 브레드크럼, 선택된 내비게이션 항목에서 같은 이름으로 부르세요."
+          },
+          {
+            "en": "Put help and contact links in the same place on every page, so people who are stuck do not have to search for them.",
+            "ja": "ヘルプと問い合わせのリンクは、すべてのページで同じ場所に置きます。困ったときに探し回らずに済みます。",
+            "ko": "도움말과 문의 링크는 모든 페이지에서 같은 자리에 두세요. 그래야 도움이 필요할 때 링크를 찾아다니지 않아도 됩니다."
           }
         ],
         "references": [
@@ -2448,6 +2483,11 @@
             "publisher": "Primer",
             "title": "Navigation UI patterns",
             "url": "https://primer.style/product/ui-patterns/navigation/"
+          },
+          {
+            "publisher": "W3C WAI",
+            "title": "Understanding SC 3.2.6: Consistent Help",
+            "url": "https://www.w3.org/WAI/WCAG22/Understanding/consistent-help"
           }
         ],
         "relatedDesignPrincipleIds": [
@@ -2708,6 +2748,16 @@
             "en": "Name gaps by relationship, such as label-to-field, field-to-field, and section-to-section, and give each name one value per density.",
             "ja": "余白は、ラベルとフィールド、フィールドとフィールド、セクションとセクションのように関係で名付け、密度ごとに名前ひとつにつき値を一つ決めます。",
             "ko": "간격 이름은 라벨과 필드, 필드와 필드, 섹션과 섹션처럼 관계로 짓고, 밀도마다 이름 하나에 값 하나만 정하세요."
+          },
+          {
+            "en": "Keep the levels clearly apart: inside a group, between groups, and between sections. Start with each gap at least 1.5 times the next smaller one, then adjust it on the real screen.",
+            "ja": "グループ内、グループ間、セクション間の余白をはっきり分けます。各余白は、一段階小さい余白の1.5倍以上から始め、実際の画面で調整します。",
+            "ko": "그룹 안, 그룹 사이, 섹션 사이의 간격을 뚜렷하게 구분하세요. 각 간격은 한 단계 작은 간격의 1.5배 이상에서 시작하고, 실제 화면을 보며 조정하세요."
+          },
+          {
+            "en": "Let one element set each gap, usually the parent, so a parent’s gap and a child’s margin never add up by accident.",
+            "ja": "余白は通常、親要素が一つだけ決めるようにします。そうすれば、親の余白と子のマージンが意図せず加算されることはありません。",
+            "ko": "간격은 보통 부모 요소 하나가 정하게 하세요. 그래야 부모의 간격과 자식의 마진이 실수로 더해지지 않습니다."
           }
         ],
         "category": "adaptation-density",
@@ -2743,9 +2793,14 @@
             "ko": "라벨은 이웃 컨트롤보다 해당 컨트롤에, 검증 메시지는 다음 필드보다 해당 필드에 더 가깝게 두세요."
           },
           {
-            "en": "Put a larger gap before a section heading than after it, so the heading groups with the content it introduces.",
-            "ja": "セクション見出しの前の余白は後より広くし、見出しが直後の内容と一つのまとまりに見えるようにします。",
-            "ko": "섹션 제목 위의 간격을 아래보다 넓게 두어, 제목이 그 아래 내용과 한 묶음으로 보이게 하세요."
+            "en": "Put a larger gap before a section heading than after it, so the heading groups with the content it introduces. Twice as large is a clear starting point.",
+            "ja": "セクション見出しの前の余白は後より広くし、見出しが直後の内容と一つのまとまりに見えるようにします。前を後の二倍にすると、分かりやすい出発点になります。",
+            "ko": "섹션 제목 위의 간격을 아래보다 넓게 두어, 제목이 바로 아래에 오는 내용과 한 묶음으로 보이게 하세요. 위 간격을 아래 간격의 두 배로 두는 것이 무난한 출발점입니다."
+          },
+          {
+            "en": "Make the padding inside a card or panel at least as large as the largest gap between the items in it, so the content holds together.",
+            "ja": "カードやパネルの内側の余白は、その中の項目同士の余白のうち最も大きいもの以上にし、内容がまとまって見えるようにします。",
+            "ko": "카드나 패널 안쪽 여백은 그 안 항목들 사이의 가장 큰 간격 이상으로 두어, 내용이 하나로 묶여 보이게 하세요."
           }
         ],
         "references": [
@@ -2753,6 +2808,11 @@
             "publisher": "Nielsen Norman Group",
             "title": "Proximity Principle in Visual Design",
             "url": "https://www.nngroup.com/articles/gestalt-proximity/"
+          },
+          {
+            "publisher": "Butterick’s Practical Typography",
+            "title": "Space above & below",
+            "url": "https://practicaltypography.com/space-above-and-below.html"
           }
         ],
         "relatedDesignPrincipleIds": [
@@ -2786,6 +2846,11 @@
             "en": "Blur the screen: the groups you see match the groups in the content.",
             "ja": "画面をぼかしたとき、見えるまとまりがコンテンツのまとまりと一致するか確認します。",
             "ko": "화면을 흐리게 했을 때 보이는 묶음이 콘텐츠의 묶음과 일치하는지 확인하세요."
+          },
+          {
+            "en": "List the vertical gaps from top to bottom and name the relationship each one shows. Regroup when a gap has no name or when one size shows two relationships.",
+            "ja": "縦の余白を上から下へ並べ、それぞれが示す関係を言えるか確認します。言えない余白や、同じ大きさで二つの関係を示す余白があれば、グループを組み直します。",
+            "ko": "세로 간격을 위에서 아래로 나열하고, 각 간격이 나타내는 관계를 말할 수 있는지 확인하세요. 말할 수 없는 간격이 있거나 같은 크기가 두 관계를 나타내면 묶음을 다시 나누세요."
           }
         ]
       },
@@ -3204,6 +3269,11 @@
             "en": "Write each role’s purpose next to its token, and add a role only when no existing role can carry the meaning.",
             "ja": "各役割の目的はトークンの隣に書き、既存の役割で意味を表せない場合にのみ役割を追加します。",
             "ko": "각 역할의 목적은 토큰 옆에 적고, 기존 역할로 뜻을 담을 수 없을 때만 역할을 추가하세요."
+          },
+          {
+            "en": "Set the CSS color-scheme property for each theme, so scrollbars and built-in form controls change with it.",
+            "ja": "各テーマに CSS の color-scheme プロパティを設定します。これにより、スクロールバーと標準のフォームコントロールもテーマに合わせて変わります。",
+            "ko": "테마마다 CSS color-scheme 속성을 설정하세요. 그래야 스크롤바와 브라우저 기본 폼 컨트롤도 테마에 맞춰 바뀝니다."
           }
         ],
         "category": "tokens-color-themes",
@@ -3254,6 +3324,11 @@
             "publisher": "The Crit",
             "title": "Does your AI-built app look vibe-coded?",
             "url": "https://thecrit.co/resources/does-your-ai-built-app-look-vibe-coded"
+          },
+          {
+            "publisher": "web.dev",
+            "title": "Improve dark mode default with color-scheme and a meta tag",
+            "url": "https://web.dev/articles/color-scheme"
           }
         ],
         "relatedDesignPrincipleIds": [
@@ -3499,6 +3574,11 @@
             "en": "Show on focus whatever appears on hover, and keep it open until people dismiss it or move away.",
             "ja": "ホバーで表示されるものは、フォーカス時にも表示し、利用者が閉じるか離れるまで開いたままにします。",
             "ko": "호버할 때 나타나는 것은 포커스를 받았을 때도 보여 주고, 사용자가 닫거나 벗어날 때까지 열린 상태로 두세요."
+          },
+          {
+            "en": "When a dialog opens, move focus into it and keep it there. When it closes, return focus to the control that opened it.",
+            "ja": "ダイアログが開いたらフォーカスを中に移し、閉じるまで外に出ないようにします。閉じたら、ダイアログを開いたコントロールにフォーカスを戻します。",
+            "ko": "대화상자가 열리면 포커스를 그 안으로 옮기고, 닫을 때까지 밖으로 나가지 않게 하세요. 닫으면 대화상자를 연 컨트롤로 포커스를 되돌리세요."
           }
         ],
         "category": "interaction-accessibility",
@@ -3549,6 +3629,11 @@
             "publisher": "W3C WAI",
             "title": "Understanding SC 2.5.7: Dragging Movements",
             "url": "https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements"
+          },
+          {
+            "publisher": "W3C WAI",
+            "title": "Dialog (Modal) Pattern",
+            "url": "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/"
           }
         ],
         "relatedDesignPrincipleIds": [
@@ -3709,6 +3794,11 @@
             "en": "Write alt text that says what the image shows for the task, and give decorative images an empty alt.",
             "ja": "代替テキストには、作業に関して画像が示す内容を書き、装飾用の画像には空の alt を付けます。",
             "ko": "대체 텍스트는 과업과 관련해 이미지가 보여 주는 내용을 적고, 장식용 이미지에는 빈 alt를 주세요."
+          },
+          {
+            "en": "Add captions to video that has speech, and a transcript to audio. Captions also say who is speaking and describe sounds that matter.",
+            "ja": "話し声を含む動画には字幕を、音声には文字起こしを付けます。字幕には、話している人と重要な音も書きます。",
+            "ko": "말이 나오는 영상에는 자막을, 음성에는 대본을 붙이세요. 자막에는 말하는 사람과 중요한 소리도 적으세요."
           }
         ],
         "category": "adaptation-density",
@@ -3759,6 +3849,11 @@
             "publisher": "web.dev",
             "title": "Optimize Cumulative Layout Shift",
             "url": "https://web.dev/articles/optimize-cls"
+          },
+          {
+            "publisher": "W3C WAI",
+            "title": "Understanding SC 1.2.2: Captions (Prerecorded)",
+            "url": "https://www.w3.org/WAI/WCAG22/Understanding/captions-prerecorded"
           }
         ],
         "relatedDesignPrincipleIds": [
@@ -4118,6 +4213,16 @@
             "en": "Accept answers as people write them: spaces or dashes in phone and card numbers, and names with any characters.",
             "ja": "回答は利用者が入力したままの形で受け付けます。電話番号やカード番号のスペースやハイフンを許可し、名前にはどんな文字も受け入れます。",
             "ko": "답은 사람들이 입력한 형식 그대로 받으세요. 전화번호와 카드 번호의 공백이나 하이픈을 허용하고, 이름에는 어떤 문자든 받아 주세요."
+          },
+          {
+            "en": "Set the right input type and autocomplete value on each field, so phones show the matching keyboard and browsers can fill in details people have saved.",
+            "ja": "各入力欄に適切な input type と autocomplete の値を設定します。これにより、スマートフォンで適切なキーボードが表示され、ブラウザが利用者の保存済みの情報を入力できます。",
+            "ko": "필드마다 알맞은 input type과 autocomplete 값을 설정하세요. 그래야 휴대폰에 맞는 키보드가 나오고, 브라우저가 저장된 정보를 채울 수 있습니다."
+          },
+          {
+            "en": "Before people submit a long form, show all their answers on one screen with a Change link beside each one. Changing one answer keeps the others.",
+            "ja": "長いフォームでは、送信する前にすべての回答を一つの画面に表示し、それぞれの横に「変更」リンクを置きます。一つの回答を変えても、ほかの回答は保ちます。",
+            "ko": "긴 폼은 제출하기 전에 모든 답변을 한 화면에 보여 주고, 답변마다 옆에 “변경” 링크를 두세요. 답변 하나를 바꿔도 나머지는 그대로 유지하세요."
           }
         ],
         "category": "interaction-accessibility",
@@ -4168,6 +4273,16 @@
             "publisher": "W3C WAI",
             "title": "Understanding SC 3.3.7: Redundant Entry",
             "url": "https://www.w3.org/WAI/WCAG22/Understanding/redundant-entry"
+          },
+          {
+            "publisher": "GOV.UK Design System",
+            "title": "Check answers",
+            "url": "https://design-system.service.gov.uk/patterns/check-answers/"
+          },
+          {
+            "publisher": "W3C WAI",
+            "title": "Understanding SC 1.3.5: Identify Input Purpose",
+            "url": "https://www.w3.org/WAI/WCAG22/Understanding/identify-input-purpose"
           }
         ],
         "relatedDesignPrincipleIds": [
@@ -4219,6 +4334,11 @@
             "en": "Check the answers when people submit the form or continue to the next step, not while they type or when they leave a field, which interrupts people who are still filling it in; after a failed submit, move focus to the summary.",
             "ja": "入力内容の検証は、利用者がフォームを送信したときか次の手順へ進むときに行います。入力中やフィールドを離れたときに検証すると、まだ入力している人の邪魔になります。送信に失敗したら、フォーカスを要約に移します。",
             "ko": "입력값 검사는 사용자가 폼을 제출하거나 다음 단계로 넘어갈 때 하세요. 입력하는 도중이나 필드를 벗어날 때 검사하면, 아직 채우고 있는 사람을 방해합니다. 제출에 실패하면 포커스를 요약으로 옮기세요."
+          },
+          {
+            "en": "A calculator with live results has no submit step, so check each value when people finish entering it. Keep the value they typed, show the allowed range beside it, and keep the last valid result with a note that it has not been updated.",
+            "ja": "結果がリアルタイムに表示される計算機には送信の手順がないため、利用者が各値の入力を終えたときに値を確認します。入力された値は残し、その横に許容範囲を示します。最後に有効だった結果は、更新されていないという注記とともに残します。",
+            "ko": "결과가 바로 나오는 계산기에는 제출 단계가 없으므로, 사람들이 값 입력을 마칠 때마다 검사하세요. 입력한 값은 그대로 두고 그 옆에 허용 범위를 보여 주세요. 마지막 정상 결과는 아직 갱신되지 않았다는 안내와 함께 계속 보여 주세요."
           }
         ],
         "category": "states-feedback-recovery",
@@ -4274,6 +4394,11 @@
             "publisher": "W3C WAI",
             "title": "Understanding SC 3.3.3: Error Suggestion",
             "url": "https://www.w3.org/WAI/WCAG22/Understanding/error-suggestion"
+          },
+          {
+            "publisher": "W3C WAI",
+            "title": "Understanding SC 3.3.1: Error Identification",
+            "url": "https://www.w3.org/WAI/WCAG22/Understanding/error-identification"
           }
         ],
         "relatedDesignPrincipleIds": [
@@ -4306,6 +4431,11 @@
             "en": "A screen reader announces the error with its field, because the field has aria-invalid and points to the message with aria-describedby.",
             "ja": "フィールドが aria-invalid を持ち、aria-describedby でメッセージを指しているため、スクリーンリーダーがエラーをフィールドとともに読み上げるか確認します。",
             "ko": "필드에 aria-invalid가 있고 aria-describedby가 메시지를 가리켜, 스크린 리더가 필드와 함께 오류를 읽는지 확인하세요."
+          },
+          {
+            "en": "Enter a value above the allowed range and one below it: the system never changes the value without saying so.",
+            "ja": "許容範囲より大きい値と小さい値をそれぞれ入力し、システムが値を変えるときは必ず知らせるか確認します。",
+            "ko": "허용 범위보다 큰 값과 작은 값을 각각 입력해 보고, 시스템이 값을 바꿀 때는 반드시 알리는지 확인하세요."
           }
         ]
       },
@@ -4525,6 +4655,11 @@
             "en": "Format numbers for the reader’s locale with thousands separators, and show negative values with a minus sign as well as color.",
             "ja": "数値は読者のロケールに合わせて桁区切りを付けて整形し、負の値は色だけでなくマイナス記号でも示します。",
             "ko": "숫자는 독자의 로케일에 맞게 천 단위 구분 기호를 넣어 형식을 지정하고, 음수는 색과 함께 마이너스 기호로도 표시하세요."
+          },
+          {
+            "en": "When a table opens with a filter on, choose the filter by a neutral rule, such as all failed orders. Show the rule, the number of rows in view, and the total.",
+            "ja": "フィルターを付けた状態で表を最初に見せる場合は、「失敗した注文すべて」のように中立的な基準で選びます。その基準、表示中の行数、全体の行数を示します。",
+            "ko": "필터를 켠 채로 표를 처음 보여 줄 때는 ‘실패한 주문 전체’처럼 중립적인 기준으로 필터를 고르세요. 그 기준과 보이는 행 수, 전체 행 수를 함께 표시하세요."
           }
         ],
         "category": "typography-localization",
@@ -4563,6 +4698,11 @@
             "en": "Put the unit in the column header instead of every cell, and keep the most compared column next to the row label.",
             "ja": "単位は各セルではなく列のヘッダーに入れ、最も比較する列は行のラベルの隣に置きます。",
             "ko": "단위는 모든 셀이 아니라 컬럼 머리글에 두고, 가장 많이 비교하는 컬럼은 행 라벨 옆에 두세요."
+          },
+          {
+            "en": "Give a wide table, about five columns or more, the full width of its section, and put its introduction above it, not beside it.",
+            "ja": "列がおよそ五つ以上ある広い表は、セクションの全幅を使い、説明文は横ではなく表の上に置きます。",
+            "ko": "컬럼이 다섯 개쯤 이상인 넓은 표는 섹션의 전체 너비를 쓰게 하고, 소개 문장은 표 옆이 아니라 표 위에 두세요."
           }
         ],
         "references": [
@@ -4575,6 +4715,11 @@
             "publisher": "MDN",
             "title": "font-variant-numeric",
             "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/font-variant-numeric"
+          },
+          {
+            "publisher": "Nielsen Norman Group",
+            "title": "Data Tables: Four Major User Tasks",
+            "url": "https://www.nngroup.com/articles/data-tables/"
           }
         ],
         "relatedDesignPrincipleIds": [
@@ -4627,6 +4772,11 @@
             "en": "Let people cancel the way they signed up, in the same number of steps, without a phone call or a series of retention offers.",
             "ja": "登録したときと同じ方法で、同じ手順数で解約できるようにします。電話をかけさせたり、引き留めの提案を続けて表示したりしてはいけません。",
             "ko": "가입한 경로 그대로, 가입할 때와 같은 단계 수로 해지할 수 있게 하세요. 전화를 걸게 하거나 해지를 막는 혜택 제안을 연달아 띄우지 마세요."
+          },
+          {
+            "en": "Label ads as ads, and make them look different from your own content and buttons. Show only reviews, ratings, and activity counts that are real.",
+            "ja": "広告には広告と明記し、自社のコンテンツやボタンとは違って見えるようにします。実際のレビュー、評価、利用件数だけを表示してください。",
+            "ko": "광고에는 광고라고 표시하고, 서비스의 콘텐츠나 버튼과 다르게 보이게 하세요. 후기, 평점, 이용자 수는 실제 값만 보여 주세요."
           }
         ],
         "category": "intent-iteration",
@@ -4709,6 +4859,651 @@
             "en": "For the same account, cancelling takes no more steps, screens, or waiting than signing up.",
             "ja": "同じアカウントで、解約にかかる手順、画面、待ち時間が登録より多くないか確認します。",
             "ko": "같은 계정에서 해지하는 데 가입할 때보다 단계, 화면, 대기 시간이 더 들지 않는지 확인하세요."
+          }
+        ]
+      },
+      {
+        "aliases": [
+          "redundant sections",
+          "one fact, one place",
+          "repeated summary"
+        ],
+        "apply": [
+          {
+            "en": "Before you design the page, write one line for each section: the question it answers. Merge sections that share a question, and remove a section that answers none.",
+            "ja": "ページを設計する前に、各セクションについて答える問いを一行ずつ書き出します。同じ問いを共有するセクションは統合し、どの問いにも答えないセクションは削除します。",
+            "ko": "페이지를 디자인하기 전에 섹션마다 답하려는 질문을 한 줄씩 적으세요. 같은 질문을 공유하는 섹션은 합치고, 어떤 질문에도 답하지 않는 섹션은 삭제하세요."
+          },
+          {
+            "en": "Repeat a fact only where people need it to act, such as the total beside the pay button, and use the same words and number each time.",
+            "ja": "事実を繰り返すのは、利用者が行動するうえで必要な場所だけにします。例えば支払いボタンの横の合計額です。繰り返す場合は、毎回同じ言葉と数字を使います。",
+            "ko": "사람들이 행동하는 데 꼭 필요한 자리에서만 사실을 반복하세요. 예: 결제 버튼 옆의 총액. 반복할 때는 매번 같은 단어와 숫자를 쓰세요."
+          }
+        ],
+        "category": "intent-iteration",
+        "caution": {
+          "en": "This principle is about repeated conclusions, not repeated help. Keep price, consent, status, and error information wherever people need it. A short summary at the top of a long page is still useful, and headings do not have to be written as questions.",
+          "ja": "この原則は繰り返される結論についてのもので、繰り返される案内についてではありません。価格、同意、状態、エラーの情報は、利用者が必要とする場所にそのまま残してください。長いページの冒頭にある短い要約は今も役立ちますし、見出しを質問の形で書く必要もありません。",
+          "ko": "이 원칙은 반복되는 결론에 관한 것이지, 반복되는 안내에 관한 것이 아닙니다. 가격, 동의, 상태, 오류 정보는 필요한 곳마다 그대로 두세요. 긴 페이지 맨 위의 짧은 요약은 여전히 유용하며, 제목을 꼭 질문으로 쓸 필요도 없습니다."
+        },
+        "concernTags": [
+          "focus",
+          "scanability",
+          "restraint"
+        ],
+        "designQuestion": {
+          "en": "Which question does this section answer that no earlier section has answered?",
+          "ja": "このセクションは、それより前のどのセクションも答えていない、どの問いに答えていますか。",
+          "ko": "앞의 어떤 섹션도 답하지 않은 질문 가운데, 이 섹션이 답하는 질문은 무엇인가요?"
+        },
+        "id": "each-section-answers-a-new-question",
+        "name": {
+          "en": "Answer a new question in each section",
+          "ja": "セクションごとに新しい問いに答える",
+          "ko": "섹션마다 새 질문에 답하기"
+        },
+        "phaseTags": [
+          "structure",
+          "content"
+        ],
+        "placement": [
+          {
+            "en": "Put each answer in the first place people look for it. A later table can keep the exact record in a quieter style.",
+            "ja": "各答えは、利用者が最初に探す場所に置きます。後ろの表では、正確な記録をより控えめな体裁で残せます。",
+            "ko": "답은 사람들이 가장 먼저 찾아볼 자리에 두세요. 뒤에 나오는 표에는 정확한 기록을 더 차분한 스타일로 둘 수 있습니다."
+          },
+          {
+            "en": "End the page with the next step, the decision, or what is still open, not with a second summary.",
+            "ja": "ページは要約の繰り返しではなく、次の手順、決定事項、未解決の事項で締めくくります。",
+            "ko": "페이지를 두 번째 요약으로 끝내지 말고, 다음 단계나 결정 사항, 아직 정하지 않은 문제로 끝내세요."
+          }
+        ],
+        "references": [
+          {
+            "publisher": "Digital.gov",
+            "title": "Clear and short",
+            "url": "https://digital.gov/guides/plain-language/writing/clear-short"
+          },
+          {
+            "publisher": "Office for National Statistics",
+            "title": "Structuring content",
+            "url": "https://service-manual.ons.gov.uk/content/writing-for-users/structuring-content"
+          }
+        ],
+        "relatedDesignPrincipleIds": [
+          "evidence-near-claim",
+          "attention-budget",
+          "core-task-first"
+        ],
+        "relatedUxPrincipleIds": [
+          "cognitive-load",
+          "occams-razor"
+        ],
+        "summary": {
+          "en": "Each section answers a question the page has not answered yet, and each fact has one main place, so people do not read the same conclusion again and again.",
+          "ja": "各セクションは、ページがまだ答えていない問いに答えます。各事実には主な置き場所を一つだけ決め、利用者が同じ結論を何度も読まずに済むようにします。",
+          "ko": "섹션마다 페이지가 아직 답하지 않은 질문에 답합니다. 사실 하나는 한 곳에서만 주로 다루어, 사람들이 같은 결론을 거듭 읽지 않게 합니다."
+        },
+        "surfaceTags": [
+          "landing-page",
+          "content",
+          "onboarding"
+        ],
+        "verify": [
+          {
+            "en": "Read only the headings and the first sentences: each one adds a new point, and no two could swap places.",
+            "ja": "見出しと最初の文だけを読み、各項目が新しい論点を加えていること、どの二つの項目も入れ替え可能なほど似ていないことを確認します。",
+            "ko": "제목과 첫 문장만 읽었을 때 섹션마다 새로운 내용이 나오는지, 서로 자리를 바꿔도 될 만큼 비슷한 섹션이 없는지 확인하세요."
+          },
+          {
+            "en": "Hide one section and read the page again: if every question still has an answer, that section can go.",
+            "ja": "一つのセクションを隠してページを読み直し、すべての問いにまだ答えがあり、そのセクションを削除できるか確認します。",
+            "ko": "섹션 하나를 가리고 페이지를 다시 읽었을 때, 모든 질문에 여전히 답이 있어 그 섹션을 없애도 되는지 확인하세요."
+          }
+        ]
+      },
+      {
+        "aliases": [
+          "data visualization",
+          "zero baseline",
+          "honest charts",
+          "direct labels"
+        ],
+        "apply": [
+          {
+            "en": "Start bars and filled areas at zero. When a small difference matters, show the difference as a number, or use a dot plot or line chart.",
+            "ja": "棒と塗りつぶした領域は0から始めます。小さな差が重要な場合は、差を数値で示すか、ドットプロットや折れ線グラフを使います。",
+            "ko": "막대와 색을 채운 면은 0에서 시작하세요. 작은 차이가 중요하면 그 차이를 숫자로 보여 주거나, 점 차트나 꺾은선 차트를 쓰세요."
+          },
+          {
+            "en": "Draw bars that people compare on one scale and one track width, so only the filled length changes. When the totals behind the bars differ, decide whether the question needs counts or rates, and show the count and total beside each rate.",
+            "ja": "利用者が比べる棒は、同じ目盛りと同じトラックの幅で描き、塗りの長さだけが変わるようにします。棒ごとに全体の数が異なる場合は、件数と比率のどちらを比べるかを問いに合わせて決め、比率の横に件数と全体の数を示します。",
+            "ko": "서로 비교하는 막대는 같은 눈금과 같은 트랙 너비로 그려, 채워진 길이만 달라지게 하세요. 막대마다 전체 수가 다르면 건수와 비율 중 무엇을 비교할지 질문에 맞춰 정하고, 비율 옆에 건수와 전체 수를 함께 적으세요."
+          }
+        ],
+        "category": "hierarchy-semantics",
+        "caution": {
+          "en": "The zero rule is for shapes whose length or area shows the value. A line chart can start above zero when its axis is clearly labeled. Not every number needs a chart: two or three values are often faster to read as text.",
+          "ja": "0から始める原則は、長さや面積が値を表す図形に当てはまります。折れ線グラフは、軸のラベルが明確であれば0より上から始めてもかまいません。すべての数値にグラフが必要なわけではありません。二つ三つの値は、文章で読んだほうが速いことがよくあります。",
+          "ko": "0에서 시작하는 규칙은 길이나 넓이가 값을 나타내는 도형에 적용됩니다. 꺾은선 차트는 축을 분명히 표시하면 0보다 큰 값에서 시작해도 됩니다. 모든 숫자에 차트가 필요하지는 않습니다. 값이 두세 개면 글로 읽는 편이 더 빠를 때가 많습니다."
+        },
+        "concernTags": [
+          "scanability",
+          "consistency",
+          "accessibility"
+        ],
+        "designQuestion": {
+          "en": "If someone looks only at the shapes and skips the numbers, do they reach the right conclusion?",
+          "ja": "数値を読まず図形だけを見た人も、正しい結論に至りますか。",
+          "ko": "숫자는 건너뛰고 도형만 보아도 올바른 결론에 이르나요?"
+        },
+        "id": "charts-match-the-numbers",
+        "name": {
+          "en": "Draw charts to match the numbers",
+          "ja": "数字に合わせてグラフを描く",
+          "ko": "숫자에 맞게 차트 그리기"
+        },
+        "phaseTags": [
+          "content",
+          "validation"
+        ],
+        "placement": [
+          {
+            "en": "Put each label next to the bar or line it names instead of in a separate legend, and center a note or marker on the bar it explains.",
+            "ja": "各ラベルは別の凡例ではなく、そのラベルが示す棒や線の横に置きます。説明するメモや印は、説明対象の棒の中央に合わせます。",
+            "ko": "라벨은 별도의 범례에 모으지 말고 해당 막대나 선 옆에 두세요. 메모나 표시는 설명하는 막대의 가운데에 맞추세요."
+          },
+          {
+            "en": "Put the unit, the period, and who or what was counted in the chart title or caption, next to the conclusion the chart supports.",
+            "ja": "単位、期間、数えた対象を、グラフのタイトルかキャプションに書き、グラフが裏付ける結論の横に置きます。",
+            "ko": "단위, 기간, 집계 대상을 차트 제목이나 캡션에 적고, 차트가 뒷받침하는 결론 옆에 두세요."
+          }
+        ],
+        "references": [
+          {
+            "publisher": "Office for National Statistics",
+            "title": "Bar chart",
+            "url": "https://service-manual.ons.gov.uk/data-visualisation/chart-types/bar-charts"
+          },
+          {
+            "publisher": "Office for National Statistics",
+            "title": "Axes and gridlines",
+            "url": "https://service-manual.ons.gov.uk/data-visualisation/guidance/axes-and-gridlines"
+          },
+          {
+            "publisher": "Government Analysis Function",
+            "title": "Data visualisation: charts",
+            "url": "https://analysisfunction.civilservice.gov.uk/policy-store/data-visualisation-charts/"
+          },
+          {
+            "publisher": "W3C WAI",
+            "title": "Complex Images",
+            "url": "https://www.w3.org/WAI/tutorials/images/complex/"
+          }
+        ],
+        "relatedDesignPrincipleIds": [
+          "numbers-compare-at-a-glance",
+          "evidence-near-claim",
+          "redundant-state-signals"
+        ],
+        "relatedUxPrincipleIds": [
+          "cognitive-load",
+          "cognitive-bias"
+        ],
+        "summary": {
+          "en": "The lengths, positions, and labels in a chart show the same differences as its numbers, so people reach the same conclusion from the picture and from the data.",
+          "ja": "グラフの長さ、位置、ラベルは数値と同じ差を示すため、利用者は描かれたグラフからでも、データからでも同じ結論に至ります。",
+          "ko": "차트의 길이, 위치, 라벨이 숫자와 같은 차이를 보여 줍니다. 그래서 차트만 보아도, 데이터를 보아도 같은 결론에 이릅니다."
+        },
+        "surfaceTags": [
+          "data-table",
+          "developer-console",
+          "content",
+          "landing-page"
+        ],
+        "verify": [
+          {
+            "en": "Measure two bars: the ratio of their lengths matches the ratio of their values.",
+            "ja": "棒を二本測り、長さの比が値の比と一致するか確認します。",
+            "ko": "막대 두 개의 길이를 재어, 길이의 비율이 값의 비율과 같은지 확인하세요."
+          },
+          {
+            "en": "Hide the chart: a table or a short text gives the same values and the same conclusion.",
+            "ja": "グラフを隠し、表か短い文章で同じ値と結論が伝わるか確認します。",
+            "ko": "차트를 가리고, 표나 짧은 글로도 같은 값과 같은 결론이 나오는지 확인하세요."
+          }
+        ]
+      },
+      {
+        "aliases": [
+          "AI answers",
+          "citations",
+          "hallucination",
+          "explainability"
+        ],
+        "apply": [
+          {
+            "en": "Next to the input, say what the feature can do, what it often gets wrong, and what people should check themselves.",
+            "ja": "入力欄の横に、この機能にできること、よく誤ること、利用者が自分で確認すべき点を示します。",
+            "ko": "입력 필드 옆에 이 기능이 할 수 있는 일, 자주 틀리는 부분, 직접 확인해야 할 내용을 적으세요."
+          },
+          {
+            "en": "When there is no source or the answer is uncertain, say so in the sentence it affects and offer another way to find out. Do not fill the gap with a confident guess.",
+            "ja": "出典がない場合や回答が不確かな場合は、該当する文でそのことを伝え、別の確認方法を示します。分からない部分を、推測で断定的に書かないでください。",
+            "ko": "출처가 없거나 답이 확실하지 않으면 해당 문장에서 그 사실을 밝히고, 확인할 수 있는 다른 방법을 알려 주세요. 모르는 부분을 추측해서 단정적으로 쓰지 마세요."
+          }
+        ],
+        "category": "intent-iteration",
+        "caution": {
+          "en": "Sources can make a wrong answer look right, and people rarely open them. Do not show a confidence percentage unless you have measured it against real results, and do not present the model’s step-by-step reasoning as proof.",
+          "ja": "出典があると誤った回答も正しく見えますが、利用者が出典を開くことはほとんどありません。実際の結果で測った値でない限り、信頼度をパーセントで表示しないでください。モデルの段階的な推論を、証拠のように見せないでください。",
+          "ko": "출처가 있으면 틀린 답변도 맞아 보이는데, 사람들은 출처를 거의 열어 보지 않습니다. 실제 결과로 측정한 값이 아니라면 신뢰도를 백분율로 보여 주지 마세요. 모델의 단계별 추론을 증거처럼 제시하지도 마세요."
+        },
+        "concernTags": [
+          "readability",
+          "resilience"
+        ],
+        "designQuestion": {
+          "en": "Can people see what this answer is based on, and fix it when it is wrong?",
+          "ja": "利用者はこの回答の根拠を確認でき、誤りがあれば直せますか。",
+          "ko": "사람들이 이 답변의 근거를 볼 수 있고, 틀렸을 때 고칠 수 있나요?"
+        },
+        "id": "ai-answers-can-be-checked",
+        "name": {
+          "en": "Let people check an AI answer",
+          "ja": "AIの回答を確かめられるようにする",
+          "ko": "AI 답변을 확인할 수 있게 하기"
+        },
+        "phaseTags": [
+          "content",
+          "interaction",
+          "validation"
+        ],
+        "placement": [
+          {
+            "en": "Put each source link right beside the sentence it supports, and use the name of the page or publication as the link text instead of the word “Source”.",
+            "ja": "出典のリンクは、それが裏付ける文のすぐ横に置きます。リンクの文字には「出典」という語ではなく、ページや発行元の名前を使います。",
+            "ko": "출처 링크는 그 출처가 뒷받침하는 문장 바로 옆에 두세요. 링크에는 “출처”라는 말 대신 페이지나 발행처의 이름을 쓰세요."
+          },
+          {
+            "en": "Label the text as an AI answer where people read it, and keep Edit, Retry, and Undo beside it.",
+            "ja": "AIの回答であることを文章の近くに示し、「編集」「再試行」「取り消し」も文章の横に置きます。",
+            "ko": "AI가 쓴 답변이라는 표시를 글 가까이에 두고, 수정, 다시 시도, 실행 취소 버튼도 글 옆에 두세요."
+          }
+        ],
+        "references": [
+          {
+            "publisher": "Nielsen Norman Group",
+            "title": "Explainable AI in Chat Interfaces",
+            "url": "https://www.nngroup.com/articles/explainable-ai/"
+          },
+          {
+            "publisher": "Google PAIR",
+            "title": "Explainability + Trust",
+            "url": "https://pair.withgoogle.com/chapter/explainability-trust/"
+          },
+          {
+            "publisher": "Microsoft Research",
+            "title": "Guidelines for Human-AI Interaction",
+            "url": "https://www.microsoft.com/en-us/research/publication/guidelines-for-human-ai-interaction/"
+          },
+          {
+            "publisher": "Apple Human Interface Guidelines",
+            "title": "Generative AI",
+            "url": "https://developer.apple.com/design/human-interface-guidelines/generative-ai"
+          }
+        ],
+        "relatedDesignPrincipleIds": [
+          "evidence-near-claim",
+          "ai-asks-before-acting",
+          "recoverable-actions"
+        ],
+        "relatedUxPrincipleIds": [
+          "mental-model",
+          "cognitive-bias"
+        ],
+        "summary": {
+          "en": "An AI answer shows what it is based on and where it is unsure, and people can correct or undo it, so they know when to rely on it and when to check.",
+          "ja": "AIの回答には、その根拠と不確かな部分が示され、利用者は回答を修正したり取り消したりできます。そのため、いつ信頼してよく、いつ自分で確認すべきかがわかります。",
+          "ko": "AI 답변에는 근거와 불확실한 부분이 함께 표시되고, 사람들은 답변을 고치거나 되돌릴 수 있습니다. 그래서 언제 믿어도 되고 언제 직접 확인해야 하는지 알 수 있습니다."
+        },
+        "surfaceTags": [
+          "chat",
+          "search",
+          "content",
+          "developer-console"
+        ],
+        "verify": [
+          {
+            "en": "Open every source in ten answers: each link works and leads to the passage that supports the sentence beside it.",
+            "ja": "10件の回答にある出典をすべて開き、各リンクが開いて、横の文を裏付ける本文の箇所に到達するか確認します。",
+            "ko": "답변 열 개의 출처를 모두 열어, 링크가 제대로 열리고 옆 문장을 뒷받침하는 대목으로 연결되는지 확인하세요."
+          },
+          {
+            "en": "Ask a question the feature cannot answer: it says so. Then correct a mistake in an answer: the rest of the answer stays, and people do not have to start again.",
+            "ja": "答えられない質問をして、分からないと伝えるか確認します。次に回答の誤りを一つ直し、残りの回答が保たれ、最初からやり直さずに済むか確認します。",
+            "ko": "답할 수 없는 질문을 하면 모른다고 알려 주는지 확인하세요. 답변의 오류 하나를 고쳐도 나머지 답변이 그대로 있고, 처음부터 다시 하지 않아도 되는지 확인하세요."
+          }
+        ]
+      },
+      {
+        "aliases": [
+          "AI agent",
+          "human approval",
+          "human in the loop"
+        ],
+        "apply": [
+          {
+            "en": "Sort every action into three groups: does it without asking, does it and offers undo, and always asks first. Sending, paying, deleting, and publishing always ask first.",
+            "ja": "すべての操作を三つに分けます。確認なしに実行する操作、実行して取り消しを用意する操作、必ず先に確認する操作です。送信、支払い、削除、公開は必ず先に確認します。",
+            "ko": "모든 동작을 세 가지로 나누세요. 묻지 않고 실행하는 동작, 실행하되 실행 취소를 제공하는 동작, 항상 먼저 묻는 동작입니다. 보내기, 결제, 삭제, 게시는 항상 먼저 물어야 합니다."
+          },
+          {
+            "en": "Let people change the proposed action before they approve it. When a request could mean two things, ask one short question instead of guessing.",
+            "ja": "利用者が承認する前に、提案された内容を変更できるようにします。依頼が二通りに解釈できる場合は、推測せず、短い質問を一つします。",
+            "ko": "승인하기 전에 제안된 내용을 고칠 수 있게 하세요. 요청을 두 가지로 해석할 수 있으면 추측하지 말고 짧은 질문을 하나 하세요."
+          }
+        ],
+        "category": "interaction-accessibility",
+        "caution": {
+          "en": "If the feature asks about every small step, people start to approve without reading. Keep the question for actions that cost money, reach other people, or cannot be undone.",
+          "ja": "小さな手順ごとに確認を求めると、利用者は内容を読まずに承認するようになります。確認を求めるのは、お金がかかる操作、他の人に影響する操作、取り消せない操作だけにします。",
+          "ko": "사소한 단계마다 물으면 사람들은 내용을 읽지 않고 승인하게 됩니다. 돈이 들거나, 다른 사람에게 영향을 주거나, 되돌릴 수 없는 일에만 물어보세요."
+        },
+        "concernTags": [
+          "focus",
+          "resilience"
+        ],
+        "designQuestion": {
+          "en": "What can this feature do without asking, and can each of those actions be undone?",
+          "ja": "この機能が確認なしにできることは何ですか。そして、そのすべてを取り消せますか。",
+          "ko": "이 기능이 묻지 않고 할 수 있는 일은 무엇이며, 그 일을 모두 되돌릴 수 있나요?"
+        },
+        "id": "ai-asks-before-acting",
+        "name": {
+          "en": "Ask before AI acts for someone",
+          "ja": "AIが代わりに実行する前に確認する",
+          "ko": "AI가 대신 행동하기 전에 묻기"
+        },
+        "phaseTags": [
+          "interaction",
+          "validation"
+        ],
+        "placement": [
+          {
+            "en": "Show the exact action beside the approve button: who receives it, which item, how much, and the final text.",
+            "ja": "承認ボタンの横に、実行する内容を正確に示します。宛先、対象の項目、金額、最終的な文面を表示します。",
+            "ko": "승인 버튼 옆에 실행할 내용을 정확히 보여 주세요. 받는 사람, 대상 항목, 금액, 최종 문구를 함께 표시하세요."
+          },
+          {
+            "en": "While the feature is working, keep a Stop button in one fixed place and show the current step next to it.",
+            "ja": "機能の作業中は、停止ボタンを常に同じ場所に置き、現在の手順をその横に表示します。",
+            "ko": "기능이 작업 중일 때는 중지 버튼을 늘 같은 자리에 두고, 현재 단계를 그 옆에 표시하세요."
+          }
+        ],
+        "references": [
+          {
+            "publisher": "Apple Human Interface Guidelines",
+            "title": "Generative AI",
+            "url": "https://developer.apple.com/design/human-interface-guidelines/generative-ai"
+          },
+          {
+            "publisher": "Microsoft Research",
+            "title": "Guidelines for Human-AI Interaction",
+            "url": "https://www.microsoft.com/en-us/research/publication/guidelines-for-human-ai-interaction/"
+          },
+          {
+            "publisher": "Nielsen Norman Group",
+            "title": "Confirmation Dialogs Can Prevent User Errors",
+            "url": "https://www.nngroup.com/articles/confirmation-dialog/"
+          }
+        ],
+        "relatedDesignPrincipleIds": [
+          "recoverable-actions",
+          "labels-name-the-result",
+          "ai-answers-can-be-checked"
+        ],
+        "relatedUxPrincipleIds": [
+          "mental-model",
+          "teslers-law"
+        ],
+        "summary": {
+          "en": "Before an AI feature sends, pays, deletes, or publishes something for a person, it shows exactly what it will do and waits for approval, so a wrong guess is stopped before it has an effect.",
+          "ja": "AI機能が利用者に代わって送信、支払い、削除、公開を行う前に、何をするのかを正確に示し、承認を待ちます。そのため、誤った推測が影響を及ぼす前に止めることができます。",
+          "ko": "AI 기능은 사람을 대신해 보내거나, 결제하거나, 삭제하거나, 게시하기 전에 무엇을 할지 정확히 보여 주고 승인을 기다립니다. 그래서 AI가 요청을 잘못 이해했더라도 실행하기 전에 멈출 수 있습니다."
+        },
+        "surfaceTags": [
+          "chat",
+          "settings",
+          "checkout",
+          "developer-console"
+        ],
+        "verify": [
+          {
+            "en": "Let the feature do each action it may do without asking, then undo it: everything returns to the way it was.",
+            "ja": "確認なしに実行してよい操作をそれぞれ実行してから取り消し、すべてが元の状態に戻るか確認します。",
+            "ko": "묻지 않고 해도 되는 동작을 하나씩 실행하게 한 뒤 실행 취소하고, 모든 것이 원래 상태로 돌아가는지 확인하세요."
+          },
+          {
+            "en": "Press Stop halfway through a task: nothing more happens, and the screen lists what was already done.",
+            "ja": "作業の途中で停止を押し、その後は何も実行されず、完了済みの操作が画面に一覧表示されるか確認します。",
+            "ko": "작업 도중에 중지를 눌러, 그 뒤로 아무것도 실행되지 않고 이미 끝난 작업이 화면에 나열되는지 확인하세요."
+          }
+        ]
+      },
+      {
+        "aliases": [
+          "no results",
+          "zero results",
+          "search scope",
+          "misspelling"
+        ],
+        "apply": [
+          {
+            "en": "Match common misspellings, different spacing, singular and plural forms, and the other names people use for the same thing.",
+            "ja": "よくある誤字、空白の違い、単数形と複数形、同じものを指す別の呼び方でも見つかるようにします。",
+            "ko": "흔한 오타, 띄어쓰기 차이, 단수형과 복수형, 같은 대상을 부르는 다른 이름으로도 찾을 수 있게 하세요."
+          },
+          {
+            "en": "When nothing matches, offer a corrected spelling, a wider search, or a filter to remove, and show how many results each one gives.",
+            "ja": "一致する結果がない場合は、正しい綴り、より広い検索範囲、外せるフィルターを提案し、それぞれの結果の件数を表示します。",
+            "ko": "결과가 없으면 바로잡은 검색어, 더 넓은 검색 범위, 해제할 필터를 제안하고, 제안마다 결과가 몇 개인지 보여 주세요."
+          }
+        ],
+        "category": "interaction-accessibility",
+        "caution": {
+          "en": "Do not fill a failed search with unrelated items that look like results. If you correct a search automatically, say so and let people search for their original words.",
+          "ja": "結果のない検索を、関係のない項目で埋めて結果らしく見せないでください。検索語を自動で修正した場合はその旨を伝え、元の語でも検索できるようにします。",
+          "ko": "결과가 없는 검색을 관련 없는 항목으로 채워 결과처럼 보이게 하지 마세요. 검색어를 자동으로 고쳤다면 그 사실을 알리고, 원래 입력한 단어로도 검색할 수 있게 하세요."
+        },
+        "concernTags": [
+          "scanability",
+          "resilience",
+          "accessibility"
+        ],
+        "designQuestion": {
+          "en": "When a search finds nothing, do people know that, and do they know what to try next?",
+          "ja": "検索で何も見つからないとき、利用者はそのことと、次に試すことがすぐに分かりますか。",
+          "ko": "검색 결과가 없을 때, 사람들이 그 사실과 다음에 해 볼 일을 바로 알 수 있나요?"
+        },
+        "id": "search-avoids-dead-ends",
+        "name": {
+          "en": "Keep search from becoming a dead end",
+          "ja": "検索を行き止まりにしない",
+          "ko": "검색이 막다른 길이 되지 않게 하기"
+        },
+        "phaseTags": [
+          "interaction",
+          "content",
+          "validation"
+        ],
+        "placement": [
+          {
+            "en": "Say what the search covers in the field or right beside it, such as “Search orders”, and keep the words people typed in the field above the results.",
+            "ja": "検索の対象範囲は、検索欄の中かすぐ横に示します。例えば「注文を検索」です。入力した語は、結果の上の検索欄に残します。",
+            "ko": "검색 범위는 검색 필드 안이나 바로 옆에 적으세요. 예: “주문 검색”. 입력한 검색어는 결과 위의 필드에 그대로 두세요."
+          },
+          {
+            "en": "Put the no-results message where the first result would be, at least as large as a result title, and above any suggestions.",
+            "ja": "結果がないというメッセージは、最初の結果が表示される位置に置き、少なくとも結果の見出しと同じ大きさにします。候補より上に置きます。",
+            "ko": "결과가 없다는 메시지는 첫 번째 결과가 나올 자리에, 제안 목록보다 위에 두세요. 글자는 결과 제목보다 작지 않게 하세요."
+          }
+        ],
+        "references": [
+          {
+            "publisher": "Nielsen Norman Group",
+            "title": "3 Guidelines for Search Engine “No Results” Pages",
+            "url": "https://www.nngroup.com/articles/search-no-results-serp/"
+          },
+          {
+            "publisher": "Apple Human Interface Guidelines",
+            "title": "Searching",
+            "url": "https://developer.apple.com/design/human-interface-guidelines/searching"
+          },
+          {
+            "publisher": "W3C WAI",
+            "title": "Understanding SC 4.1.3: Status Messages",
+            "url": "https://www.w3.org/WAI/WCAG22/Understanding/status-messages"
+          }
+        ],
+        "relatedDesignPrincipleIds": [
+          "navigation-preserves-context",
+          "complete-state-model",
+          "errors-say-how-to-fix"
+        ],
+        "relatedUxPrincipleIds": [
+          "postels-law",
+          "choice-overload"
+        ],
+        "summary": {
+          "en": "Search shows what it covers and accepts small mistakes. When nothing matches, it says so clearly and offers something to try next.",
+          "ja": "検索は対象範囲を示し、小さな誤字があっても結果を見つけます。一致する結果がないときは、そのことを明確に伝え、次に試せる方法を示します。",
+          "ko": "검색은 어디까지 찾는지 보여 주고, 작은 오타가 있어도 결과를 찾습니다. 결과가 없으면 분명히 알리고, 다음에 해 볼 방법을 제시합니다."
+        },
+        "surfaceTags": [
+          "search",
+          "navigation",
+          "data-table",
+          "content"
+        ],
+        "verify": [
+          {
+            "en": "Collect the searches that found nothing last month and run them again: when you do have the item, it now appears.",
+            "ja": "先月に結果がなかった検索語を集めて、もう一度実行します。その項目が実際にある場合は、結果に表示されるか確認します。",
+            "ko": "지난달에 결과가 없었던 검색어를 모아 다시 검색하고, 실제로 있는 항목이라면 이제 결과에 나오는지 확인하세요."
+          },
+          {
+            "en": "Search with a screen reader: it reads out the number of results, or that there are none, without moving focus.",
+            "ja": "スクリーンリーダーで検索します。フォーカスを移さずに、結果の件数、または結果がないことを読み上げるか確認します。",
+            "ko": "스크린 리더로 검색해, 포커스를 옮기지 않아도 결과 개수나 결과가 없다는 사실을 읽어 주는지 확인하세요."
+          }
+        ]
+      },
+      {
+        "aliases": [
+          "toast",
+          "alert",
+          "badge",
+          "interruption"
+        ],
+        "apply": [
+          {
+            "en": "Define three levels: a mark that waits in place, a short message that does not block the screen, and a dialog that does. Choose the level by what happens if people miss it.",
+            "ja": "通知を三段階に分けます。その場に付く印、画面を遮らない短いメッセージ、画面を遮るダイアログです。見逃したときに起きる問題を基準に段階を選びます。",
+            "ko": "알림을 세 단계로 나누세요. 제자리에 붙는 표시, 화면을 막지 않는 짧은 메시지, 화면을 막는 대화상자입니다. 놓쳤을 때 생기는 문제를 기준으로 단계를 고르세요."
+          },
+          {
+            "en": "Let people turn off each type of notification separately, from the notification itself or in settings, and ask for separate permission before you send marketing.",
+            "ja": "通知の種類ごとに、通知そのものか設定からオフにできるようにします。マーケティング通知は、別に同意を得てから送ります。",
+            "ko": "알림 종류마다 따로 끌 수 있게 하고, 끄는 기능은 알림이나 설정에 두세요. 마케팅 알림은 별도로 동의를 받은 뒤에 보내세요."
+          }
+        ],
+        "category": "states-feedback-recovery",
+        "caution": {
+          "en": "Do not raise the level just to get attention. When ordinary news looks urgent, people turn everything off and then miss the message that matters.",
+          "ja": "注意を引くためだけに通知の段階を上げないでください。普段のお知らせが緊急に見えると、利用者は通知をすべてオフにし、本当に重要なメッセージを見逃します。",
+          "ko": "관심을 끌려고 알림 단계를 올리지 마세요. 평범한 소식이 급해 보이면 사람들은 알림을 모두 끄고, 정작 중요한 메시지를 놓치게 됩니다."
+        },
+        "concernTags": [
+          "focus",
+          "restraint",
+          "consistency"
+        ],
+        "designQuestion": {
+          "en": "What would go wrong if people saw this an hour later?",
+          "ja": "この通知を見るのが一時間後になったら、何が問題になりますか。",
+          "ko": "이 알림을 한 시간 뒤에 본다면 어떤 문제가 생기나요?"
+        },
+        "id": "notifications-match-urgency",
+        "name": {
+          "en": "Match each notification to its urgency",
+          "ja": "通知の強さを緊急度に合わせる",
+          "ko": "알림의 세기를 급한 정도에 맞추기"
+        },
+        "phaseTags": [
+          "interaction",
+          "content",
+          "validation"
+        ],
+        "placement": [
+          {
+            "en": "Show the result of an action where the person acted, such as a check mark on the item they copied, not in a corner of the screen.",
+            "ja": "操作の結果は、操作した場所に表示します。例えば、コピーした項目の横のチェックマークです。画面の隅には出しません。",
+            "ko": "동작의 결과는 사람이 동작한 자리에 보여 주세요. 예: 복사한 항목 옆의 체크 표시. 화면 구석에 따로 띄우지 마세요."
+          },
+          {
+            "en": "Keep errors, and anything that needs an answer, on screen until people deal with them. Do not put them in a message that disappears by itself.",
+            "ja": "エラーと返答が必要な内容は、利用者が対処するまで画面に表示し続けます。自動で消えるメッセージには入れません。",
+            "ko": "오류와 답변이 필요한 내용은 사람들이 처리할 때까지 화면에 계속 표시하세요. 저절로 사라지는 메시지에 넣지 마세요."
+          }
+        ],
+        "references": [
+          {
+            "publisher": "Apple Human Interface Guidelines",
+            "title": "Managing notifications",
+            "url": "https://developer.apple.com/design/human-interface-guidelines/managing-notifications"
+          },
+          {
+            "publisher": "Nielsen Norman Group",
+            "title": "Indicators, Validations, and Notifications: Pick the Correct Communication Option",
+            "url": "https://www.nngroup.com/articles/indicators-validations-notifications/"
+          },
+          {
+            "publisher": "W3C",
+            "title": "Limit Interruptions (Pattern)",
+            "url": "https://www.w3.org/TR/coga-usable/#limit-interruptions-pattern"
+          }
+        ],
+        "relatedDesignPrincipleIds": [
+          "complete-state-model",
+          "motion-and-preference",
+          "attention-budget"
+        ],
+        "relatedUxPrincipleIds": [
+          "selective-attention",
+          "flow"
+        ],
+        "summary": {
+          "en": "A notification interrupts people only as much as its content requires: small updates wait in place, and only something that needs action now stops the task.",
+          "ja": "通知は、内容の緊急度に見合う分だけ利用者の作業を中断します。小さな更新はその場に印を付けるだけにし、今すぐ対応が必要なものだけが作業を止めます。",
+          "ko": "알림은 내용이 급한 만큼만 사람들의 작업을 방해합니다. 작은 소식은 제자리에 표시만 해 두고, 지금 처리해야 하는 일만 작업을 멈추게 합니다."
+        },
+        "surfaceTags": [
+          "global",
+          "settings",
+          "data-table",
+          "chat"
+        ],
+        "verify": [
+          {
+            "en": "List every notification one person gets on a normal day: each one is something they can act on or asked to hear about.",
+            "ja": "一人が普段の一日に受け取る通知をすべて書き出し、それぞれが対応できる内容か、受け取ると決めた知らせか確認します。",
+            "ko": "한 사람이 평소 하루에 받는 알림을 모두 적고, 하나하나가 조치할 수 있는 내용이거나 받겠다고 한 소식인지 확인하세요."
+          },
+          {
+            "en": "Let a message disappear without reading it: the same information is still on a screen people can go back to.",
+            "ja": "メッセージを読まずに消えるまで待ち、同じ情報を後から見られる画面があるか確認します。",
+            "ko": "메시지를 읽지 않고 사라지게 둔 뒤, 같은 정보를 다시 볼 수 있는 화면이 있는지 확인하세요."
           }
         ]
       }
@@ -105067,6 +105862,11 @@
             "en": "Keep prior content and controls stable while background work continues.",
             "ja": "バックグラウンド処理中も、既存の内容と操作を安定させます。",
             "ko": "백그라운드 작업 중에도 기존 콘텐츠와 컨트롤을 안정적으로 유지하세요."
+          },
+          {
+            "en": "When content usually arrives in under a second, do not show a skeleton or spinner right away, so it does not flash on and off. Show it only when the wait gets longer.",
+            "ja": "コンテンツが通常1秒以内に届く場合は、スケルトンやスピナーをすぐに表示しません。すぐ現れて消え、画面がちらつくためです。待ち時間が長くなったときにだけ表示します。",
+            "ko": "콘텐츠가 보통 1초 안에 도착한다면 스켈레톤이나 스피너를 바로 띄우지 마세요. 금방 나타났다 사라져 화면이 깜빡입니다. 대기 시간이 길어질 때만 보여 주세요."
           }
         ],
         "category": "interaction",
@@ -105087,6 +105887,10 @@
             {
               "title": "The Economic Value of Rapid Response Time",
               "url": "https://www.ibm.com/support/pages/sites/default/files/inline-files/EconomicValueofResponseTime.pdf"
+            },
+            {
+              "title": "Skeleton Screens 101",
+              "url": "https://www.nngroup.com/articles/skeleton-screens/"
             }
           ]
         },

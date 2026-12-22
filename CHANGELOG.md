@@ -23,12 +23,21 @@ All notable changes to this project are documented here. The format follows
   implemented change and a passing re-check, a P0 or P1 finding left open keeps the run `needs-work`, and
   an improvement that rests only on visual finish (P3) is refused. Both are optional now and will be
   required in the next validation version; until then a run without `findings` skips these rules.
+- Six interface design principles, 37 in all: `each-section-answers-a-new-question`,
+  `charts-match-the-numbers`, `ai-answers-can-be-checked`, `ai-asks-before-acting`,
+  `search-avoids-dead-ends` and `notifications-match-urgency`. Audit plans check them like the others, and
+  the foundations and symptoms they refine point to them.
 
 ### Changed
 
 - Improvement validation version 4: improvement plan hashes change.
 - Craft probe 2 also measures UX (`measurement.ux`). `audit_rendered_craft` accepts measurements from
   probe 1 and 2.
+- The catalog's principles follow web stylebook `81c3561`; its styles and visual contracts stay at
+  `971a643`.
+- Twelve design principles and the Doherty Threshold say more. `opening-earns-its-frame`,
+  `evidence-near-claim`, `relational-spacing` and `errors-say-how-to-fix` have a third check, so audit plans
+  that select them have one more item.
 
 ## [0.26.0] — 2026-12-20
 

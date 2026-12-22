@@ -36,7 +36,7 @@ export const COLOR_FOUNDATIONS: DesignFoundation[] = [
   {
     id: 'data-encoding', category: 'color', name: L('Encode data relationships faithfully', '데이터 관계의 충실한 표현', 'データ関係の忠実な表現'),
     principle: L('Visual encoding should match whether values are categories, ordered magnitudes or deviations from a reference.', '시각적 표현은 값이 범주·순서 있는 크기·기준 대비 편차 중 무엇인지에 맞춰야 합니다.', '視覚表現は値がカテゴリ、順序ある大きさ、基準からの偏差のどれかに合わせます。'),
-    concerns: ['scanability', 'consistency', 'accessibility'], surfaces: ['data-table', 'developer-console', 'content'], relatedPrincipleIds: ['perceptual-color-ramps', 'redundant-state-signals'], sourceIds: ['data-color', 'color-not-alone', 'data-table'],
+    concerns: ['scanability', 'consistency', 'accessibility'], surfaces: ['data-table', 'developer-console', 'content'], relatedPrincipleIds: ['perceptual-color-ramps', 'redundant-state-signals', 'charts-match-the-numbers'], sourceIds: ['data-color', 'color-not-alone', 'data-table'],
     observe: [L('Identify the data type, units, comparison baseline, missing values and meaning of each color.', '데이터 유형·단위·비교 기준·누락값·각 색의 의미를 확인하세요.', 'データ型、単位、比較基準、欠損値、各色の意味を確認します。')],
     decisions: [
       { when: L('Ordered values use unrelated category colors.', '순서 있는 값에 무관한 범주색을 씁니다.', '順序のある値に無関係なカテゴリ色を使っています。'), change: L('Use an ordered scale, or a diverging scale around a meaningful reference; retain labels and units.', '순서 척도나 의미 있는 기준 중심의 발산 척도를 쓰고 라벨·단위를 유지하세요.', '順序尺度か意味ある基準中心の発散尺度を使い、ラベルと単位を保ちます。'), instead: L('Unordered categories do not imply a ranking; do not manufacture one through brightness.', '순서 없는 범주에 밝기 차이로 임의의 순위를 만들지 마세요.', '順序のないカテゴリに明るさで勝手な順位を付けません。') },
