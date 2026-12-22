@@ -20,7 +20,7 @@ export const INFORMATION_FOUNDATIONS: DesignFoundation[] = [
   {
     id: 'navigation-scent', category: 'information', name: L('Wayfinding and predictable destinations', '현재 위치와 예측 가능한 목적지', '現在地と予測できる移動先'),
     principle: L('Navigation should reveal where the user is, what will change and how to return.', '내비게이션은 현재 위치·바뀌는 범위·돌아오는 방법을 보여줘야 합니다.', 'ナビゲーションは現在地、変化する範囲、戻る方法を示します。'),
-    concerns: ['scanability', 'consistency', 'resilience'], surfaces: ['navigation', 'search', 'settings', 'content', 'developer-console'], relatedPrincipleIds: ['navigation-preserves-context'], sourceIds: ['information-scent', 'recognition'],
+    concerns: ['scanability', 'consistency', 'resilience'], surfaces: ['navigation', 'search', 'settings', 'content', 'developer-console'], relatedPrincipleIds: ['navigation-preserves-context', 'search-avoids-dead-ends'], sourceIds: ['information-scent', 'recognition'],
     observe: [L('Distinguish global destinations, local views, filters and actions; inspect current selection and retained context.', '전역 목적지·지역 보기·필터·행동을 구별하고 현재 선택과 맥락 보존을 확인하세요.', '全体の移動先、局所表示、絞り込み、操作を区別し、現在の選択と文脈保持を確認します。')],
     decisions: [
       { when: L('Similar controls produce different navigation scopes.', '비슷한 컨트롤이 다른 범위의 이동을 만듭니다.', '似た操作部が異なる範囲の移動を起こします。'), change: L('Position and label controls by what they affect; show the current location at its proper level.', '영향 범위에 맞게 컨트롤을 배치·명명하고 해당 단계의 현재 위치를 표시하세요.', '影響範囲に合わせて配置と名前を決め、適切な階層に現在地を示します。'), instead: L('Do not add breadcrumbs or another navigation rail when a simple local label is enough.', '간단한 지역 라벨로 충분한 곳에 경로나 탐색 열을 더하지 마세요.', '簡単な局所ラベルで足りる場所にパンくずや追加ナビを増やしません。') },
@@ -52,7 +52,7 @@ export const INFORMATION_FOUNDATIONS: DesignFoundation[] = [
   {
     id: 'truthful-evidence', category: 'information', name: L('Prominence matches meaning and evidence', '의미와 근거에 맞는 강조', '意味と根拠に合う強調'),
     principle: L('Give space to concrete, supported information that helps a decision; do not decorate uncertainty into certainty.', '판단에 도움이 되는 구체적이고 근거 있는 정보에 공간을 주고 불확실성을 장식으로 확신처럼 만들지 않습니다.', '判断に役立つ具体的で根拠ある情報へ空間を与え、不確実性を装飾で確実に見せません。'),
-    concerns: ['focus', 'readability', 'restraint'], surfaces: ['landing-page', 'content', 'checkout', 'chat', 'onboarding'], relatedPrincipleIds: ['evidence-near-claim', 'opening-earns-its-frame', 'terms-shown-plainly'], sourceIds: ['heuristics', 'information-scent'],
+    concerns: ['focus', 'readability', 'restraint'], surfaces: ['landing-page', 'content', 'checkout', 'chat', 'onboarding'], relatedPrincipleIds: ['evidence-near-claim', 'opening-earns-its-frame', 'terms-shown-plainly', 'each-section-answers-a-new-question', 'ai-answers-can-be-checked'], sourceIds: ['heuristics', 'information-scent'],
     observe: [L('For each prominent claim, identify its meaning, source, limitations and relation to the user’s decision.', '눈에 띄는 주장마다 의미·출처·한계·사용자 결정과의 관련성을 확인하세요.', '目立つ主張ごとに意味、出所、限界、利用者の判断との関係を確認します。')],
     decisions: [
       { when: L('A generic slogan occupies space needed for concrete information.', '일반적인 슬로건이 구체 정보에 필요한 공간을 차지합니다.', '一般的な標語が具体情報に必要な空間を占めます。'), change: L('Use verified product facts or an actual demonstration; retain the proposition and necessary explanation.', '확인된 제품 사실이나 실제 시연을 쓰고 제안과 필요한 설명을 유지하세요.', '確認した製品事実や実演を使い、提案と必要な説明を保ちます。'), instead: L('Expressive branding can have a purpose; do not ban heroes, photographs, centered text or cards by appearance alone.', '표현적 브랜딩에도 목적이 있습니다. 외형만으로 히어로·사진·중앙 글·카드를 금지하지 마세요.', '表現的なブランドにも目的があります。外観だけでヒーロー、写真、中央文字、カードを禁止しません。') },

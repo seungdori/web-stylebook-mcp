@@ -116,8 +116,8 @@ export const UX_VERIFY_METHODS: Record<string, readonly VerifyMethodClass[]> = {
 
 export const DESIGN_VERIFY_METHODS: Record<string, readonly VerifyMethodClass[]> = {
   'core-task-first': ['participant', 'browser-interaction'],
-  'opening-earns-its-frame': ['review', 'participant'],
-  'evidence-near-claim': ['review', 'browser-visual'],
+  'opening-earns-its-frame': ['review', 'participant', 'browser-visual'],
+  'evidence-near-claim': ['review', 'browser-visual', 'review'],
   'fidelity-follows-certainty': ['browser-visual', 'review'],
   'bounded-choice-system': ['static', 'static'],
   'attention-budget': ['review', 'browser-visual'],
@@ -126,7 +126,7 @@ export const DESIGN_VERIFY_METHODS: Record<string, readonly VerifyMethodClass[]>
   'navigation-preserves-context': ['browser-interaction', 'browser-interaction'],
   'iconography-has-a-job': ['review', 'participant'],
   'task-aware-density': ['browser-interaction', 'browser-visual'],
-  'relational-spacing': ['review', 'browser-visual'],
+  'relational-spacing': ['review', 'browser-visual', 'review'],
   'task-sized-composition': ['browser-visual', 'browser-visual'],
   'deliberate-type-scale': ['static', 'static'],
   'measure-and-leading': ['browser-visual', 'browser-visual'],
@@ -141,11 +141,18 @@ export const DESIGN_VERIFY_METHODS: Record<string, readonly VerifyMethodClass[]>
   'recoverable-actions': ['browser-interaction', 'browser-interaction'],
   'motion-and-preference': ['browser-interaction', 'browser-interaction'],
   'ask-only-what-people-know': ['participant', 'browser-interaction'],
-  'errors-say-how-to-fix': ['browser-interaction', 'browser-interaction'],
+  'errors-say-how-to-fix': ['browser-interaction', 'browser-interaction', 'browser-interaction'],
   'labels-name-the-result': ['review', 'static'],
   'contrast-for-text-and-controls': ['static', 'browser-visual'],
   'numbers-compare-at-a-glance': ['browser-visual', 'browser-interaction'],
   'terms-shown-plainly': ['browser-interaction', 'browser-interaction'],
+  'each-section-answers-a-new-question': ['review', 'review'],
+  'charts-match-the-numbers': ['browser-visual', 'static'],
+  'ai-answers-can-be-checked': ['browser-interaction', 'browser-interaction'],
+  'ai-asks-before-acting': ['browser-interaction', 'browser-interaction'],
+  // The first sentence starts from last month's real searches, which only the product's own search data holds.
+  'search-avoids-dead-ends': ['participant', 'browser-interaction'],
+  'notifications-match-urgency': ['review', 'browser-interaction'],
 };
 
 export function principleVerifyCheckId(kind: 'design' | 'ux', principleId: string, index: number): string {

@@ -574,7 +574,7 @@ and `audit_copy` on the rendered page, then `audit_rendered_craft` with the craf
 | **`audit_page_structure`** | Banned generic and style-specific patterns found in the HTML and CSS you pass in, each with its location, observed values, and the chosen style's replacement moves; with `productType`, the must-haves the page is missing or keeps off the first screen; plus evidence and results for the `structure` audit group | Declared-style heuristics, not a browser; a clean result is not a design pass |
 | **`compare_page_revisions`** | Before/after comparison of a redesign: which links, form fields and labels, field options, form buttons, handlers, test hooks, script selectors, headings, figures, landmarks, visible words, and product must-haves it kept, reworded, or dropped, with `acknowledged` for intended removals; plus evidence and results for a `revisionPreservation` audit plan | Static markup, not a browser; it does not run your scripts or record screenshots |
 
-**Catalog:** 520 real-world design references · 48 styles · 31 interface design principles · 29 UX principles · 51 structured audit checks · 37 components · 5 surfaces · 57 UI-state recipes · 29 motion profiles · 14 product archetypes.
+**Catalog:** 520 real-world design references · 48 styles · 37 interface design principles · 29 UX principles · 51 structured audit checks · 37 components · 5 surfaces · 57 UI-state recipes · 29 motion profiles · 14 product archetypes.
 
 **Structure:** 48 layout archetypes · 144 signature moves · 9 banned generic patterns · 184 style-specific bans from 19 detectors · 21 must-haves across 14 product types.
 

@@ -20,7 +20,7 @@
 pass of the `web-stylebook-design` skill, run by Claude Opus 5.5 with no human edits. Fictional
 data. [How it was made, what was measured, and what it does not show →](./docs/demo/README.md)</sub>
 
-- **It knows design.** It bundles 31 researched foundations with 45 attributed sources, 31
+- **It knows design.** It bundles 31 researched foundations with 45 attributed sources, 37
   interface principles, 29 UX principles, 48 visual directions and 520 real-world references. Each
   rule says when it applies, when it does not, and how to check the result.
 - **It makes the agent finish the job.** The agent captures the page, plans, edits the real source,

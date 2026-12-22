@@ -31,12 +31,12 @@ export const SYMPTOMS: Record<UxSymptom, SymptomDef> = {
   'competing-emphasis': {
     label: L('Several elements shout at once, so the one that matters does not stand out.', '여러 요소가 동시에 강조되어 정말 중요한 하나가 눈에 띄지 않습니다.', '複数の要素が同時に強調され、本当に重要なものが目立ちません。'),
     uxPrincipleIds: ['von-restorff-effect', 'selective-attention', 'hicks-law'],
-    designPrincipleIds: ['attention-budget', 'contrast-before-scale'],
+    designPrincipleIds: ['attention-budget', 'contrast-before-scale', 'notifications-match-urgency'],
   },
   'crowded-screen': {
     label: L('The screen shows more than the task needs at once.', '화면이 과업에 필요한 것보다 많은 것을 한꺼번에 보여 줍니다.', '画面がタスクに必要な量より多くを一度に見せています。'),
     uxPrincipleIds: ['cognitive-load', 'occams-razor', 'chunking'],
-    designPrincipleIds: ['task-aware-density', 'task-sized-composition'],
+    designPrincipleIds: ['task-aware-density', 'task-sized-composition', 'each-section-answers-a-new-question'],
   },
   'ungrouped-content': {
     label: L('Related items are apart, or unrelated items look like one group.', '관련된 항목이 떨어져 있거나, 관련 없는 항목이 한 묶음처럼 보입니다.', '関連する項目が離れているか、無関係な項目が一つのまとまりに見えます。'),
@@ -91,7 +91,7 @@ export const SYMPTOMS: Record<UxSymptom, SymptomDef> = {
   'hard-to-compare': {
     label: L('Values people need to compare are not aligned, labelled or in one place.', '비교해야 하는 값이 정렬되지 않았거나, 라벨이 없거나, 한곳에 없습니다.', '比べる必要のある値が揃っていないか、ラベルがないか、一か所にありません。'),
     uxPrincipleIds: ['cognitive-load', 'working-memory'],
-    designPrincipleIds: ['numbers-compare-at-a-glance', 'align-for-reading'],
+    designPrincipleIds: ['numbers-compare-at-a-glance', 'align-for-reading', 'charts-match-the-numbers'],
   },
   'hard-to-read': {
     label: L('Text is hard to read: low contrast, long lines, tight leading or too small.', '글을 읽기 어렵습니다: 대비가 낮거나, 줄이 길거나, 행간이 좁거나, 글자가 작습니다.', '文字が読みにくいです: コントラストが低い、行が長い、行間が狭い、または小さすぎます。'),
@@ -121,7 +121,7 @@ export const SYMPTOMS: Record<UxSymptom, SymptomDef> = {
   'weak-ending': {
     label: L('The end of the task (confirmation, empty or error state) is unclear or leaves people stuck.', '과업의 끝(확인, 빈 상태, 오류 상태)이 불분명하거나 사람들을 막다른 곳에 둡니다.', 'タスクの終わり(確認、空、エラー状態)が不明瞭か、行き詰まらせます。'),
     uxPrincipleIds: ['peak-end-rule', 'zeigarnik-effect'],
-    designPrincipleIds: ['complete-state-model', 'recoverable-actions'],
+    designPrincipleIds: ['complete-state-model', 'recoverable-actions', 'search-avoids-dead-ends'],
   },
   'power-user-friction': {
     label: L('Frequent or expert use takes the same long path as first use.', '자주 쓰거나 익숙한 사람도 처음 쓰는 사람과 같은 긴 경로를 거칩니다.', '頻繁に使う人や熟練者も、初回と同じ長い経路を通ります。'),
