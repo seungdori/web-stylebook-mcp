@@ -21,7 +21,7 @@
     "Status colors (positive, caution, critical, info): not in this file.",
     "Motion (120ms, cubic-bezier(0.2, 0, 0, 1)): DESIGN.md has no motion key; not in this file."
   ],
-  "sourceHash": "sha256:f34ac00e8ebccaea8c66d6709a2a46f87be1ab39a8999b699650689b965a46bf",
+  "sourceHash": "sha256:5771f340485a8c43ef5ac4b388380e227170b7b4c22c9ce1a8686790f8be5041",
   "primaryStyleId": "quiet-utility",
   "secondaryStyleId": "brutalist-grid",
   "colorMode": "light",

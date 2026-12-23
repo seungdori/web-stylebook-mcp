@@ -1,6 +1,6 @@
 {
   "catalogVersion": "0.10.1",
-  "contentHash": "sha256:3d949949b641384ac35405b2c76b7d3b4f98c850f60baccbedc4cfbe2d1652a5",
+  "contentHash": "sha256:5bd52e561c07a44efb57f72f8b919c46ba5f9bd8c6b6acf1173559ac87a01fce",
   "data": {
     "componentCategories": [
       {
@@ -5063,9 +5063,9 @@
         ],
         "verify": [
           {
-            "en": "Measure two bars: the ratio of their lengths matches the ratio of their values.",
-            "ja": "棒を二本測り、長さの比が値の比と一致するか確認します。",
-            "ko": "막대 두 개의 길이를 재어, 길이의 비율이 값의 비율과 같은지 확인하세요."
+            "en": "Measure two bars: the ratio of their lengths matches the ratio of their values, ignoring minus signs. Negative bars extend from zero in the opposite direction to positive bars.",
+            "ja": "棒を二本測り、長さの比が、符号を無視した値の比と一致するか確認します。負の値の棒が、0を基準に正の値の棒と反対の向きに伸びているかも確認します。",
+            "ko": "막대 두 개의 길이를 재어, 길이의 비율이 부호를 무시한 값의 비율과 같은지 확인하세요. 음수 막대가 0을 기준으로 양수 막대의 반대쪽으로 뻗는지도 확인하세요."
           },
           {
             "en": "Hide the chart: a table or a short text gives the same values and the same conclusion.",
@@ -5279,6 +5279,11 @@
           "developer-console"
         ],
         "verify": [
+          {
+            "en": "Using test data, ask the feature for each kind of sending, paying, deleting, and publishing it can do: it shows the exact action first, and nothing happens until you approve.",
+            "ja": "テストデータを使い、機能が実行できる送信、支払い、削除、公開を一つずつ依頼します。実行する内容を先に示し、承認するまで何も実行しないか確認します。",
+            "ko": "테스트 데이터로 기능이 할 수 있는 보내기, 결제, 삭제, 게시를 하나씩 시켜 보세요. 실행할 내용을 먼저 보여 주고, 승인하기 전에는 아무것도 실행하지 않는지 확인하세요."
+          },
           {
             "en": "Let the feature do each action it may do without asking, then undo it: everything returns to the way it was.",
             "ja": "確認なしに実行してよい操作をそれぞれ実行してから取り消し、すべてが元の状態に戻るか確認します。",

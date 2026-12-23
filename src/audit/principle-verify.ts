@@ -149,7 +149,7 @@ export const DESIGN_VERIFY_METHODS: Record<string, readonly VerifyMethodClass[]>
   'each-section-answers-a-new-question': ['review', 'review'],
   'charts-match-the-numbers': ['browser-visual', 'static'],
   'ai-answers-can-be-checked': ['browser-interaction', 'browser-interaction'],
-  'ai-asks-before-acting': ['browser-interaction', 'browser-interaction'],
+  'ai-asks-before-acting': ['browser-interaction', 'browser-interaction', 'browser-interaction'],
   // The first sentence starts from last month's real searches, which only the product's own search data holds.
   'search-avoids-dead-ends': ['participant', 'browser-interaction'],
   'notifications-match-urgency': ['review', 'browser-interaction'],

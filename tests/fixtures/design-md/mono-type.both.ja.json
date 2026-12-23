@@ -26,7 +26,7 @@
     "文字ではない色の組み合わせ(フォーカス、操作要素の境界、区切り線): Componentsで説明しました。",
     "フォントのスタイルシートの出典とライセンス: このファイルにありません。compose_design_tokensのvisualContract.typography.fontsを参照してください。"
   ],
-  "sourceHash": "sha256:4da7e71664e00df9b07df9b81903a529c3aafe55b16ce6b0eae14f721da899c5",
+  "sourceHash": "sha256:79c09782367a0a788240dad90d8db1b8f2bdcbc744f63d2c4cd8b7b2753929ef",
   "primaryStyleId": "mono-type",
   "colorMode": "both",
   "warnings": [

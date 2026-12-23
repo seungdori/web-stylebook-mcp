@@ -42,7 +42,7 @@ describe('bundled catalog integrity', () => {
     // Website compiler CATALOG_VERSION. The package version can move without rewriting this snapshot.
     expect(manifest.catalogVersion).toBe('0.10.1');
     expect(manifest.counts.stateRecipes).toBe(57);
-    expect(manifest.contentHash).toBe('sha256:3d949949b641384ac35405b2c76b7d3b4f98c850f60baccbedc4cfbe2d1652a5');
+    expect(manifest.contentHash).toBe('sha256:5bd52e561c07a44efb57f72f8b919c46ba5f9bd8c6b6acf1173559ac87a01fce');
     expect(manifest.contentHash).toBe(catalog.contentHash);
     expect(manifest.contentHash).toBe(repo.contentHash);
   });

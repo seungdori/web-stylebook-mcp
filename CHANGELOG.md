@@ -33,7 +33,7 @@ All notable changes to this project are documented here. The format follows
 - Improvement validation version 4: improvement plan hashes change.
 - Craft probe 2 also measures UX (`measurement.ux`). `audit_rendered_craft` accepts measurements from
   probe 1 and 2.
-- The catalog's principles follow web stylebook `81c3561`; its styles and visual contracts stay at
+- The catalog's principles follow web stylebook `ee90b6d`; its styles and visual contracts stay at
   `971a643`.
 - Twelve design principles and the Doherty Threshold say more. `opening-earns-its-frame`,
   `evidence-near-claim`, `relational-spacing` and `errors-say-how-to-fix` have a third check, so audit plans
