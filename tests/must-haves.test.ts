@@ -10,7 +10,6 @@ import { validateDesignAuditResult } from '../src/audit/evaluator.js';
 import { AuditPlanError, planDesignAudit } from '../src/audit/planner.js';
 import { recommendDesignDirection } from '../src/recommendation/index.js';
 import { auditPageStructure, StructureAuditError } from '../src/structure/audit.js';
-import { structureGuide } from '../src/structure/guidance.js';
 import {
   MUST_HAVES, MUST_HAVE_IDS, PRODUCT_MUST_HAVES, mustHaveCheckId, mustHaveDef, productMustHaveDef, productMustHaves,
 } from '../src/structure/must-haves.js';
@@ -87,35 +86,24 @@ describe('recommend_design_direction returns the product type\'s must-haves', ()
     expect(result.mustHaves.items.map(({ id, zone }) => ({ id, zone }))).toEqual(entry.items.map(({ id, zone }) => ({ id, zone })));
     expect(result.mustHaves.page).toBe(entry.page.en);
     expect(result.mustHaves.rule).toContain(`productType "${productType}"`);
-    for (const candidate of result.candidates) {
-      const placed = candidate.structure!.mustHaves!;
-      expect(placed.map((item) => item.id)).toEqual(entry.items.map((item) => item.id));
-      const guide = structureGuide(candidate.styleId);
-      for (const item of placed) {
-        const job = mustHaveDef(item.id).job;
-        expect(item.moves).toEqual(guide.moves.filter((move) => move.jobs.includes(job)).map((move) => move.id));
-      }
-    }
     expect(JSON.stringify(recommendDesignDirection(input, repo))).toBe(JSON.stringify(result));
   });
 
-  it('keeps the commerce must-haves whatever the archetype allows in its opening', () => {
+  it('keeps the commerce must-haves whatever the style', () => {
     const result = recommendDesignDirection({
       productDescription: 'A luxury skincare product page for one overnight serum', productType: 'commerce', tone: ['premium', 'editorial'],
     }, repo);
-    expect(result.mustHaves.rule).toMatch(/must not remove them/);
-    expect(result.mustHaves.rule).toMatch(/every first-screen item goes in the hero/);
-    for (const candidate of result.candidates) {
-      expect(candidate.structure!.mustHaves!.filter((item) => item.zone === 'first-screen').map((item) => item.id))
-        .toEqual(['price', 'variant-choice', 'add-to-cart', 'purchase-assurance']);
-    }
+    expect(result.mustHaves.rule).toMatch(/whatever the style/);
+    expect(result.mustHaves.rule).toMatch(/do not remove them/);
+    expect(result.mustHaves.rule).toMatch(/every first-screen item has to be visible before scrolling/);
+    expect(result.mustHaves.items.filter((item) => item.zone === 'first-screen').map((item) => item.id))
+      .toEqual(['price', 'variant-choice', 'add-to-cart', 'purchase-assurance']);
   });
 
   it('says how to get must-haves when the product type is unknown, and says when it was inferred', () => {
     const unknown = recommendDesignDirection({ productDescription: 'A tool for planning' }, repo);
     expect(unknown.mustHaves).toMatchObject({ productType: 'other', source: 'default', page: null, items: [] });
     expect(unknown.mustHaves.rule).toMatch(/Pass a specific productType/);
-    expect(unknown.candidates.every((candidate) => candidate.structure?.mustHaves === undefined)).toBe(true);
     const inferred = recommendDesignDirection({ productDescription: 'An online store selling handmade ceramics' }, repo);
     expect(inferred.mustHaves).toMatchObject({ productType: 'commerce', source: 'inferred' });
     expect(inferred.mustHaves.rule).toMatch(/inferred/);
@@ -148,7 +136,7 @@ describe('audit_page_structure finds missing and misplaced must-haves', () => {
       expect(gone.mustHaves!.missing).toEqual([item.id]);
       const finding = gone.findings.find((candidate) => candidate.checkId === mustHaveCheckId(item.id))!;
       expect(finding).toMatchObject({ scope: 'must-have', severity: 'major', patternId: `must-have/${item.id}`, count: 0 });
-      expect(finding.replaceWith.instruction).toContain(mustHaveDef(item.id).build.en);
+      expect(finding.fix).toContain(mustHaveDef(item.id).build.en);
       if (item.zone !== 'first-screen') continue;
       const moved = audit(movedDown(html, item.id), productType);
       expect(statusOf(moved, item.id), `${item.id} moved`).toBe('misplaced');
@@ -164,12 +152,7 @@ describe('audit_page_structure finds missing and misplaced must-haves', () => {
     const price = result.findings.find((finding) => finding.patternId === 'must-have/price')!;
     expect(price.locations[0]).toMatch(/section#buy/);
     expect(price.observed).toMatchObject({ status: 'misplaced', zone: 'first-screen', inZone: 0 });
-    expect(price.replaceWith.instruction).toMatch(/^Move it onto the first screen/);
-    expect(price.replaceWith.archetype).toBe('hero');
-    expect(result.replacements.hero).toBe(structureGuide('editorial-silence').hero);
-    const assurance = result.findings.find((finding) => finding.patternId === 'must-have/purchase-assurance')!;
-    expect(assurance.replaceWith.moves.map((move) => move.id))
-      .toEqual(structureGuide('editorial-silence').moves.filter((move) => move.jobs.includes('proof')).map((move) => move.id));
+    expect(price.fix).toMatch(/^Move it onto the first screen/);
   });
 
   it('reads Korean and Japanese pages', () => {
@@ -297,7 +280,6 @@ describe('must-haves over MCP', () => {
     expect(r.isError).toBeFalsy();
     const sc = r.structuredContent as any;
     expect(sc.mustHaves.items.map((item: any) => item.id)).toEqual(['price', 'variant-choice', 'add-to-cart', 'purchase-assurance']);
-    expect(sc.candidates[0].structure.mustHaves).toHaveLength(4);
     const text = (r.content as any[]).find((c) => c.type === 'text')?.text ?? '';
     expect(text).toContain('## Must-haves — commerce (product detail page)');
     expect(text).toContain('**Price** (price)');

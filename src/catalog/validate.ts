@@ -17,8 +17,8 @@ import {
 } from '../types.js';
 import type { LocalizedText } from '../types.js';
 import { contentHashOf } from './stable-hash.js';
-import { STRUCTURE_GUIDES } from '../structure/guides/index.js';
-import { validateMustHaves, validateStructureGuides } from '../structure/validate.js';
+import { GUIDES } from '../structure/guides/index.js';
+import { validateMustHaves, validateStyleGuides } from '../structure/validate.js';
 import { MUST_HAVES, PRODUCT_MUST_HAVES } from '../structure/must-haves.js';
 
 function localeComplete(v: unknown): v is LocalizedText {
@@ -491,7 +491,7 @@ export function validateLoaded(repo: CatalogRepository): ValidateReport {
   for (const s of data.styles) {
     if (s.styleFamilyId && !repo.getFamily(s.styleFamilyId)) errors.push(`style ${s.id} -> unknown family ${s.styleFamilyId}`);
   }
-  errors.push(...validateStructureGuides(STRUCTURE_GUIDES, repo));
+  errors.push(...validateStyleGuides(GUIDES, repo));
   errors.push(...validateMustHaves(MUST_HAVES, PRODUCT_MUST_HAVES, repo));
 
   return {
@@ -509,7 +509,7 @@ export function validateLoaded(repo: CatalogRepository): ValidateReport {
       recipes: data.stateRecipes.length,
       products: data.productArchetypes.length,
       designReferences: data.referenceLibrary.references.length,
-      structureGuides: STRUCTURE_GUIDES.length,
+      styleGuides: GUIDES.length,
       mustHaves: MUST_HAVES.length,
       mustHaveProductTypes: PRODUCT_MUST_HAVES.length,
     },

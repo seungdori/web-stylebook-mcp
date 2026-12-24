@@ -1,5 +1,5 @@
 import type { CatalogRepository } from '../catalog/repository.js';
-import { hasStructureGuide, styleStructureSummary } from '../structure/guidance.js';
+import { hasStyleGuide, styleLookSummary } from '../structure/guidance.js';
 import { productMustHaves } from '../structure/must-haves.js';
 import type { ProductContext, RecommendationResult } from './types.js';
 import { normalizeContext } from './normalize-context.js';
@@ -16,8 +16,8 @@ export function recommendDesignDirection(input: ProductContext, repo: CatalogRep
   });
   return {
     ...result,
-    candidates: result.candidates.map((candidate) => (hasStructureGuide(candidate.styleId)
-      ? { ...candidate, structure: styleStructureSummary(candidate.styleId, repo, locale, productType) }
+    candidates: result.candidates.map((candidate) => (hasStyleGuide(candidate.styleId)
+      ? { ...candidate, look: styleLookSummary(candidate.styleId) }
       : candidate)),
     mustHaves: productMustHaves(productType, ctx.productType.source, locale),
   };

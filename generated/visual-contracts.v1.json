@@ -1,6 +1,6 @@
 {
   "catalogVersion": "0.10.1",
-  "contentHash": "sha256:01e81d982b50f2f0b9467ae31d63f837c154f8ada80bdabc512f16fd1807728a",
+  "contentHash": "sha256:beadc7f77f5b1631da5d7d47cc4a2bb2f3d5eda51829e38eacfbe738591bd445",
   "contracts": {
     "aurora-gradient": {
       "borders": {
@@ -636,8 +636,8 @@
       },
       "motion": {
         "continuous": false,
-        "duration": 200,
-        "easing": "ease",
+        "duration": 180,
+        "easing": "ease-out",
         "reducedMotion": "none"
       },
       "provenance": {
@@ -662,35 +662,33 @@
           "typography.roles.display.lineHeight",
           "typography.roles.body.fontFamily",
           "typography.roles.body.fontWeight",
+          "typography.roles.body.letterSpacingEm",
           "typography.roles.body.sizeMinRem",
           "typography.roles.body.sizeMaxRem",
           "typography.roles.body.lineHeight"
         ],
         "notes": [
-          "Density inferred from 72-144px section spacing; preview bento itself is compact 12px gap/20px padding.",
-          "Body lead size is clamp(1rem,1.35vw,1.15rem), scalar null.",
-          "Authored marigold accent used exactly once per page. Primary CTA is sage #a7d3b8; do not indiscriminately make CTA marigold.",
-          "Additional surfaces peach #f1c6a6, lavender #c9b9e3, cream #f6efd9. Preview tiles have 10px radius; container 16px. No universal border authored.",
-          "Display tracking resolves authored --tracking-display: -0.01em.",
-          "Selected .br-hero__sub authors weight 500 but no letter-spacing; --tracking-body: 0 is declared but not applied to this selection.",
-          "Representative motion is the hero CTA lift and shadow interaction.",
-          "Typography recipe: operational. Display and body font, size, weight, line-height, and letter-spacing stay on the authored source values."
+          "Let the largest illustrated tile show the current choice. Group controls and records in smaller rounded panels.",
+          "Use marigold for the summary and sage for the action. Mark selections with text and shape as well as colour.",
+          "Use a single paper texture on the large illustration and the index.",
+          "Scale corner radii from 24px to 42px.",
+          "Typography recipe: editorial. Display and body font, size, weight, line-height, and letter-spacing stay on the authored source values."
         ],
         "selectors": [
           ".ported-style-page--bento-bloom"
         ],
-        "source": "src/ported/portedStylePages.css:13519 .ported-style-page--bento-bloom; src/ported/portedStylePages.css:13600 .br-hero__title; src/ported/portedStylePages.css:13611 .br-hero__sub; src/ported/portedStylePages.css:13654 .br-preview"
+        "source": "{\"file\":\"src/ported/pages/BentoBloomHero.css\",\"selectors\":[\".bb-almanac\",\".bb-logo h1\",\".bb-layout\",\".bb-moods\",\".bb-month\"]}"
       },
       "radii": {
-        "lg": 16,
-        "md": 16,
+        "lg": 42,
+        "md": 42,
         "sm": 8
       },
-      "revision": "fnv1a:37acce5f9d59107c",
+      "revision": "fnv1a:772fac593b058706",
       "schema": "webstylebook.visual.v1",
       "shadows": {
-        "lg": "6px 6px 0 rgba(43, 38, 32, 0.08), 14px 14px 0 rgba(43, 38, 32, 0.16)",
-        "md": "6px 6px 0 rgba(43, 38, 32, 0.08), 14px 14px 0 rgba(43, 38, 32, 0.16)",
+        "lg": "none",
+        "md": "none",
         "sm": "none"
       },
       "spacing": {
@@ -704,6 +702,44 @@
       "styleId": "bento-bloom",
       "typography": {
         "fonts": [
+          {
+            "availability": "requires-load",
+            "fallback": "Georgia, serif",
+            "family": "Fraunces",
+            "license": "OFL-1.1",
+            "licenseUrl": "https://github.com/google/fonts/blob/main/ofl/fraunces/OFL.txt",
+            "scripts": [
+              "latin"
+            ],
+            "source": "external",
+            "stylesheetUrl": "https://fonts.googleapis.com/css2?family=Fraunces:wght@100..900&display=swap",
+            "weightRange": [
+              100,
+              900
+            ],
+            "weights": [
+              300,
+              400,
+              500,
+              600,
+              700,
+              800
+            ]
+          },
+          {
+            "availability": "system-dependent",
+            "fallback": "Georgia, serif",
+            "family": "Georgia",
+            "license": "System-provided font; not redistributed",
+            "scripts": [
+              "latin"
+            ],
+            "source": "system",
+            "weights": [
+              400,
+              700
+            ]
+          },
           {
             "availability": "requires-load",
             "fallback": "system-ui, sans-serif",
@@ -733,41 +769,6 @@
             "scripts": [
               "latin",
               "hangul"
-            ],
-            "source": "system",
-            "weights": [
-              400,
-              700
-            ]
-          },
-          {
-            "availability": "requires-load",
-            "fallback": "system-ui, sans-serif",
-            "family": "Outfit",
-            "license": "OFL-1.1",
-            "licenseUrl": "https://github.com/google/fonts/blob/main/ofl/outfit/OFL.txt",
-            "scripts": [
-              "latin"
-            ],
-            "source": "external",
-            "stylesheetUrl": "https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap",
-            "weights": [
-              300,
-              400,
-              500,
-              600,
-              700,
-              800,
-              900
-            ]
-          },
-          {
-            "availability": "system-dependent",
-            "fallback": "system-ui, sans-serif",
-            "family": "Inter Display",
-            "license": "System-provided font; not redistributed",
-            "scripts": [
-              "latin"
             ],
             "source": "system",
             "weights": [
@@ -917,13 +918,13 @@
             "fontFamily": "'Pretendard Variable', 'Pretendard', 'Inter', system-ui, sans-serif",
             "fontStyle": "normal",
             "fontVariantNumeric": "normal",
-            "fontWeight": 500,
-            "letterSpacingEm": 0,
-            "lineHeight": 1.7,
-            "measureCh": 56,
+            "fontWeight": 520,
+            "letterSpacingEm": -0.025,
+            "lineHeight": 1.5,
+            "measureCh": 70,
             "overflowWrap": "anywhere",
-            "paragraphSpacingEm": 0.55,
-            "sizeMaxRem": 1.15,
+            "paragraphSpacingEm": 0.95,
+            "sizeMaxRem": 1,
             "sizeMinRem": 1,
             "textTransform": "none",
             "wordBreak": "normal"
@@ -933,13 +934,13 @@
             "fontStyle": "normal",
             "fontVariantNumeric": "normal",
             "fontWeight": 400,
-            "letterSpacingEm": 0,
-            "lineHeight": 1.4,
-            "measureCh": 50,
+            "letterSpacingEm": 0.01,
+            "lineHeight": 1.65,
+            "measureCh": 66,
             "overflowWrap": "anywhere",
             "paragraphSpacingEm": 0.4,
-            "sizeMaxRem": 0.75,
-            "sizeMinRem": 0.75,
+            "sizeMaxRem": 0.8,
+            "sizeMinRem": 0.8,
             "textTransform": "none",
             "wordBreak": "normal"
           },
@@ -947,44 +948,44 @@
             "fontFamily": "'IBM Plex Mono', 'JetBrains Mono', ui-monospace, monospace",
             "fontStyle": "normal",
             "fontVariantNumeric": "tabular-nums",
-            "fontWeight": 500,
+            "fontWeight": 400,
             "letterSpacingEm": 0,
-            "lineHeight": 1.4,
-            "measureCh": 44,
+            "lineHeight": 1.6,
+            "measureCh": 72,
             "overflowWrap": "anywhere",
             "paragraphSpacingEm": 0.25,
-            "sizeMaxRem": 0.8125,
-            "sizeMinRem": 0.8125,
+            "sizeMaxRem": 0.9,
+            "sizeMinRem": 0.9,
             "textTransform": "none",
             "wordBreak": "normal"
           },
           "display": {
-            "fontFamily": "'Pretendard Variable', 'Pretendard', 'Outfit', 'Inter Display', system-ui, sans-serif",
+            "fontFamily": "Fraunces, Georgia, serif",
             "fontStyle": "normal",
             "fontVariantNumeric": "normal",
-            "fontWeight": 800,
-            "letterSpacingEm": -0.01,
-            "lineHeight": 0.96,
-            "measureCh": 32,
+            "fontWeight": 830,
+            "letterSpacingEm": -0.098,
+            "lineHeight": 0.98,
+            "measureCh": 22,
             "overflowWrap": "normal",
-            "paragraphSpacingEm": 0.2,
-            "sizeMaxRem": 6.8,
-            "sizeMinRem": 3,
+            "paragraphSpacingEm": 0.35,
+            "sizeMaxRem": 8.3125,
+            "sizeMinRem": 3.4,
             "textTransform": "none",
             "wordBreak": "normal"
           },
           "heading": {
-            "fontFamily": "'Pretendard Variable', 'Pretendard', 'Inter', system-ui, sans-serif",
+            "fontFamily": "Fraunces, Georgia, serif",
             "fontStyle": "normal",
             "fontVariantNumeric": "normal",
-            "fontWeight": 800,
-            "letterSpacingEm": -0.0025,
-            "lineHeight": 1.25,
-            "measureCh": 42,
+            "fontWeight": 830,
+            "letterSpacingEm": -0.049,
+            "lineHeight": 1.2,
+            "measureCh": 34,
             "overflowWrap": "normal",
             "paragraphSpacingEm": 0.4,
-            "sizeMaxRem": 1.4,
-            "sizeMinRem": 1.12,
+            "sizeMaxRem": 1.85,
+            "sizeMinRem": 1.35,
             "textTransform": "none",
             "wordBreak": "normal"
           },
@@ -992,14 +993,14 @@
             "fontFamily": "'Pretendard Variable', 'Pretendard', 'Inter', system-ui, sans-serif",
             "fontStyle": "normal",
             "fontVariantNumeric": "normal",
-            "fontWeight": 600,
-            "letterSpacingEm": 0.012,
-            "lineHeight": 1.3,
-            "measureCh": 20,
+            "fontWeight": 500,
+            "letterSpacingEm": 0.04,
+            "lineHeight": 1.45,
+            "measureCh": 28,
             "overflowWrap": "normal",
             "paragraphSpacingEm": 0,
-            "sizeMaxRem": 0.75,
-            "sizeMinRem": 0.75,
+            "sizeMaxRem": 0.8125,
+            "sizeMinRem": 0.8125,
             "textTransform": "none",
             "wordBreak": "normal"
           },
@@ -1007,29 +1008,29 @@
             "fontFamily": "'Pretendard Variable', 'Pretendard', 'Inter', system-ui, sans-serif",
             "fontStyle": "normal",
             "fontVariantNumeric": "normal",
-            "fontWeight": 500,
+            "fontWeight": 520,
             "letterSpacingEm": 0,
             "lineHeight": 1.5,
-            "measureCh": 58,
+            "measureCh": 72,
             "overflowWrap": "anywhere",
-            "paragraphSpacingEm": 0.4,
-            "sizeMaxRem": 0.8125,
-            "sizeMinRem": 0.8125,
+            "paragraphSpacingEm": 0.6,
+            "sizeMaxRem": 0.92,
+            "sizeMinRem": 0.92,
             "textTransform": "none",
             "wordBreak": "normal"
           },
           "subheading": {
-            "fontFamily": "'Pretendard Variable', 'Pretendard', 'Inter', system-ui, sans-serif",
+            "fontFamily": "Fraunces, Georgia, serif",
             "fontStyle": "normal",
             "fontVariantNumeric": "normal",
-            "fontWeight": 600,
+            "fontWeight": 700,
             "letterSpacingEm": 0,
-            "lineHeight": 1.32,
-            "measureCh": 48,
+            "lineHeight": 1.45,
+            "measureCh": 42,
             "overflowWrap": "normal",
             "paragraphSpacingEm": 0.45,
-            "sizeMaxRem": 1.18,
-            "sizeMinRem": 1.02,
+            "sizeMaxRem": 1.4,
+            "sizeMinRem": 1.12,
             "textTransform": "none",
             "wordBreak": "normal"
           }
@@ -1042,9 +1043,9 @@
         ],
         "preserve": [
           "Preserve the bento-bloom role relationships; identity accent and action background may differ.",
-          "Retain the explicit 0px borders, 16px corner radius, and declared surface shadow.",
+          "Retain the explicit 0px borders, 42px corner radius, and declared surface shadow.",
           "Keep display and body font roles separate; their typography values are part of this selection.",
-          "Keep the operational typography recipe: heading, label, caption, and numeric/code roles inherit only the families that recipe names."
+          "Keep the editorial typography recipe: heading, label, caption, and numeric/code roles inherit only the families that recipe names."
         ],
         "verify": [
           "Check actual font loading and glyph fallback.",
@@ -13815,7 +13816,7 @@
         "md": 0,
         "sm": 0
       },
-      "revision": "fnv1a:4816c1d9c771c8ca",
+      "revision": "fnv1a:07ec7014b5df9ee5",
       "schema": "webstylebook.visual.v1",
       "shadows": {
         "lg": "none",
@@ -13843,7 +13844,11 @@
               "latin"
             ],
             "source": "external",
-            "stylesheetUrl": "https://fonts.googleapis.com/css2?family=Fraunces:wght@300;400;500;600;700;800&display=swap",
+            "stylesheetUrl": "https://fonts.googleapis.com/css2?family=Fraunces:wght@100..900&display=swap",
+            "weightRange": [
+              100,
+              900
+            ],
             "weights": [
               300,
               400,
@@ -17987,14 +17992,14 @@
         "selectors": [
           ".ported-style-page--neumorphism"
         ],
-        "source": "{\"file\":\"src/ported/pages/PortedNeumorphismPage.css\",\"selectors\":[\".ported-style-page--neumorphism.fusion-page\",\".ported-style-page--neumorphism .meridian\",\".ported-style-page--neumorphism .meridian .identity h1\",\".ported-style-page--neumorphism .meridian .place\",\".ported-style-page--neumorphism .meridian .orbital\",\".ported-style-page--neumorphism .meridian .now\",\".ported-style-page--neumorphism .meridian .sun\",\".ported-style-page--neumorphism .meridian .tz\"],\"inheritance\":\"src/ported/exhibit.css .immersive-study and src/ported/studioFonts.css\",\"typographySelectors\":[\".ported-style-page--neumorphism .meridian .identity h1\",\".ported-style-page--neumorphism .meridian\"],\"motionSelector\":\".ported-style-page--neumorphism .meridian .orbital\"}"
+        "source": "{\"file\":\"src/ported/pages/PortedNeumorphismPage.css\",\"selectors\":[\".ported-style-page--neumorphism.fusion-page\",\".ported-style-page--neumorphism .meridian\",\".ported-style-page--neumorphism .meridian .identity h1\",\".ported-style-page--neumorphism .meridian .place\",\".ported-style-page--neumorphism .meridian .orbital\",\".ported-style-page--neumorphism .meridian .now\",\".ported-style-page--neumorphism .meridian .knob\",\".ported-style-page--neumorphism .meridian .tz\"],\"inheritance\":\"src/ported/exhibit.css .immersive-study and src/ported/studioFonts.css\",\"typographySelectors\":[\".ported-style-page--neumorphism .meridian .identity h1\",\".ported-style-page--neumorphism .meridian\"],\"motionSelector\":\".ported-style-page--neumorphism .meridian .orbital\"}"
       },
       "radii": {
         "lg": 30,
         "md": 30,
         "sm": 8
       },
-      "revision": "fnv1a:ca36a37c3ae5d4ae",
+      "revision": "fnv1a:c8d184547ae72790",
       "schema": "webstylebook.visual.v1",
       "shadows": {
         "lg": "6px 7px 15px #94a0b273, -6px -6px 15px #ffffffdf, inset 1px 1.5px 2px #fff, inset -1.5px -1.5px 2px #9aa5ad70",
@@ -23539,36 +23544,35 @@
           "colors.border",
           "typography.roles.display.fontFamily",
           "typography.roles.display.fontWeight",
+          "typography.roles.display.letterSpacingEm",
           "typography.roles.display.sizeMinRem",
           "typography.roles.display.sizeMaxRem",
+          "typography.roles.display.lineHeight",
           "typography.roles.body.fontFamily",
+          "typography.roles.body.fontWeight",
           "typography.roles.body.sizeMinRem",
           "typography.roles.body.sizeMaxRem",
           "typography.roles.body.lineHeight"
         ],
         "notes": [
-          "Actual outer canvas is desktop teal #008080, not --bg #c0c0c0. Surface is window chrome; .window-body is #ffffff.",
-          "Border is directional bevel: top/left white, bottom/right black, width 2px. Single border token only captures dark edge.",
-          "Hero h1 1.6rem desktop / 1.2rem responsive. No authored numeric display line-height or radius. Body line-height from .hero p.",
-          "Density high inferred from 13px base type and 2-6px control padding. No authored alternate mode.",
-          "Shared ported CSS <=480px overrides h1 to clamp(1.4rem,5.5vw,2rem)/1.2 and p/li to .85rem/1.55 with !important; values here describe default authored style metrics.",
-          "Display letter-spacing is 0.5px, not em; responsive 1.6rem/1.2rem size means em conversion is not stable.",
-          "Selected .hero p does not author tracking or weight.",
-          "No local content control transition authored; window buttons change bevel/padding instantly. Navigation/back-link chrome transitions excluded.",
-          "Checked page TSX imports: no additional per-page stylesheet except macOS dedicated CSS already used.",
-          "Typography recipe: operational. Display and body font, size, weight, line-height, and letter-spacing stay on the authored source values."
+          "Frame a hand-drawn landscape in a teal desktop with compact floating windows.",
+          "Use silver chrome, directional two-pixel bevels and a navy active title bar.",
+          "Keep controls crisp at every scale and display pressed states immediately.",
+          "The desktop defaults to 13px system labels. The picture editor uses 14px labels.",
+          "Use nearest-neighbour scaling for the original pixel grid.",
+          "Typography recipe: display. Display and body font, size, weight, line-height, and letter-spacing stay on the authored source values."
         ],
         "selectors": [
           ".ported-style-page--y2k-retro"
         ],
-        "source": "{\"file\":\"src/ported/portedStylePages.css\",\"selectors\":[\".ported-style-page--y2k-retro\",\".window\",\".window-body\",\".hero h1\",\".hero p\",\"pre\"]}"
+        "source": "{\"file\":\"src/ported/pages/Windows98Hero.css\",\"selectors\":[\".w-demo\",\".w-scape h1\",\".w-bar\",\".w-task\"]}"
       },
       "radii": {
         "lg": 0,
         "md": 0,
         "sm": 0
       },
-      "revision": "fnv1a:5bbfef98860fee93",
+      "revision": "fnv1a:4abb3dedaa7d4062",
       "schema": "webstylebook.visual.v1",
       "shadows": {
         "lg": "inset -1px -1px #808080, inset 1px 1px #dfdfdf, 4px 4px 0 rgba(0, 0, 0, 0.35)",
@@ -23589,6 +23593,20 @@
           {
             "availability": "system-dependent",
             "fallback": "system-ui, sans-serif",
+            "family": "Arial",
+            "license": "System-provided font; not redistributed",
+            "scripts": [
+              "latin"
+            ],
+            "source": "system",
+            "weights": [
+              400,
+              700
+            ]
+          },
+          {
+            "availability": "system-dependent",
+            "fallback": "system-ui, sans-serif",
             "family": "Tahoma",
             "license": "System-provided font; not redistributed",
             "scripts": [
@@ -23604,20 +23622,6 @@
             "availability": "system-dependent",
             "fallback": "system-ui, sans-serif",
             "family": "MS Sans Serif",
-            "license": "System-provided font; not redistributed",
-            "scripts": [
-              "latin"
-            ],
-            "source": "system",
-            "weights": [
-              400,
-              700
-            ]
-          },
-          {
-            "availability": "system-dependent",
-            "fallback": "system-ui, sans-serif",
-            "family": "Arial",
             "license": "System-provided font; not redistributed",
             "scripts": [
               "latin"
@@ -23740,10 +23744,10 @@
             "fontVariantNumeric": "normal",
             "fontWeight": 400,
             "letterSpacingEm": 0,
-            "lineHeight": 1.6,
-            "measureCh": 56,
+            "lineHeight": 1.36,
+            "measureCh": 64,
             "overflowWrap": "anywhere",
-            "paragraphSpacingEm": 0.55,
+            "paragraphSpacingEm": 0.8,
             "sizeMaxRem": 0.8125,
             "sizeMinRem": 0.8125,
             "textTransform": "none",
@@ -23755,8 +23759,8 @@
             "fontVariantNumeric": "normal",
             "fontWeight": 400,
             "letterSpacingEm": 0,
-            "lineHeight": 1.4,
-            "measureCh": 50,
+            "lineHeight": 1.5,
+            "measureCh": 60,
             "overflowWrap": "anywhere",
             "paragraphSpacingEm": 0.4,
             "sizeMaxRem": 0.75,
@@ -23768,44 +23772,44 @@
             "fontFamily": "\"Fixedsys\", \"Courier New\", monospace",
             "fontStyle": "normal",
             "fontVariantNumeric": "tabular-nums",
-            "fontWeight": 500,
+            "fontWeight": 400,
             "letterSpacingEm": 0,
-            "lineHeight": 1.4,
-            "measureCh": 44,
+            "lineHeight": 1.5,
+            "measureCh": 70,
             "overflowWrap": "anywhere",
             "paragraphSpacingEm": 0.25,
-            "sizeMaxRem": 0.8125,
-            "sizeMinRem": 0.8125,
+            "sizeMaxRem": 0.75,
+            "sizeMinRem": 0.75,
             "textTransform": "none",
             "wordBreak": "normal"
           },
           "display": {
-            "fontFamily": "\"Tahoma\", \"MS Sans Serif\", Arial, sans-serif",
+            "fontFamily": "Arial, sans-serif",
             "fontStyle": "normal",
             "fontVariantNumeric": "normal",
             "fontWeight": 700,
-            "letterSpacingEm": 0,
-            "lineHeight": 1.2,
-            "measureCh": 32,
+            "letterSpacingEm": -0.077,
+            "lineHeight": 1.03,
+            "measureCh": 18,
             "overflowWrap": "normal",
-            "paragraphSpacingEm": 0.2,
-            "sizeMaxRem": 1.6,
-            "sizeMinRem": 1.2,
+            "paragraphSpacingEm": 0.15,
+            "sizeMaxRem": 2.5,
+            "sizeMinRem": 1.4375,
             "textTransform": "none",
             "wordBreak": "normal"
           },
           "heading": {
-            "fontFamily": "\"Tahoma\", \"MS Sans Serif\", Arial, sans-serif",
+            "fontFamily": "Arial, sans-serif",
             "fontStyle": "normal",
             "fontVariantNumeric": "normal",
             "fontWeight": 700,
-            "letterSpacingEm": 0,
-            "lineHeight": 1.25,
-            "measureCh": 42,
+            "letterSpacingEm": -0.0577,
+            "lineHeight": 1.1,
+            "measureCh": 28,
             "overflowWrap": "normal",
             "paragraphSpacingEm": 0.4,
-            "sizeMaxRem": 1.28,
-            "sizeMinRem": 1.1,
+            "sizeMaxRem": 1.3,
+            "sizeMinRem": 1.3,
             "textTransform": "none",
             "wordBreak": "normal"
           },
@@ -23813,14 +23817,14 @@
             "fontFamily": "\"Tahoma\", \"MS Sans Serif\", Arial, sans-serif",
             "fontStyle": "normal",
             "fontVariantNumeric": "normal",
-            "fontWeight": 600,
-            "letterSpacingEm": 0.012,
-            "lineHeight": 1.3,
-            "measureCh": 20,
+            "fontWeight": 700,
+            "letterSpacingEm": 0.02,
+            "lineHeight": 1.45,
+            "measureCh": 24,
             "overflowWrap": "normal",
             "paragraphSpacingEm": 0,
-            "sizeMaxRem": 0.75,
-            "sizeMinRem": 0.75,
+            "sizeMaxRem": 0.8125,
+            "sizeMinRem": 0.8125,
             "textTransform": "none",
             "wordBreak": "normal"
           },
@@ -23830,27 +23834,27 @@
             "fontVariantNumeric": "normal",
             "fontWeight": 400,
             "letterSpacingEm": 0,
-            "lineHeight": 1.5,
-            "measureCh": 58,
+            "lineHeight": 1.36,
+            "measureCh": 68,
             "overflowWrap": "anywhere",
-            "paragraphSpacingEm": 0.4,
+            "paragraphSpacingEm": 0.6,
             "sizeMaxRem": 0.75,
             "sizeMinRem": 0.75,
             "textTransform": "none",
             "wordBreak": "normal"
           },
           "subheading": {
-            "fontFamily": "\"Tahoma\", \"MS Sans Serif\", Arial, sans-serif",
+            "fontFamily": "Arial, sans-serif",
             "fontStyle": "normal",
             "fontVariantNumeric": "normal",
-            "fontWeight": 600,
+            "fontWeight": 700,
             "letterSpacingEm": 0,
-            "lineHeight": 1.32,
-            "measureCh": 48,
+            "lineHeight": 1.35,
+            "measureCh": 36,
             "overflowWrap": "normal",
             "paragraphSpacingEm": 0.45,
-            "sizeMaxRem": 0.9587,
-            "sizeMinRem": 0.8287,
+            "sizeMaxRem": 1.25,
+            "sizeMinRem": 1,
             "textTransform": "none",
             "wordBreak": "normal"
           }
@@ -23865,7 +23869,7 @@
           "Preserve the y2k-retro role relationships; identity accent and action background may differ.",
           "Retain the explicit 2px borders, 0px corner radius, and declared surface shadow.",
           "Keep display and body font roles separate; their typography values are part of this selection.",
-          "Keep the operational typography recipe: heading, label, caption, and numeric/code roles inherit only the families that recipe names."
+          "Keep the display typography recipe: heading, label, caption, and numeric/code roles inherit only the families that recipe names."
         ],
         "verify": [
           "Check actual font loading and glyph fallback.",
@@ -24026,8 +24030,8 @@
       },
       "motion": {
         "continuous": false,
-        "duration": 0,
-        "easing": "ease",
+        "duration": 180,
+        "easing": "linear",
         "reducedMotion": "none"
       },
       "provenance": {
@@ -24041,6 +24045,7 @@
           "shadows.md",
           "shadows.lg",
           "motion.duration",
+          "motion.easing",
           "colors.surface",
           "colors.textMuted",
           "colors.accent",
@@ -24058,20 +24063,20 @@
           "typography.roles.body.lineHeight"
         ],
         "notes": [
-          "A sunlit tea room opens onto an ivory timetable. Fine rules separate the sittings and a vermilion seal marks the house. Set the name in a large Mincho face or Instrument Serif. Use Sometype Mono for the tea list and booking details. Place the name in the shadow on the left. Keep the cup, pot and light from the garden visible on the right. Link each open time to the matching sitting in the form. Mute full times and hide their arrows. Keep the photograph still. Honor reduced motion when moving to the booking form.",
-          "Typography recipe: console. Display and body font, size, weight, line-height, and letter-spacing stay on the authored source values."
+          "Pair one tactile object with a large serif name on ivory. Let the rim act as a dial. Show a precise value next to the change in tone. Leave room for the still life and notes below. Offer both keyboard and step controls.",
+          "Typography recipe: editorial. Display and body font, size, weight, line-height, and letter-spacing stay on the authored source values."
         ],
         "selectors": [
           ".ported-style-page--zen-minimalism"
         ],
-        "source": "{\"file\":\"src/ported/pages/PortedZenMinimalismPage.css\",\"selectors\":[\".ported-style-page--zen-minimalism.fusion-page\",\".ds\",\".ds h2\",\".ds-cover h1\",\".ds-cover .times time\",\".ds-btn\"],\"inheritance\":\"src/ported/fusionShell.css .fusion-page; src/ported/portedStylePages.css .ported-style-page button { font: inherit; }\",\"typographySelectors\":[\".ds h2\",\".ds\"],\"motionSelector\":null}"
+        "source": "{\"file\":\"src/ported/pages/PortedZenMinimalismPage.css\",\"selectors\":[\".ported-style-page--zen-minimalism.fusion-page\",\".sen\",\".sen h1\",\".sen-dial\",\".sen-note\",\".sen-menu\"],\"inheritance\":\"src/ported/fusionShell.css .fusion-page; src/ported/portedStylePages.css .ported-style-page button { font: inherit; }\",\"typographySelectors\":[\".sen h1\",\".sen\"],\"motionSelector\":\".sen-vessel > div\"}"
       },
       "radii": {
         "lg": 0,
         "md": 0,
         "sm": 0
       },
-      "revision": "fnv1a:554484cdbb398061",
+      "revision": "fnv1a:59d3a70591a0684b",
       "schema": "webstylebook.visual.v1",
       "shadows": {
         "lg": "none",
@@ -24089,6 +24094,73 @@
       "styleId": "zen-minimalism",
       "typography": {
         "fonts": [
+          {
+            "availability": "requires-load",
+            "fallback": "Georgia, serif",
+            "family": "Instrument Serif",
+            "license": "OFL-1.1",
+            "licenseUrl": "https://github.com/google/fonts/blob/main/ofl/instrumentserif/OFL.txt",
+            "scripts": [
+              "latin"
+            ],
+            "source": "external",
+            "stylesheetUrl": "https://fonts.googleapis.com/css2?family=Instrument+Serif&display=swap",
+            "weights": [
+              400
+            ]
+          },
+          {
+            "availability": "requires-load",
+            "fallback": "system-ui, sans-serif",
+            "family": "Noto Serif KR",
+            "license": "OFL-1.1",
+            "licenseUrl": "https://github.com/google/fonts/blob/main/ofl/notoserifkr/OFL.txt",
+            "scripts": [
+              "latin",
+              "hangul"
+            ],
+            "source": "external",
+            "stylesheetUrl": "https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600;700&display=swap",
+            "weights": [
+              400,
+              500,
+              600,
+              700
+            ]
+          },
+          {
+            "availability": "requires-load",
+            "fallback": "system-ui, sans-serif",
+            "family": "Noto Serif JP",
+            "license": "OFL-1.1",
+            "licenseUrl": "https://github.com/google/fonts/blob/main/ofl/notoserifjp/OFL.txt",
+            "scripts": [
+              "latin",
+              "japanese"
+            ],
+            "source": "external",
+            "stylesheetUrl": "https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;500;600;700&display=swap",
+            "weights": [
+              400,
+              500,
+              600,
+              700
+            ]
+          },
+          {
+            "availability": "system-dependent",
+            "fallback": "Georgia, serif",
+            "family": "Georgia",
+            "license": "System-provided font; not redistributed",
+            "scripts": [
+              "latin"
+            ],
+            "source": "system",
+            "weights": [
+              400,
+              700
+            ]
+          },
           {
             "availability": "requires-load",
             "fallback": "ui-monospace, monospace",
@@ -24172,44 +24244,6 @@
               500,
               700
             ]
-          },
-          {
-            "availability": "requires-load",
-            "fallback": "system-ui, sans-serif",
-            "family": "Noto Serif KR",
-            "license": "OFL-1.1",
-            "licenseUrl": "https://github.com/google/fonts/blob/main/ofl/notoserifkr/OFL.txt",
-            "scripts": [
-              "latin",
-              "hangul"
-            ],
-            "source": "external",
-            "stylesheetUrl": "https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600;700&display=swap",
-            "weights": [
-              400,
-              500,
-              600,
-              700
-            ]
-          },
-          {
-            "availability": "requires-load",
-            "fallback": "system-ui, sans-serif",
-            "family": "Noto Serif JP",
-            "license": "OFL-1.1",
-            "licenseUrl": "https://github.com/google/fonts/blob/main/ofl/notoserifjp/OFL.txt",
-            "scripts": [
-              "latin",
-              "japanese"
-            ],
-            "source": "external",
-            "stylesheetUrl": "https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;500;600;700&display=swap",
-            "weights": [
-              400,
-              500,
-              600,
-              700
-            ]
           }
         ],
         "roles": {
@@ -24220,9 +24254,9 @@
             "fontWeight": 400,
             "letterSpacingEm": 0,
             "lineHeight": 1.75,
-            "measureCh": 66,
+            "measureCh": 70,
             "overflowWrap": "anywhere",
-            "paragraphSpacingEm": 0.7,
+            "paragraphSpacingEm": 0.95,
             "sizeMaxRem": 1,
             "sizeMinRem": 1,
             "textTransform": "none",
@@ -24233,13 +24267,13 @@
             "fontStyle": "normal",
             "fontVariantNumeric": "normal",
             "fontWeight": 400,
-            "letterSpacingEm": 0,
-            "lineHeight": 1.5,
-            "measureCh": 70,
+            "letterSpacingEm": 0.01,
+            "lineHeight": 1.65,
+            "measureCh": 66,
             "overflowWrap": "anywhere",
             "paragraphSpacingEm": 0.4,
-            "sizeMaxRem": 0.75,
-            "sizeMinRem": 0.75,
+            "sizeMaxRem": 0.8,
+            "sizeMinRem": 0.8,
             "textTransform": "none",
             "wordBreak": "normal"
           },
@@ -24247,44 +24281,44 @@
             "fontFamily": "'Sometype Mono', ui-monospace, 'SF Mono', Menlo, 'Noto Sans KR', monospace",
             "fontStyle": "normal",
             "fontVariantNumeric": "tabular-nums",
-            "fontWeight": 500,
+            "fontWeight": 400,
             "letterSpacingEm": 0,
-            "lineHeight": 1.45,
-            "measureCh": 78,
+            "lineHeight": 1.6,
+            "measureCh": 72,
             "overflowWrap": "anywhere",
             "paragraphSpacingEm": 0.25,
-            "sizeMaxRem": 0.875,
-            "sizeMinRem": 0.875,
+            "sizeMaxRem": 0.9,
+            "sizeMinRem": 0.9,
             "textTransform": "none",
             "wordBreak": "normal"
           },
           "display": {
-            "fontFamily": "'Sometype Mono', ui-monospace, 'SF Mono', Menlo, 'Noto Sans KR', monospace",
+            "fontFamily": "'Instrument Serif', 'Noto Serif KR', 'Noto Serif JP', Georgia, serif",
             "fontStyle": "normal",
             "fontVariantNumeric": "normal",
-            "fontWeight": 500,
-            "letterSpacingEm": -0.03,
-            "lineHeight": 1.25,
-            "measureCh": 42,
+            "fontWeight": 400,
+            "letterSpacingEm": -0.055,
+            "lineHeight": 1,
+            "measureCh": 22,
             "overflowWrap": "normal",
-            "paragraphSpacingEm": 0.15,
-            "sizeMaxRem": 1.875,
-            "sizeMinRem": 1.5,
+            "paragraphSpacingEm": 0.35,
+            "sizeMaxRem": 10.75,
+            "sizeMinRem": 3.9375,
             "textTransform": "none",
             "wordBreak": "normal"
           },
           "heading": {
-            "fontFamily": "'Sometype Mono', ui-monospace, 'SF Mono', Menlo, 'Noto Sans KR', monospace",
+            "fontFamily": "'Instrument Serif', 'Noto Serif KR', 'Noto Serif JP', Georgia, serif",
             "fontStyle": "normal",
             "fontVariantNumeric": "normal",
-            "fontWeight": 500,
-            "letterSpacingEm": 0,
-            "lineHeight": 1.35,
-            "measureCh": 52,
+            "fontWeight": 400,
+            "letterSpacingEm": -0.0275,
+            "lineHeight": 1.2,
+            "measureCh": 34,
             "overflowWrap": "normal",
             "paragraphSpacingEm": 0.4,
-            "sizeMaxRem": 1.2,
-            "sizeMinRem": 1.05,
+            "sizeMaxRem": 1.85,
+            "sizeMinRem": 1.35,
             "textTransform": "none",
             "wordBreak": "normal"
           },
@@ -24293,9 +24327,9 @@
             "fontStyle": "normal",
             "fontVariantNumeric": "normal",
             "fontWeight": 500,
-            "letterSpacingEm": 0,
-            "lineHeight": 1.35,
-            "measureCh": 36,
+            "letterSpacingEm": 0.04,
+            "lineHeight": 1.45,
+            "measureCh": 28,
             "overflowWrap": "normal",
             "paragraphSpacingEm": 0,
             "sizeMaxRem": 0.8125,
@@ -24310,26 +24344,26 @@
             "fontWeight": 400,
             "letterSpacingEm": 0,
             "lineHeight": 1.75,
-            "measureCh": 70,
+            "measureCh": 72,
             "overflowWrap": "anywhere",
             "paragraphSpacingEm": 0.6,
-            "sizeMaxRem": 0.875,
-            "sizeMinRem": 0.875,
+            "sizeMaxRem": 0.92,
+            "sizeMinRem": 0.92,
             "textTransform": "none",
             "wordBreak": "normal"
           },
           "subheading": {
-            "fontFamily": "'Sometype Mono', ui-monospace, 'SF Mono', Menlo, 'Noto Sans KR', monospace",
+            "fontFamily": "'Instrument Serif', 'Noto Serif KR', 'Noto Serif JP', Georgia, serif",
             "fontStyle": "normal",
             "fontVariantNumeric": "normal",
-            "fontWeight": 500,
+            "fontWeight": 400,
             "letterSpacingEm": 0,
             "lineHeight": 1.45,
-            "measureCh": 58,
+            "measureCh": 42,
             "overflowWrap": "normal",
             "paragraphSpacingEm": 0.45,
-            "sizeMaxRem": 1.15,
-            "sizeMinRem": 1,
+            "sizeMaxRem": 1.4,
+            "sizeMinRem": 1.12,
             "textTransform": "none",
             "wordBreak": "normal"
           }
@@ -24344,7 +24378,7 @@
           "Preserve the zen-minimalism role relationships; identity accent and action background may differ.",
           "Retain the explicit 1px borders, 0px corner radius, and declared surface shadow.",
           "Keep display and body font roles separate; their typography values are part of this selection.",
-          "Keep the console typography recipe: heading, label, caption, and numeric/code roles inherit only the families that recipe names."
+          "Keep the editorial typography recipe: heading, label, caption, and numeric/code roles inherit only the families that recipe names."
         ],
         "verify": [
           "Check actual font loading and glyph fallback.",

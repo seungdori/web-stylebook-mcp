@@ -69,7 +69,7 @@ export interface ResolvedAuditCheck {
   applicability: AuditApplicability;
   surfaceTags: UxSurface[];
   source: AuditCheckDefinition['source']
-    | { kind: 'structure'; patternId: string; scope: 'global' | 'style' | 'must-have'; claim: StructureClaim }
+    | { kind: 'structure'; patternId: string; scope: 'global' | 'must-have'; claim: StructureClaim }
     | { kind: 'copy'; patternId: string; claim: CopyCheckClaim }
     | { kind: 'assets'; checkId: string }
     | { kind: 'craft'; checkId: string; foundationId: string }

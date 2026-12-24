@@ -50,7 +50,9 @@ Maintainers with access to the website source perform these steps when importing
 visual data. Ordinary MCP releases reuse the checked-in snapshot.
 
 1. Check out the intended website revision and run `npm ci`, `npm run mcp:catalog`, and
-   `npm run mcp:catalog:validate` in that checkout.
+   `npm run mcp:catalog:validate` in that checkout. `packages/mcp/generated/` is not committed there,
+   so an old copy stays in place when the build does not run: check that `git status` is clean and
+   that `manifest.v1.json` was written just now.
 2. From the MCP checkout, import the catalog, manifest, visual artifact, license and portable
    resolver. Set `website` to the path of the website checkout:
    ```bash
@@ -68,5 +70,9 @@ visual data. Ordinary MCP releases reuse the checked-in snapshot.
    `npx tsx scripts/generate-website-parity-fixture.mts "$website"`. It records the source revision
    in `tests/fixtures/website-visual-parity.v1.json`; update the revision pinned in
    `tests/website-parity.test.ts` to match.
-4. Review the changes together, update the other pinned expectations for the new revision, and run
+4. Run `npm run guides:sync -- "$website"`. It fingerprints the website's 48 style pages and lists
+   the ones that changed since their look was last checked. For each one, open the page, update its
+   look in `src/structure/guides/` (how things appear, never the page's layout), then run `npm run guides:reviewed -- <style-id>`.
+   `tests/guide-reviews.test.ts` fails until every listed guide has been reviewed.
+5. Review the changes together, update the other pinned expectations for the new revision, and run
    the public build and test commands above.

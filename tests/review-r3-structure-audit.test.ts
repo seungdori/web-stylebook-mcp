@@ -7,8 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { CatalogRepository } from '../src/catalog/repository.js';
 import { auditPageStructure, type StructureAuditResult } from '../src/structure/audit.js';
 import { buildPage } from '../src/structure/dom/page.js';
-import { detectStyleBan } from '../src/structure/rules.js';
-import type { StyleBanDef } from '../src/structure/types.js';
+import { colorsIn } from '../src/structure/dom/values.js';
 
 const repo = CatalogRepository.load();
 const fixtures = join(dirname(fileURLToPath(import.meta.url)), 'fixtures', 'page-structure');
@@ -19,6 +18,13 @@ const status = (result: StructureAuditResult, patternId: string) =>
   result.checks.find((check) => check.patternId === patternId)?.status;
 const foundIds = (result: StructureAuditResult) =>
   result.checks.filter((check) => check.status === 'found').map((check) => check.patternId).sort();
+/** The alpha of the border color a class resolves to, or null when the page draws no such color. */
+const borderAlpha = (html: string, css: string[], className: string) => {
+  const model = buildPage(html, css, { viewportWidth: 1440, viewportHeight: 900 }, 40000);
+  const element = model.html.elements.find((item) => (item.attrs.get('class') ?? '').split(' ').includes(className))!;
+  const value = model.styles.pick(element, ['border-top-color', 'border-color', 'border'])?.value;
+  return colorsIn(value ?? '')[0]?.a ?? null;
+};
 const timed = (run: () => unknown) => {
   const started = performance.now();
   run();
@@ -110,12 +116,11 @@ describe('defect: regressions in the follow-up', () => {
     expect(status(audit(html), 'testimonial-carousel')).toBe('found');
   });
 
-  // The faint-borders ban moved from neumorphism to fusion-clay-aurora (minAlpha 0.25) in the web-stylebook 971a643 redesign.
-  it('fusion-clay-aurora: a compiled Tailwind v4 `border-white/10` (color-mix with transparent) is still a faint border', () => {
+  it('reads a compiled Tailwind v4 `border-white/10` (color-mix with transparent) as a 10% border', () => {
     const v4 = '@layer utilities{.border{border-style:var(--tw-border-style);border-width:1px}.border-white\\/10{border-color:color-mix(in srgb,#fff 10%,transparent)}}@property --tw-border-style{syntax:"*";inherits:false;initial-value:solid}';
     const html = page('<section><h2>Runs</h2><div class="border border-white/10 px-4"><h3>Run 42</h3><p>Finished in 3 minutes with 12 output files.</p></div></section>');
-    expect(status(audit(html, [], 'fusion-clay-aurora'), 'fusion-clay-aurora/faint-borders')).toBe('found');
-    expect(status(audit(html, [v4], 'fusion-clay-aurora'), 'fusion-clay-aurora/faint-borders')).toBe('found');
+    expect(borderAlpha(html, [], 'border-white/10')).toBeCloseTo(0.1);
+    expect(borderAlpha(html, [v4], 'border-white/10')).toBeCloseTo(0.1);
   });
 
   it('does not call a centered hero an all-text stack when its hand-built product mock is marked aria-hidden', () => {
@@ -154,16 +159,6 @@ describe('defect: regressions in the follow-up', () => {
 });
 
 describe('defect: second-review findings that remain open', () => {
-  // Finding 9 named the specimens' own skip links; they are hidden by an off-screen offset, not the sr-only clip.
-  const skipPage = '<body style="background:#fef7f0"><main><a class="skip" href="#c">Skip to content</a><section id="c"><h1>Plan a party</h1><p>Invite guests and split costs.</p><img src="/p.png" width="800" alt="Party board"></section><section><h2>Pricing</h2><p>One plan per location, billed monthly with no setup fee.</p></section></main></body>';
-  it.each([
-    ['soft-pastel', '.skip{position:absolute;top:-40px;left:0;background:#111;color:#fff;padding:8px}.skip:focus{top:0}'],
-    ['soft-pastel', '.skip{position:fixed;top:-100%;left:16px;background:#09090b;color:#fff;padding:12px 24px}.skip:focus{top:16px}'],
-    ['claymorphism', '.skip{position:absolute;left:-9999px;background:#111;color:#fff}'],
-  ])('%s: a skip link moved off-screen (%s) is not a dark page section', (styleId, css) => {
-    expect(status(audit(skipPage, [css], styleId), `${styleId}/canvas`)).not.toBe('found');
-  });
-
   it('still finds the template when a fixed cookie banner with its own heading sits beside the app root', () => {
     const banner = '<div class="cookie" style="position:fixed;bottom:0;left:0;right:0"><h2>We value your privacy</h2><p>We use cookies to improve your experience.</p><button>Accept</button><button>Decline</button></div>';
     expect(foundIds(audit(`<body><div id="root"><div class="app">${templateSections}</div></div>${banner}</body>`))).toEqual(TEMPLATE_FINDINGS);
@@ -205,29 +200,6 @@ describe('verified: follow-up fixes that hold', () => {
   });
 
   const buttons = page('<section><h2>Plans</h2><p>Pick the plan that fits your locations.</p><button class="btn">Choose Team</button><button class="btn">Choose Pro</button></section>');
-  it.each([
-    ['.btn{border:1px solid #0000}', 'absent'],
-    ['.btn{border-width:1px;border-style:solid;border-color:transparent}', 'absent'],
-    ['.btn{border:1px solid rgba(0,0,0,.05)}', 'found'],
-    ['.btn{border:1px solid;border-color:rgba(0,0,0,.05)}', 'found'],
-  ])('fusion-clay-aurora faint borders: %s is %s', (css, expected) => {
-    expect(status(audit(buttons, [css], 'fusion-clay-aurora'), 'fusion-clay-aurora/faint-borders')).toBe(expected);
-  });
-
-  const faq = (rowClass: string) => page(`<section><h2>Questions</h2>${['Can I cancel?', 'Do you store card data?', 'Is there a free plan?']
-    .map((question) => `<div class="${rowClass}"><h3>${question}</h3><p>Yes. You can do this from the billing page at any time without calling us.</p></div>`).join('')}</section>`);
-  it.each([
-    ['border-y py-4', [], 'absent'],
-    ['qa', ['.qa{border-style:solid;border-color:#e5e7eb;border-width:0 0 1px}'], 'absent'],
-    ['border p-4', [], 'found'],
-    ['qa', ['.qa{border:1px solid #e5e7eb;padding:16px}'], 'found'],
-  ] as const)('min-radius cards: rows with class "%s" and css %j are %s', (rowClass, css, expected) => {
-    // No style bans sharp corners with a minimum radius since web-stylebook a8515dd (soft-pastel did, at 16px), so the
-    // detector is exercised directly with that rule.
-    const ban: StyleBanDef = { rule: 'corner-radius', params: { min: 16 }, why: 'Cards need a 16px or larger radius.', source: { kind: 'specimen', note: 'former soft-pastel radius ladder' } };
-    expect(detectStyleBan(buildPage(faq(rowClass), [...css], { viewportWidth: 1440, viewportHeight: 900 }, 40000), ban).status).toBe(expected);
-  });
-
   it('reports a pattern it found as not verified, with no finding, once the selector budget runs out', () => {
     const carousel = `<section><h2>What owners say</h2><div class="swiper">${quotes}</div></section>`;
     const html = `<main><section><h1>Title</h1><p>Words here for the lede of the page.</p><img src="/a.png" width="900" alt="Screen"></section>${carousel}<section>${'<div><p>x</p></div>'.repeat(4000)}</section></main>`;
@@ -246,8 +218,8 @@ describe('verified: follow-up fixes that hold', () => {
       for (let i = 1; i <= steps; i++) css += `--v${i}:var(--v${i - 1});`;
       return `${css}} .btn{border:1px solid var(--v${steps})}`;
     };
-    expect(status(audit(buttons, [chain(60)], 'fusion-clay-aurora'), 'fusion-clay-aurora/faint-borders')).toBe('found');
-    expect(status(audit(buttons, [chain(70)], 'fusion-clay-aurora'), 'fusion-clay-aurora/faint-borders')).toBe('absent');
+    expect(borderAlpha(buttons, [chain(60)], 'btn')).toBeCloseTo(0.05);
+    expect(borderAlpha(buttons, [chain(70)], 'btn')).toBeNull();
   });
 
   it('audits fan-out above a chain that stays inside the depth limit in bounded time', () => {

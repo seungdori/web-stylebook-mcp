@@ -16,13 +16,13 @@ Flags from audit_page_structure (with its asset checks) and audit_copy on saved 
 | title or text has an em dash | 2 |
 | pages with stock photos | 4 |
 | … all credited | 2 |
-| structure findings | 25 |
-| … generic page shapes | 13 |
+| structure findings | 23 |
+| … generic page shapes | 20 |
 | must-have gaps | 3 |
 | copy findings | 9 |
 | copy claims (FIX_NOW) | 2 |
 | asset checks at FIX_NOW or RISK | 7 |
-| all flags | 41 |
+| all flags | 39 |
 | distinct display fonts | 4 |
 
 ## Pages
@@ -55,7 +55,7 @@ Flags from audit_page_structure (with its asset checks) and audit_copy on saved 
 | page-structure/fp-static-quotes-and-gallery | 0 | 0 | 0 | 0 | 0 |
 | page-structure/fp-technical-copy | 0 | 0 | 0 | 0 | 0 |
 | page-structure/fp-unsplash-gallery | 0 | 0 | 0 | 1 | 1 |
-| page-structure/generic-saas-tailwind | 9 | 0 | 2 | 2 | 13 |
+| page-structure/generic-saas-tailwind | 7 | 0 | 2 | 2 | 11 |
 | page-structure/gradient-blob-hero | 1 | 0 | 1 | 1 | 3 |
 | page-structure/gradient-blob-pseudo | 1 | 0 | 0 | 0 | 1 |
 | page-structure/icon-cards-css | 1 | 0 | 0 | 0 | 1 |

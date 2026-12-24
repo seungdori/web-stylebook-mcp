@@ -25,7 +25,7 @@
     "글자가 아닌 색 쌍(포커스, 조작 요소 경계, 구분선): Components에 설명했습니다.",
     "폰트 스타일시트 출처와 라이선스: 이 파일에 없습니다. compose_design_tokens의 visualContract.typography.fonts를 보세요."
   ],
-  "sourceHash": "sha256:e86c05cfa99ff01bde69ef8db0f424ef69393ec2ad02384464c76322f605e3b4",
+  "sourceHash": "sha256:2e5e680b28f6189189c38cfb4f5e06a7e10d54cdad49f2a3775b12e4da37b6e1",
   "primaryStyleId": "brutalist-grid",
   "colorMode": "light",
   "warnings": [
@@ -36,15 +36,5 @@
     "Values resolve from the pinned website contract, locale adjustments, then validated overrides; no palette-position or family inference is used.",
     "visualContract is the complete companion for component color pairs, font provenance, responsive roles, usage, field origins and accepted repairs. tokens contains compatibility aliases.",
     "Contrast repair proposals are inert until supplied in acceptedRepairs. Identity accents remain unchanged. Font files are not bundled or loaded by MCP: load each external family in visualContract.typography.fonts from its stylesheetUrl (start_ui_design gives the <link> tags), or the page shows a fallback face."
-  ],
-  "structure": {
-    "schema": "webstylebook.structure.v1",
-    "styleId": "brutalist-grid",
-    "resourceUri": "webstylebook://styles/brutalist-grid",
-    "signatureMoves": [
-      "brutalist-stretched-name-photo-feature",
-      "brutalist-year-bars-share-blocks",
-      "brutalist-ruled-filter-listing"
-    ]
-  }
+  ]
 }

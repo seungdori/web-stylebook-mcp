@@ -13,7 +13,6 @@
       "structure": {
         "findings": 0,
         "shapes": 0,
-        "styleBans": 0,
         "mustHavesMissing": [],
         "mustHavesMisplaced": [],
         "patterns": {}
@@ -76,7 +75,6 @@
       "structure": {
         "findings": 0,
         "shapes": 0,
-        "styleBans": 0,
         "mustHavesMissing": [],
         "mustHavesMisplaced": [],
         "patterns": {}
@@ -139,7 +137,6 @@
       "structure": {
         "findings": 0,
         "shapes": 0,
-        "styleBans": 0,
         "mustHavesMissing": [],
         "mustHavesMisplaced": [],
         "patterns": {}
@@ -202,7 +199,6 @@
       "structure": {
         "findings": 3,
         "shapes": 0,
-        "styleBans": 0,
         "mustHavesMissing": [],
         "mustHavesMisplaced": [
           "price",
@@ -273,7 +269,6 @@
       "structure": {
         "findings": 0,
         "shapes": 0,
-        "styleBans": 0,
         "mustHavesMissing": [],
         "mustHavesMisplaced": [],
         "patterns": {}
@@ -336,7 +331,6 @@
       "structure": {
         "findings": 0,
         "shapes": 0,
-        "styleBans": 0,
         "mustHavesMissing": [],
         "mustHavesMisplaced": [],
         "patterns": {}
@@ -399,7 +393,6 @@
       "structure": {
         "findings": 0,
         "shapes": 0,
-        "styleBans": 0,
         "mustHavesMissing": [],
         "mustHavesMisplaced": [],
         "patterns": {}
@@ -462,7 +455,6 @@
       "structure": {
         "findings": 0,
         "shapes": 0,
-        "styleBans": 0,
         "mustHavesMissing": [],
         "mustHavesMisplaced": [],
         "patterns": {}
@@ -525,7 +517,6 @@
       "structure": {
         "findings": 0,
         "shapes": 0,
-        "styleBans": 0,
         "mustHavesMissing": [],
         "mustHavesMisplaced": [],
         "patterns": {}
@@ -588,7 +579,6 @@
       "structure": {
         "findings": 0,
         "shapes": 0,
-        "styleBans": 0,
         "mustHavesMissing": [],
         "mustHavesMisplaced": [],
         "patterns": {}
@@ -651,7 +641,6 @@
       "structure": {
         "findings": 0,
         "shapes": 0,
-        "styleBans": 0,
         "mustHavesMissing": [],
         "mustHavesMisplaced": [],
         "patterns": {}
@@ -714,7 +703,6 @@
       "structure": {
         "findings": 0,
         "shapes": 0,
-        "styleBans": 0,
         "mustHavesMissing": [],
         "mustHavesMisplaced": [],
         "patterns": {}
@@ -777,7 +765,6 @@
       "structure": {
         "findings": 0,
         "shapes": 0,
-        "styleBans": 0,
         "mustHavesMissing": [],
         "mustHavesMisplaced": [],
         "patterns": {}
@@ -842,7 +829,6 @@
       "structure": {
         "findings": 0,
         "shapes": 0,
-        "styleBans": 0,
         "mustHavesMissing": [],
         "mustHavesMisplaced": [],
         "patterns": {}
@@ -905,7 +891,6 @@
       "structure": {
         "findings": 0,
         "shapes": 0,
-        "styleBans": 0,
         "mustHavesMissing": [],
         "mustHavesMisplaced": [],
         "patterns": {}
@@ -968,7 +953,6 @@
       "structure": {
         "findings": 0,
         "shapes": 0,
-        "styleBans": 0,
         "mustHavesMissing": [],
         "mustHavesMisplaced": [],
         "patterns": {}
@@ -1031,7 +1015,6 @@
       "structure": {
         "findings": 0,
         "shapes": 0,
-        "styleBans": 0,
         "mustHavesMissing": [],
         "mustHavesMisplaced": [],
         "patterns": {}
@@ -1092,7 +1075,6 @@
       "structure": {
         "findings": 0,
         "shapes": 0,
-        "styleBans": 0,
         "mustHavesMissing": [],
         "mustHavesMisplaced": [],
         "patterns": {}
@@ -1153,7 +1135,6 @@
       "structure": {
         "findings": 0,
         "shapes": 0,
-        "styleBans": 0,
         "mustHavesMissing": [],
         "mustHavesMisplaced": [],
         "patterns": {}
@@ -1214,7 +1195,6 @@
       "structure": {
         "findings": 0,
         "shapes": 0,
-        "styleBans": 0,
         "mustHavesMissing": [],
         "mustHavesMisplaced": [],
         "patterns": {}
@@ -1275,7 +1255,6 @@
       "structure": {
         "findings": 0,
         "shapes": 0,
-        "styleBans": 0,
         "mustHavesMissing": [],
         "mustHavesMisplaced": [],
         "patterns": {}
@@ -1336,7 +1315,6 @@
       "structure": {
         "findings": 0,
         "shapes": 0,
-        "styleBans": 0,
         "mustHavesMissing": [],
         "mustHavesMisplaced": [],
         "patterns": {}
@@ -1397,7 +1375,6 @@
       "structure": {
         "findings": 0,
         "shapes": 0,
-        "styleBans": 0,
         "mustHavesMissing": [],
         "mustHavesMisplaced": [],
         "patterns": {}
@@ -1458,7 +1435,6 @@
       "structure": {
         "findings": 0,
         "shapes": 0,
-        "styleBans": 0,
         "mustHavesMissing": [],
         "mustHavesMisplaced": [],
         "patterns": {}
@@ -1519,7 +1495,6 @@
       "structure": {
         "findings": 0,
         "shapes": 0,
-        "styleBans": 0,
         "mustHavesMissing": [],
         "mustHavesMisplaced": [],
         "patterns": {}
@@ -1580,7 +1555,6 @@
       "structure": {
         "findings": 0,
         "shapes": 0,
-        "styleBans": 0,
         "mustHavesMissing": [],
         "mustHavesMisplaced": [],
         "patterns": {}
@@ -1642,9 +1616,8 @@
         "styleId": "quiet-utility"
       },
       "structure": {
-        "findings": 9,
-        "shapes": 0,
-        "styleBans": 9,
+        "findings": 7,
+        "shapes": 7,
         "mustHavesMissing": [],
         "mustHavesMisplaced": [],
         "patterns": {
@@ -1653,8 +1626,6 @@
           "generic-saas-skeleton": 1,
           "icon-feature-grid": 1,
           "logo-strip": 1,
-          "quiet-utility/corner-radius": 10,
-          "quiet-utility/shadow-blur": 4,
           "testimonial-carousel": 1,
           "trusted-by-band": 1
         }
@@ -1713,7 +1684,7 @@
         "freeStart": false,
         "emDashes": 1
       },
-      "flags": 13
+      "flags": 11
     },
     {
       "id": "page-structure/gradient-blob-hero",
@@ -1724,7 +1695,6 @@
       "structure": {
         "findings": 1,
         "shapes": 1,
-        "styleBans": 0,
         "mustHavesMissing": [],
         "mustHavesMisplaced": [],
         "patterns": {
@@ -1789,7 +1759,6 @@
       "structure": {
         "findings": 1,
         "shapes": 1,
-        "styleBans": 0,
         "mustHavesMissing": [],
         "mustHavesMisplaced": [],
         "patterns": {
@@ -1852,7 +1821,6 @@
       "structure": {
         "findings": 1,
         "shapes": 1,
-        "styleBans": 0,
         "mustHavesMissing": [],
         "mustHavesMisplaced": [],
         "patterns": {
@@ -1915,7 +1883,6 @@
       "structure": {
         "findings": 4,
         "shapes": 4,
-        "styleBans": 0,
         "mustHavesMissing": [],
         "mustHavesMisplaced": [],
         "patterns": {
@@ -1985,7 +1952,6 @@
       "structure": {
         "findings": 1,
         "shapes": 1,
-        "styleBans": 0,
         "mustHavesMissing": [],
         "mustHavesMisplaced": [],
         "patterns": {
@@ -2049,7 +2015,6 @@
       "structure": {
         "findings": 0,
         "shapes": 0,
-        "styleBans": 0,
         "mustHavesMissing": [],
         "mustHavesMisplaced": [],
         "patterns": {}
@@ -2114,7 +2079,6 @@
       "structure": {
         "findings": 1,
         "shapes": 1,
-        "styleBans": 0,
         "mustHavesMissing": [],
         "mustHavesMisplaced": [],
         "patterns": {
@@ -2181,7 +2145,6 @@
       "structure": {
         "findings": 1,
         "shapes": 1,
-        "styleBans": 0,
         "mustHavesMissing": [],
         "mustHavesMisplaced": [],
         "patterns": {
@@ -2244,7 +2207,6 @@
       "structure": {
         "findings": 1,
         "shapes": 1,
-        "styleBans": 0,
         "mustHavesMissing": [],
         "mustHavesMisplaced": [],
         "patterns": {
@@ -2311,7 +2273,6 @@
       "structure": {
         "findings": 1,
         "shapes": 1,
-        "styleBans": 0,
         "mustHavesMissing": [],
         "mustHavesMisplaced": [],
         "patterns": {
@@ -2381,7 +2342,6 @@
       "structure": {
         "findings": 1,
         "shapes": 1,
-        "styleBans": 0,
         "mustHavesMissing": [],
         "mustHavesMisplaced": [],
         "patterns": {
@@ -2455,13 +2415,13 @@
       "auditAfterStart": 0,
       "stockPhotoPages": 4,
       "creditedStockPages": 2,
-      "structureFindings": 25,
-      "shapes": 13,
+      "structureFindings": 23,
+      "shapes": 20,
       "mustHaveGaps": 3,
       "copyFindings": 9,
       "copyClaims": 2,
       "assetIssues": 7,
-      "flags": 41,
+      "flags": 39,
       "displayFonts": 4,
       "displayFontsByRound": {}
     }

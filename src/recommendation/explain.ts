@@ -1,5 +1,6 @@
 import type { CatalogStyle, Lang } from '../types.js';
 import type { ReasonCode, ResolvedContext } from './types.js';
+import { styleRisks } from '../structure/guidance.js';
 
 type Tri = { en: string; ko: string; ja: string };
 const pick = (t: Tri, locale: string): string => (locale === 'ko' ? t.ko : locale === 'ja' ? t.ja : t.en);
@@ -30,6 +31,11 @@ const REASON: Record<ReasonCode, Tri> = {
     ko: '필수 접근성 제약과 충돌합니다.',
     ja: '必須のアクセシビリティ制約と衝突します。',
   },
+  COLOR_MODE_MISMATCH: {
+    en: 'It has no version in a color mode the brief requires.',
+    ko: '요청한 색상 모드(라이트 또는 다크)가 이 스타일에는 없습니다.',
+    ja: '求められたカラーモード(ライトまたはダーク)がこのスタイルにはありません。',
+  },
   DENSITY_MISMATCH: {
     en: 'Density is far from what this product needs.',
     ko: '밀도가 이 제품에 필요한 수준과 크게 다릅니다.',
@@ -58,7 +64,7 @@ export function reasonText(codes: ReasonCode[], _styleId: string, locale: string
 
 export function cautionText(codes: ReasonCode[], style: CatalogStyle, locale: string): string[] {
   const out = codes.map((c) => pick(REASON[c], locale));
-  const risk = style.recommendationFacets.risks[0];
+  const risk = styleRisks(style)[0];
   if (risk) {
     const r: Tri = {
       en: `Watch: ${risk}.`, ko: `주의: ${risk}.`, ja: `注意: ${risk}。`,

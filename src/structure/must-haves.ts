@@ -1,7 +1,7 @@
 import { text } from '../localization.js';
 import type { FacetSource } from '../recommendation/types.js';
 import type { Lang, LocalizedText, ProductType } from '../types.js';
-import type { CriterionDef, StructureJob } from './types.js';
+import type { CriterionDef } from './types.js';
 
 export const MUST_HAVE_SCHEMA = 'webstylebook.must-haves.v1';
 export const MUST_HAVE_RESOURCE_URI = 'webstylebook://structure/must-haves';
@@ -38,8 +38,6 @@ export const MH = {
 
 export interface MustHaveDef {
   id: MustHaveId;
-  /** The structure job it does, so a style's signature move for that job can present it. */
-  job: StructureJob;
   /** content: the opening and the content sections only; page: the site header, navigation, and footer count too. */
   searchIn: 'content' | 'page';
   name: LocalizedText;
@@ -65,7 +63,6 @@ const PERCEIVABLE = 'Rendered (not display:none or hidden), not visually hidden 
 export const MUST_HAVES: readonly MustHaveDef[] = [
   {
     id: 'price',
-    job: 'action',
     searchIn: 'content',
     name: t('Price', '가격', '価格'),
     build: t(
@@ -77,7 +74,6 @@ export const MUST_HAVES: readonly MustHaveDef[] = [
   },
   {
     id: 'variant-choice',
-    job: 'action',
     searchIn: 'content',
     name: t('Variant choice', '옵션 선택', 'バリエーションの選択'),
     build: t(
@@ -89,7 +85,6 @@ export const MUST_HAVES: readonly MustHaveDef[] = [
   },
   {
     id: 'add-to-cart',
-    job: 'action',
     searchIn: 'content',
     name: t('Add to cart', '장바구니 담기', 'カートに追加'),
     build: t(
@@ -101,7 +96,6 @@ export const MUST_HAVES: readonly MustHaveDef[] = [
   },
   {
     id: 'purchase-assurance',
-    job: 'proof',
     searchIn: 'content',
     name: t('Delivery and guarantee details', '배송·보증 안내', '配送と保証の案内'),
     build: t(
@@ -113,7 +107,6 @@ export const MUST_HAVES: readonly MustHaveDef[] = [
   },
   {
     id: 'current-status',
-    job: 'opening',
     searchIn: 'content',
     name: t('Current status', '현재 상태', '現在の状態'),
     build: t(
@@ -125,7 +118,6 @@ export const MUST_HAVES: readonly MustHaveDef[] = [
   },
   {
     id: 'recent-changes',
-    job: 'orientation',
     searchIn: 'content',
     name: t('What changed', '변경 사항', '変更点'),
     build: t(
@@ -137,7 +129,6 @@ export const MUST_HAVES: readonly MustHaveDef[] = [
   },
   {
     id: 'time-range',
-    job: 'orientation',
     searchIn: 'content',
     name: t('Time range', '기간', '期間'),
     build: t(
@@ -149,7 +140,6 @@ export const MUST_HAVES: readonly MustHaveDef[] = [
   },
   {
     id: 'search',
-    job: 'orientation',
     searchIn: 'page',
     name: t('Search', '검색', '検索'),
     build: t(
@@ -161,7 +151,6 @@ export const MUST_HAVES: readonly MustHaveDef[] = [
   },
   {
     id: 'quickstart',
-    job: 'action',
     searchIn: 'page',
     name: t('Quickstart', '빠른 시작', 'クイックスタート'),
     build: t(
@@ -173,7 +162,6 @@ export const MUST_HAVES: readonly MustHaveDef[] = [
   },
   {
     id: 'topic-index',
-    job: 'orientation',
     searchIn: 'content',
     name: t('Topic index', '주제별 목록', 'トピック一覧'),
     build: t(
@@ -185,7 +173,6 @@ export const MUST_HAVES: readonly MustHaveDef[] = [
   },
   {
     id: 'code-sample',
-    job: 'opening',
     searchIn: 'content',
     name: t('Code sample', '코드 예시', 'コード例'),
     build: t(
@@ -197,7 +184,6 @@ export const MUST_HAVES: readonly MustHaveDef[] = [
   },
   {
     id: 'docs-link',
-    job: 'orientation',
     searchIn: 'page',
     name: t('Documentation link', '문서 링크', 'ドキュメントへのリンク'),
     build: t(
@@ -209,7 +195,6 @@ export const MUST_HAVES: readonly MustHaveDef[] = [
   },
   {
     id: 'primary-cta',
-    job: 'action',
     searchIn: 'content',
     name: t('Primary action', '주요 행동', '主要なアクション'),
     build: t(
@@ -221,7 +206,6 @@ export const MUST_HAVES: readonly MustHaveDef[] = [
   },
   {
     id: 'proof',
-    job: 'proof',
     searchIn: 'content',
     name: t('Proof', '근거', '根拠'),
     build: t(
@@ -233,7 +217,6 @@ export const MUST_HAVES: readonly MustHaveDef[] = [
   },
   {
     id: 'composer',
-    job: 'action',
     searchIn: 'content',
     name: t('Message input', '메시지 입력창', 'メッセージ入力欄'),
     build: t(
@@ -245,7 +228,6 @@ export const MUST_HAVES: readonly MustHaveDef[] = [
   },
   {
     id: 'ai-limits',
-    job: 'orientation',
     searchIn: 'page',
     name: t('AI limits note', 'AI 한계 안내', 'AIの限界の案内'),
     build: t(
@@ -257,7 +239,6 @@ export const MUST_HAVES: readonly MustHaveDef[] = [
   },
   {
     id: 'author',
-    job: 'proof',
     searchIn: 'content',
     name: t('Author', '작성자', '著者'),
     build: t(
@@ -269,7 +250,6 @@ export const MUST_HAVES: readonly MustHaveDef[] = [
   },
   {
     id: 'publish-date',
-    job: 'orientation',
     searchIn: 'content',
     name: t('Publication date', '발행일', '公開日'),
     build: t(
@@ -281,7 +261,6 @@ export const MUST_HAVES: readonly MustHaveDef[] = [
   },
   {
     id: 'work-samples',
-    job: 'proof',
     searchIn: 'content',
     name: t('Work samples', '작업 예시', '作品例'),
     build: t(
@@ -293,7 +272,6 @@ export const MUST_HAVES: readonly MustHaveDef[] = [
   },
   {
     id: 'contact',
-    job: 'action',
     searchIn: 'page',
     name: t('Contact', '연락 방법', '連絡先'),
     build: t(
@@ -305,7 +283,6 @@ export const MUST_HAVES: readonly MustHaveDef[] = [
   },
   {
     id: 'privacy-notice',
-    job: 'proof',
     searchIn: 'page',
     name: t('Privacy notice', '개인정보 안내', 'プライバシーの案内'),
     build: t(
@@ -590,7 +567,6 @@ export interface MustHaveView {
   placement: string;
   why: string;
   build: string;
-  job: StructureJob;
 }
 
 /** The must-haves a recommendation returns once, for the resolved product type. */
@@ -605,26 +581,19 @@ export interface ProductMustHaves {
   resourceUri: typeof MUST_HAVE_RESOURCE_URI;
 }
 
-/** How one candidate's archetype places a must-have: its zone and the style's signature moves that do the same job. */
-export interface CandidateMustHave {
-  id: MustHaveId;
-  zone: MustHaveZone;
-  moves: string[];
-}
-
 const ruleText: Record<Lang, { rule: (page: string, type: string) => string; none: (type: string) => string; inferred: string }> = {
   en: {
-    rule: (page, type) => `These are required on the ${page}. The chosen style may restyle them but must not remove them, fold them into decoration, or move them out of their zone, and they come before the archetype's limits on the opening (one action, one short line): every first-screen item goes in the hero. Each candidate's structure.mustHaves names the style's moves that can present them. After building, run audit_page_structure with productType "${type}" to list any that are missing or misplaced.`,
+    rule: (page, type) => `These are required on the ${page}, whatever the style. Give them the style's look, but do not remove them, fold them into decoration, or move them out of their zone: every first-screen item has to be visible before scrolling. After building, run audit_page_structure with productType "${type}" to list any that are missing or misplaced.`,
     none: (type) => `No must-haves are defined for productType "${type}". Pass a specific productType to get the elements that product type requires and where each one goes.`,
     inferred: 'The product type was inferred from the brief; pass productType explicitly if it is wrong.',
   },
   ko: {
-    rule: (page, type) => `${page}에 꼭 있어야 하는 요소입니다. 고른 스타일은 이 요소의 모양을 바꿀 수 있지만, 빼거나 장식에 묻거나 정해진 위치 밖으로 옮기면 안 됩니다. 이 요소는 첫 화면에 대한 아키타입의 제한(행동 하나, 짧은 문장 하나)보다 우선합니다. 첫 화면 항목은 모두 히어로에 넣으세요. 후보마다 structure.mustHaves가 이 요소를 보여 줄 스타일 무브를 알려 줍니다. 빌드한 뒤 productType "${type}"으로 audit_page_structure를 실행해 빠졌거나 위치가 틀린 요소를 확인하세요.`,
+    rule: (page, type) => `어떤 스타일을 고르든 ${page}에 꼭 있어야 하는 요소입니다. 모양은 스타일에 맞게 바꾸되, 빼거나 장식에 묻거나 정해진 위치 밖으로 옮기지 마세요. 첫 화면 항목은 모두 스크롤하기 전에 보여야 합니다. 빌드한 뒤 productType "${type}"으로 audit_page_structure를 실행해 빠졌거나 위치가 틀린 요소를 확인하세요.`,
     none: (type) => `productType "${type}"에는 정의된 필수 요소가 없습니다. 구체적인 productType을 넘기면 그 제품 유형에 필요한 요소와 각 요소의 위치를 받을 수 있습니다.`,
     inferred: '제품 유형은 설명에서 추론했습니다. 틀렸다면 productType을 직접 넘기세요.',
   },
   ja: {
-    rule: (page, type) => `${page}に必ず必要な要素です。選んだスタイルは見た目を変えてかまいませんが、削除したり、装飾に埋めたり、決められた位置の外へ移したりしてはいけません。これらの要素は、冒頭に関するアーキタイプの制限(アクション一つ、短い一文)より優先します。ファーストビューの項目はすべてヒーローに入れてください。各候補のstructure.mustHavesが、これらを見せるスタイルのムーブを示します。ビルド後、productType "${type}"でaudit_page_structureを実行し、欠けている要素や位置が違う要素を確認してください。`,
+    rule: (page, type) => `どのスタイルを選んでも、${page}に必ず必要な要素です。見た目はスタイルに合わせて変えてかまいませんが、削除したり、装飾に埋めたり、決められた位置の外へ移したりしないでください。ファーストビューの項目は、すべてスクロールする前に見える必要があります。ビルド後、productType "${type}"でaudit_page_structureを実行し、欠けている要素や位置が違う要素を確認してください。`,
     none: (type) => `productType "${type}"には必須要素が定義されていません。具体的なproductTypeを渡すと、その製品タイプに必要な要素と各要素の位置が返ります。`,
     inferred: '製品タイプは説明から推定しました。違う場合はproductTypeを明示してください。',
   },
@@ -639,7 +608,6 @@ export function mustHaveView(id: MustHaveId, zone: MustHaveZone, why: LocalizedT
     placement: text(ZONE_TEXT[zone], locale),
     why: text(why, locale),
     build: text(def.build, locale),
-    job: def.job,
   };
 }
 
@@ -658,18 +626,6 @@ export function productMustHaves(productType: ProductType, source: FacetSource, 
       : wording.none(productType),
     resourceUri: MUST_HAVE_RESOURCE_URI,
   };
-}
-
-/** The style's moves whose jobs include the must-have's job, in guide order. */
-export function placingMoves(moves: ReadonlyArray<{ id: string; jobs: readonly StructureJob[] }>, id: MustHaveId): string[] {
-  const job = mustHaveDef(id).job;
-  return moves.filter((move) => move.jobs.includes(job)).map((move) => move.id);
-}
-
-export function candidateMustHaves(
-  productType: ProductType, moves: ReadonlyArray<{ id: string; jobs: readonly StructureJob[] }>,
-): CandidateMustHave[] {
-  return (productMustHaveDef(productType)?.items ?? []).map((item) => ({ id: item.id, zone: item.zone, moves: placingMoves(moves, item.id) }));
 }
 
 export interface MustHaveCatalog {

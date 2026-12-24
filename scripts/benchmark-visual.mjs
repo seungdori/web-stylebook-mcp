@@ -24,7 +24,9 @@ for (const style of repo.allStyles()) for (const locale of ['en', 'ko', 'ja']) {
   if (bytes > maximum.bytes) maximum = { bytes, styleId: style.id, locale };
 }
 // start_ui_design: the whole MCP tool result (text fallback and structuredContent), for every style, page role, locale
-// and product type, plus every page role, locale and product type with the top-ranked style.
+// and product type, plus every page role, locale and product type with the top-ranked style. The second brief is a real
+// one that names tones, a page and color modes, so inferred facets add their assumptions to the result.
+const START_BRIEFS = ['A page', '차분하고 전문적인 온라인 매거진 구독 상품 상세 페이지. 다크 모드와 라이트 모드 지원'];
 const { startUiDesign, renderStartUiDesign, START_UI_DESIGN_BUDGET_BYTES } = await import('../dist/start/start-ui-design.js');
 const { ok } = await import('../dist/protocol/result.js');
 const { PAGE_ROLES } = await import('../dist/recommendation/page-roles.js');
@@ -33,8 +35,8 @@ let startMaximum = { bytes: 0, styleId: '', pageRole: '', locale: '', productTyp
 let startCalls = 0;
 const startBegan = performance.now();
 for (const styleId of [undefined, ...repo.allStyles().map((style) => style.id)]) {
-  for (const pageRole of [undefined, ...PAGE_ROLES]) for (const locale of ['en', 'ko', 'ja']) for (const productType of PRODUCT_TYPES) {
-    const result = startUiDesign({ productDescription: 'A page', productType, locale, ...(pageRole ? { pageRole } : {}), ...(styleId ? { styleId } : {}) }, repo);
+  for (const productDescription of START_BRIEFS) for (const pageRole of [undefined, ...PAGE_ROLES]) for (const locale of ['en', 'ko', 'ja']) for (const productType of PRODUCT_TYPES) {
+    const result = startUiDesign({ productDescription, productType, locale, ...(pageRole ? { pageRole } : {}), ...(styleId ? { styleId } : {}) }, repo);
     const bytes = Buffer.byteLength(JSON.stringify(ok(result, renderStartUiDesign(result))));
     startCalls++;
     if (bytes > startMaximum.bytes) startMaximum = { bytes, styleId: result.style.styleId, pageRole: pageRole ?? '', locale, productType };

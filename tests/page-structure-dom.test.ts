@@ -4,7 +4,7 @@ import { decodeEntities, parseHtml, selectorPath, textContent, wordCount } from 
 import { buildPage, isCentered } from '../src/structure/dom/page.js';
 import { matchesComplex, parseSelector } from '../src/structure/dom/selector.js';
 import { tailwindDeclarations } from '../src/structure/dom/tailwind.js';
-import { lengthPx, parseColor, parseShadows, toHsl } from '../src/structure/dom/values.js';
+import { lengthPx, parseColor, toHsl } from '../src/structure/dom/values.js';
 
 const ctx = { viewportWidth: 1440, viewportHeight: 900 };
 const find = (html: ReturnType<typeof parseHtml>, predicate: (tag: string, cls: readonly string[]) => boolean) =>
@@ -109,15 +109,11 @@ describe('values', () => {
     expect(parseColor('rebeccapurple-ish')).toBeNull();
   });
 
-  it('evaluates lengths and shadows', () => {
+  it('evaluates lengths', () => {
     expect(lengthPx('1.5rem', ctx)).toBe(24);
     expect(lengthPx('clamp(2rem, 5vw, 4.5rem)', ctx)).toBe(72);
     expect(lengthPx('calc(100vw - 40px)', ctx)).toBe(1400);
     expect(lengthPx('50%', ctx)).toBeNull();
-    expect(parseShadows('0 20px 80px rgba(0,0,0,.4), inset 0 1px 0 #fff', ctx)).toEqual([
-      { inset: false, x: 0, y: 20, blur: 80, spread: 0, color: { r: 0, g: 0, b: 0, a: 0.4 } },
-      { inset: true, x: 0, y: 1, blur: 0, spread: 0, color: { r: 255, g: 255, b: 255, a: 1 } },
-    ]);
   });
 });
 

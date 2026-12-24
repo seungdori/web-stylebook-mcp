@@ -5,8 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { CatalogRepository } from '../src/catalog/repository.js';
 import { auditPageStructure } from '../src/structure/audit.js';
 import { structureManifest } from '../src/structure/guidance.js';
-import { STRUCTURE_GUIDES } from '../src/structure/guides/index.js';
-import { STYLE_RULE_IDS } from '../src/structure/types.js';
+import { GUIDES } from '../src/structure/guides/index.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const repo = CatalogRepository.load();
@@ -22,9 +21,9 @@ function shownBlock(file: string, marker: string) {
 }
 
 describe.each([
-  { file: 'docs/reference.md', marker: '// ← structure audit (trimmed)', locale: 'en' as const, counts: /\*\*Structure:\*\* (\d+) layout archetypes · (\d+) signature moves · (\d+) banned generic patterns · (\d+) style-specific bans from (\d+) detectors/ },
-  { file: 'docs/reference.ko.md', marker: '// ← 구조 감사 결과 (일부)', locale: 'ko' as const, counts: /\*\*구조:\*\* 레이아웃 아키타입 (\d+) · 시그니처 무브 (\d+) · 일반 금지 패턴 (\d+) · 탐지기 (\d+)종으로 만든 스타일 전용 금지 항목 (\d+)/ },
-  { file: 'docs/reference.ja.md', marker: '// ← 構造監査の結果 (一部)', locale: 'ja' as const, counts: /\*\*構造:\*\* レイアウトアーキタイプ (\d+) · シグネチャームーブ (\d+) · 汎用禁止パターン (\d+) · 検出器 (\d+) 種によるスタイル固有の禁止項目 (\d+)/ },
+  { file: 'docs/reference.md', marker: '// ← structure audit (trimmed)', locale: 'en' as const, counts: /\*\*Looks and page audit:\*\* (\d+) looks · (\d+) moods · (\d+) generic page patterns/ },
+  { file: 'docs/reference.ko.md', marker: '// ← 구조 감사 결과 (일부)', locale: 'ko' as const, counts: /\*\*스타일의 모습과 페이지 감사:\*\* 스타일 (\d+) · 느낌 (\d+) · 흔한 페이지 패턴 (\d+)/ },
+  { file: 'docs/reference.ja.md', marker: '// ← 構造監査の結果 (一部)', locale: 'ja' as const, counts: /\*\*スタイルの見た目とページ監査:\*\* スタイル (\d+) · 雰囲気 (\d+) · よくあるページパターン (\d+)/ },
 ])('$file structure example', ({ file, marker, locale, counts }) => {
   it('is the real audit_page_structure output for the fixture page', () => {
     const { shown, others } = shownBlock(file, marker);
@@ -36,16 +35,8 @@ describe.each([
       for (const key of ['name', 'severity', 'locations', 'observed'] as const) {
         if (key in item) expect(item[key], `${item.patternId}.${key}`).toEqual(actual[key]);
       }
-      if (item.replaceWith.instruction) expect(item.replaceWith.instruction).toBe(actual.replaceWith.instruction);
-      if (item.replaceWith.moves) expect(item.replaceWith.moves).toEqual(actual.replaceWith.moves);
-      if (item.replaceWith.archetype) expect(item.replaceWith.archetype).toBe(actual.replaceWith.archetype);
+      if (item.fix) expect(item.fix).toBe(actual.fix);
     }
-    for (const [id, move] of Object.entries(shown.replacements.moves as Record<string, { name: string; purpose: string; build: string }>)) {
-      const actual = real.replacements.moves[id]!;
-      expect({ name: move.name, purpose: move.purpose }, id).toEqual({ name: actual.name, purpose: actual.purpose });
-      expect(actual.build.startsWith(move.build.replace(/\s*…$/, '')), id).toBe(true);
-    }
-    if (shown.replacements.sectionOrder) expect(shown.replacements.sectionOrder).toEqual(real.replacements.sectionOrder);
     const shownIds = shown.findings.map((item: { patternId: string }) => item.patternId);
     expect([...shownIds, ...others].sort()).toEqual(real.findings.map((finding) => finding.patternId).sort());
   });
@@ -56,10 +47,8 @@ describe.each([
     expect(match, `${file} structure counts line`).not.toBeNull();
     const summary = structureManifest(repo);
     const numbers = match!.slice(1).map(Number);
-    const expected = locale === 'en'
-      ? [summary.styles, summary.signatureMoves, summary.globalBannedPatterns, summary.styleBans, STYLE_RULE_IDS.length]
-      : [summary.styles, summary.signatureMoves, summary.globalBannedPatterns, STYLE_RULE_IDS.length, summary.styleBans];
+    const expected = [summary.styles, summary.moods, summary.globalBannedPatterns];
     expect(numbers).toEqual(expected);
-    expect(summary.styles).toBe(STRUCTURE_GUIDES.length);
+    expect(summary.styles).toBe(GUIDES.length);
   });
 });

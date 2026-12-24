@@ -46,7 +46,38 @@ function resolveOverrides(input: ComposeDesignTokensInput): VisualOverrides {
   return overrides;
 }
 
-export function composeContractTokens(input: ComposeDesignTokensInput, repo: CatalogRepository): TokenSetResult {
+const SOURCE_NOTE = 'Values resolve from the pinned website contract, locale adjustments, then validated overrides; no palette-position or family inference is used.';
+const COMPANION_NOTE = 'visualContract is the complete companion for component color pairs, font provenance, responsive roles, usage, field origins and accepted repairs. tokens contains compatibility aliases.';
+const fontNote = (where: string) => `Contrast repair proposals are inert until supplied in acceptedRepairs. Identity accents remain unchanged. Font files are not bundled or loaded by MCP: load each external family in ${where} from its stylesheetUrl (start_ui_design gives the <link> tags), or the page shows a fallback face.`;
+
+/** The values of a contract, without its record of the website's own page: which parts to preserve there, and where each value was read. */
+export function valuesOnly(contract: ResolvedVisualContract): ResolvedVisualContract {
+  return { ...contract, usage: { preserve: [], adapt: [], verify: [] }, provenance: { ...contract.provenance, notes: [] }, origins: {} };
+}
+
+/**
+ * The answer for a call that did not name a contract. The token file already holds every value, so what is left to say is
+ * which fonts to load; the companion was 24 KB of the 42 KB answer, most of it about the style's page on the website.
+ */
+export function withoutCompanion<R extends TokenSetResult>(result: R): R {
+  if (!result.visualContract) return result;
+  const { visualContract, ...rest } = result;
+  const specs = 'light' in visualContract ? [visualContract.light, visualContract.dark] : [visualContract];
+  const fonts = [...new Map(specs.flatMap((spec) => spec.typography.fonts).map((font) => [font.family, font])).values()];
+  return {
+    ...rest,
+    // JSON has no token file of its own: the contract is the file.
+    ...(result.format === 'json' ? { visualContract } : {}),
+    fonts,
+    notes: result.notes.flatMap((note) => (note === COMPANION_NOTE ? ['Pass contract.schema to get the complete visual contract with component color pairs, usage and the origin of each value.']
+      : note === fontNote('visualContract.typography.fonts') ? [fontNote('fonts')] : [note])),
+  } as R;
+}
+
+/** What a caller hands on of a resolved contract. The website's parity check calls without one and gets it exactly. */
+export type ServeContract = (contract: ResolvedVisualContract) => ResolvedVisualContract;
+
+export function composeContractTokens(input: ComposeDesignTokensInput, repo: CatalogRepository, serve: ServeContract = (contract) => contract): TokenSetResult {
   if (input.contract?.schema !== VISUAL_SCHEMA) throw new TokenError(`Unsupported visual contract schema '${input.contract?.schema}'; use '${VISUAL_SCHEMA}'`);
   if (!repo.getStyle(input.primaryStyleId)) throw new TokenError(`unknown style '${input.primaryStyleId}'`);
   if (input.secondaryStyleId !== undefined) throw new TokenError('secondaryStyleId is a legacy accent-only overlay; contract requests must send explicit colors, typography or spacing in overrides');
@@ -54,11 +85,17 @@ export function composeContractTokens(input: ComposeDesignTokensInput, repo: Cat
   const metadata = repo.visualContractMetadata;
   if (input.contract.contentHash !== undefined && input.contract.contentHash !== metadata.contentHash) throw new TokenError(`Visual library hash '${input.contract.contentHash}' is not bundled; installed hash is '${metadata.contentHash}'`);
   const overrides = resolveOverrides(input);
-  const selected = (mode?: 'light' | 'dark') => repo.getVisualContract(input.primaryStyleId, {
-    ...(mode !== undefined ? { mode } : {}), contentLocale: input.locale ?? 'en', overrides,
-    ...(input.acceptedRepairs !== undefined ? { acceptedRepairs: input.acceptedRepairs } : {}),
-    ...(input.contract?.revision !== undefined ? { revision: input.contract.revision } : {}),
-  });
+  const selected = (mode?: 'light' | 'dark') => {
+    // A mood is light or dark by its own ground, so its colors need no mode that the website has.
+    const colors = mode && input.modeColors?.[mode];
+    const website = mode !== undefined && (!colors || repo.visualContracts.authored(input.primaryStyleId).modes[mode]) ? { mode } : {};
+    const contract = repo.getVisualContract(input.primaryStyleId, {
+      ...website, contentLocale: input.locale ?? 'en', overrides: colors ? { ...overrides, colors } : overrides,
+      ...(input.acceptedRepairs !== undefined ? { acceptedRepairs: input.acceptedRepairs } : {}),
+      ...(input.contract?.revision !== undefined ? { revision: input.contract.revision } : {}),
+    });
+    return serve(colors ? { ...contract, mode } : contract);
+  };
   const both = input.colorMode === 'both';
   const visual = input.colorMode === 'both' ? { light: selected('light'), dark: selected('dark') } : selected(input.colorMode);
   const specs = 'light' in visual ? [visual.light, visual.dark] : [visual];
@@ -83,11 +120,7 @@ export function composeContractTokens(input: ComposeDesignTokensInput, repo: Cat
   }
   return {
     primaryStyleId: input.primaryStyleId, format: input.format, colorMode, tokens, ...(rendered !== undefined ? { rendered } : {}), warnings,
-    notes: [
-      'Values resolve from the pinned website contract, locale adjustments, then validated overrides; no palette-position or family inference is used.',
-      'visualContract is the complete companion for component color pairs, font provenance, responsive roles, usage, field origins and accepted repairs. tokens contains compatibility aliases.',
-      'Contrast repair proposals are inert until supplied in acceptedRepairs. Identity accents remain unchanged. Font files are not bundled or loaded by MCP: load each external family in visualContract.typography.fonts from its stylesheetUrl (start_ui_design gives the <link> tags), or the page shows a fallback face.',
-    ],
+    notes: [SOURCE_NOTE, COMPANION_NOTE, fontNote('visualContract.typography.fonts')],
     contract: metadata,
     visualContract: visual,
     repairProposals: 'light' in visual ? { light: proposeContrastRepairs(visual.light), dark: proposeContrastRepairs(visual.dark) } : proposeContrastRepairs(visual),

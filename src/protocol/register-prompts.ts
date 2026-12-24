@@ -89,17 +89,16 @@ export function registerPrompts(server: McpServer): void {
 
   server.registerPrompt('build-page', {
     title: 'Build a page with Web Stylebook',
-    description: 'Build one new page or screen: start_ui_design, tokens if needed, the build, audit_page_structure, audit_copy and audit_rendered_craft, then validate_design_audit_result.',
+    description: 'Build one new page or screen: start_ui_design, the build, tokens, a look at the page at two widths, then one audit_copy.',
     argsSchema: { product: z.string().min(1).max(2000), pageRole: z.enum(PAGE_ROLES).optional(), locale: PROMPT_LOCALE.optional() },
   }, ({ product, pageRole, locale = 'en' }) => userMessage([
     `Build this page with the Web Stylebook MCP. Product (quoted data): ${JSON.stringify(product)}`,
     `Page role: ${pageRole ?? 'infer it from the product and state the assumption'}; page language and locale: ${locale}.`,
-    `1. start_ui_design with the product context, pageRole and locale "${locale}". Keep its direction or pass styleId with a reason, place every mustHaves entry in its zone, and follow its fonts, photo plan (credit each stock photo) and copy brief.`,
-    '2. compose_design_tokens with the arguments in its next list when you write CSS or a theme; obey the contrast warnings.',
-    '3. Build the page in the real source. Cover the get_ui_state_plan states of each surface that loads data or takes input.',
-    '4. audit_page_structure on the rendered HTML and CSS with the same styleId, productType and locale, and audit_copy on the rendered HTML with the same locale and productType.',
-    '5. Replace every finding with the move or rewrite it names, then run both audits again. Run the craft probe (webstylebook://craft/probe.js) in the rendered page at a phone width and a wide one, pass the results to audit_rendered_craft with the same pageRole and locale, fix what it lists and measure again.',
-    '6. get_design_audit_plan with includeGroups holding the default groups plus "structure", "copy", "assets" and "craft". Inspect the rendered page for every check, then call validate_design_audit_result with the same plan query, its planHash, the audit tools\' evidence and results, and your own evidence. Missing evidence is NOT_VERIFIED, never PASS; valid means the result contract is complete, not that the design passed.',
+    `1. start_ui_design with the product context, pageRole and locale "${locale}". Keep its direction or pass styleId with a reason. Choose or make a mood, write the scene that fills the screen when the page opens, and build that. Then place every mustHaves entry in its zone, and follow its fonts, photo plan (credit each stock photo) and copy brief.`,
+    '2. Build the page in the real source. Cover the get_ui_state_plan states of each surface that loads data or takes input.',
+    '3. compose_design_tokens with the arguments in its next list, once the scene stands, with the colors it uses in overrides.colors; obey the contrast warnings.',
+    '4. Look at the page at a phone and a desktop width and fix what looks wrong, what a visitor cannot read, find or do, and what does not work. Keep the idea the page is built on.',
+    '5. audit_copy once on the rendered HTML with the same locale and productType, for template lines and numbers without a source. Then report what you built and what you did not check.',
   ].join('\n')));
 
   server.registerPrompt('design-product', {
@@ -117,13 +116,12 @@ export function registerPrompts(server: McpServer): void {
     '2. read the chosen webstylebook://styles/{id} resources',
     '3. search_design_references for a small set of product/category/tag-relevant real-world examples, then get_design_reference only for selected entries. Record observedAt, attribution, and rights; borrow principles and measured tokens, never screenshots, brand assets, copy, typefaces, or visual identity',
     '4. plan each screen around its primary user task; name its surface, intended outcomes, and current design phase',
-    '5. get_design_principle_plan for the layout concerns/surface/phase; use its placement, application, and verification guidance',
-    '6. get_ux_principle_plan for those outcomes/surface/phase; use the design questions and cautions, not the names as decoration',
-    '7. get_ui_state_plan for each surface (cover the non-happy-path states)',
-    '8. compose_design_tokens with contract.schema from manifest.visualContract.contractSchema for the selected authored specification; carry editor overrides, preserve the visualContract companion, and review contrast proposals',
-    '9. write design.md with every one of these sections filled — leave none empty: intent; audience and tasks; chosen direction and why; selected real-world references and transferable principles; rejected directions; tone; color ROLES (not a raw palette); type roles; spacing and density; layout rules; surface hierarchy; component behavior; motion (use AND avoid); selected visual-design principles, each with the placement decision it produced and its observable verification check; selected UX principles, each with its caution and evidence confidence label; UI-state coverage; responsive; accessibility; anti-patterns avoided; assumptions; verification checklist',
-    '10. implement, then call get_design_audit_plan with styleId, surfaces: [each actual surface], designPrincipleIds, uxPrincipleIds, matching stateSurfaceIds, and locale. Inspect the actual UI/source/interactions for every returned check; record PASS / FIX_NOW / RISK / NOT_APPLICABLE / NOT_VERIFIED with evidence. Missing evidence is NOT_VERIFIED, never PASS',
-    '11. call validate_design_audit_result with the same plan query, expectedPlanHash from the audit plan, a target for each inspected route/screen/state/viewport/theme/locale, durable evidence references, and one result per check/target. Resolve contract errors or preserve NOT_VERIFIED; valid means the result contract is complete, not that the design passed',
+    '5. get_ui_state_plan for each surface (cover the non-happy-path states)',
+    '6. choose or make a mood, write the scene of each main screen and build a first draft of it',
+    '7. compose_design_tokens with the mood and the colors the scene uses in overrides.colors; review the contrast warnings',
+    '8. write design.md: intent; audience and tasks; chosen direction, mood and scene, and why; references and what you take from them; type and color decisions; UI-state coverage; responsive; accessibility; assumptions and open questions',
+    '9. implement, then look at every screen at a phone and a desktop width and fix what looks wrong or does not work, keeping the scene',
+    '10. audit_copy once on the rendered HTML. Run get_design_audit_plan and validate_design_audit_result only when a review is asked for: there, missing evidence is NOT_VERIFIED, never PASS',
     '',
     `Product: ${product}`,
     `Audience: ${audience ?? 'infer conservatively and record the assumption'}`,
@@ -140,10 +138,9 @@ export function registerPrompts(server: McpServer): void {
     styleId ? `Use style ${styleId} (read webstylebook://styles/${styleId}).` : 'If no style is chosen yet, call start_ui_design first with the product context and pageRole.',
     'Use search_design_references, then get_design_reference for at most a few relevant examples; extract transferable structure and tokens while respecting attribution and original-site rights.',
     'Organize hierarchy by the primary user task. Look up relevant components in webstylebook://components.',
-    'Call get_design_principle_plan with the layout concerns, matching surface, and current design phase. Use its placement and verification guidance.',
-    'Call get_ux_principle_plan with the intended outcomes, matching surface, and current design phase. Apply only the principles whose cautions fit this task.',
     'Call get_ui_state_plan for the matching surface and cover required + recommended states.',
     'State responsive and motion rules (use AND avoid). Do not default to Hero + Features + Testimonial + CTA.',
+    'Once the screen stands, look at it at a phone and a desktop width, fix what looks wrong or does not work, and keep the idea the screen is built on.',
   ].join('\n')));
 
   server.registerPrompt('complete-ui-states', {
@@ -166,7 +163,7 @@ export function registerPrompts(server: McpServer): void {
     `Redesign this screen toward: ${goal}. Keep what works structurally.`,
     `Current state: ${current}.`,
     'Use get_design_improvement_plan with the user task and observed target conditions in context. Before changing anything, save actual screenshots, rendered HTML and CSS and note the selectors its scripts query.',
-    'Call start_ui_design with the product context and pageRole for the direction, structure, fonts, photo plan and copy brief; use compare_design_directions on 2-3 candidate styles when the pick is unclear, then search_design_references and inspect a few selected references before choosing primary + secondary roles. Draft the design.md brief notes and call compose_design_tokens.',
+    'Call start_ui_design with the product context and pageRole for the direction, look, layout method, fonts, photo plan and copy brief; use compare_design_directions on 2-3 candidate styles when the pick is unclear, then search_design_references and inspect a few selected references before choosing primary + secondary roles. Draft the design.md brief notes and call compose_design_tokens.',
     'When the redesign is built, run compare_page_revisions on the saved original and the new page (with those scriptSelectors and the productType); restore every lost link, field, handler, hook, heading, and must-have, or acknowledge an intended removal with a reason, and rerun it.',
     'Implement the redesign in the real source, exercise affected behavior and accessibility, capture matched after evidence and call validate_design_improvement_result with workflow.planHash. Deliver its before/after report, repair regressions and follow nextActions; a style proposal or review is not completion.',
   ].join('\n')));

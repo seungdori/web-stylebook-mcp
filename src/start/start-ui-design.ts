@@ -2,27 +2,30 @@ import type { CatalogRepository } from '../catalog/repository.js';
 import type { Lang, ProductType } from '../types.js';
 import { text } from '../localization.js';
 import { recommendDesignDirection } from '../recommendation/index.js';
+import { fnv1a, unstatedFields } from '../recommendation/scoring.js';
 import { normalizeContext } from '../recommendation/normalize-context.js';
-import { PAGE_ROLE_PROFILES, type PageRole } from '../recommendation/page-roles.js';
+import { PAGE_KIND_OF, type PageRole } from '../recommendation/page-roles.js';
 import type { ProductContext, ResolvedContext } from '../recommendation/types.js';
-import { styleStructure } from '../structure/guidance.js';
-import { productMustHaves } from '../structure/must-haves.js';
+import { MOOD_NOTE, groundMode, styleGuideView, styleMoods } from '../structure/guidance.js';
+import { LAYOUT_FOR_KIND, LAYOUT_RULE } from '../structure/layout.js';
+import type { StyleMood } from '../structure/types.js';
+import { MUST_HAVE_CONDITIONS, productMustHaves, type MustHaveId } from '../structure/must-haves.js';
 import { FONT_SCRIPT_COVERAGE } from '../visual-canonical/fontSources.js';
 import { TYPE_PAIRINGS } from '../typography/pairings.js';
-import { PRECONNECT, TYPE_PAIRINGS_URI, catalogFonts, firstFamily, loadingCode } from '../typography/loading.js';
-import { NEW_UI_WORKFLOW_URI } from '../server-info.js';
+import { PRECONNECT, TYPE_PAIRINGS_URI, catalogFonts, firstFamily, loadingCode, mergeStylesheets } from '../typography/loading.js';
 import { copyBrief } from './copy-brief.js';
 import { PHOTO_PLANS, PHOTO_RULES, PHOTO_RULES_URI, SOFTWARE_PRODUCT_TYPES } from './photos.js';
 
 /**
  * The entry tool for a new page or screen (2026-11-25 design-quality plan, 3.3 and 8). In the 0.16.0 runs, 7 of the
  * 26 sessions that called the server stopped after recommend_design_direction and 15 never received a font, a photo
- * plan or any copy guidance. One call now returns the direction, the chosen style's structure, fonts with loading
+ * plan or any copy guidance. One call now returns the direction, the chosen style's look, how to decide the layout, fonts with loading
  * code, the photo plan, a copy brief and the next calls, within START_UI_DESIGN_BUDGET_BYTES.
  */
-export const START_UI_DESIGN_SCHEMA = 'webstylebook.start-ui-design.v1';
+export const START_UI_DESIGN_SCHEMA = 'webstylebook.start-ui-design.v2';
 /** The whole tool result (text and structuredContent) stays under this; scripts/benchmark-visual.mjs checks it. */
 export const START_UI_DESIGN_BUDGET_BYTES = 16 * 1024;
+
 const DIRECTIONS = 3;
 const ALTERNATIVE_FONTS = 2;
 
@@ -41,8 +44,7 @@ export class StartUiDesignError extends Error {
 function pageProductType(ctx: ResolvedContext): ProductType | undefined {
   const role = ctx.pageRole?.value;
   if (!role) return ctx.productType.value;
-  const own = PAGE_ROLE_PROFILES[role].productType;
-  if (own) return own;
+  if (ctx.pageProductType) return ctx.pageProductType;
   return role === 'dashboard' || role === 'data-table' ? ctx.productType.value : undefined;
 }
 
@@ -57,7 +59,7 @@ function authoredFonts(repo: CatalogRepository, styleId: string, locale: Lang) {
     const local = script ? families.find((family) => FONT_SCRIPT_COVERAGE[family]?.includes(script)) : undefined;
     if (local) wanted.add(local);
   }
-  const urls = [...new Set(fonts.filter((font) => font.source === 'external' && wanted.has(font.family) && font.stylesheetUrl).map((font) => font.stylesheetUrl!))];
+  const urls = mergeStylesheets(fonts.filter((font) => font.source === 'external' && wanted.has(font.family) && font.stylesheetUrl).map((font) => font.stylesheetUrl!));
   return {
     display: firstFamily(stacks.display),
     body: firstFamily(stacks.body),
@@ -94,6 +96,12 @@ function fontsBlock(repo: CatalogRepository, styleId: string, ctx: ResolvedConte
   };
 }
 
+/** The named condition that sets a must-have aside, so one secondhand bike does not get an invented size picker. */
+function skipCondition(id: MustHaveId) {
+  const condition = MUST_HAVE_CONDITIONS.find((def) => def.exempts.includes(id));
+  return condition ? { skipIf: condition.id } : {};
+}
+
 function photoPlan(role: PageRole | undefined, productType: ProductType, locale: Lang) {
   const base = role ? PHOTO_PLANS[role] : undefined;
   if (!base) {
@@ -118,7 +126,35 @@ function photoPlan(role: PageRole | undefined, productType: ProductType, locale:
   };
 }
 
-export function startUiDesign(input: StartUiDesignInput, repo: CatalogRepository) {
+function resultBytes(result: StartUiDesignResult): number {
+  return Buffer.byteLength(JSON.stringify({ content: [{ type: 'text', text: renderStartUiDesign(result) }], structuredContent: result }));
+}
+
+/** A long brief adds assumptions and color-mode notes. Alternative fonts give way first, because pairingsUri lists them all. */
+export function startUiDesign(input: StartUiDesignInput, repo: CatalogRepository): StartUiDesignResult {
+  let result = buildStart(input, repo);
+  while (result.fonts.alternatives.length && resultBytes(result) > START_UI_DESIGN_BUDGET_BYTES) {
+    result = { ...result, fonts: { ...result.fonts, alternatives: result.fonts.alternatives.slice(0, -1) } };
+  }
+  return result;
+}
+
+/**
+ * The moods with one mood and one of its scenes moved to the front, picked by the brief. Left to choose, agents took the
+ * mood nearest to the cliche of the product and only its colors: seven luxury-watch pages in a row put the words on the
+ * left and the watch on the right.
+ */
+function moodsFor(styleId: string, brief: string, wanted: Array<'light' | 'dark'>): StyleMood[] {
+  const moods = styleMoods(styleId);
+  const fitting = wanted.length === 1 ? moods.filter((mood) => groundMode(mood.colors.ground) === wanted[0]) : moods;
+  const from = fitting.length ? fitting : moods;
+  const pick = fnv1a(`${brief}\n${styleId}`);
+  const first = from[pick % from.length]!;
+  const [one, two] = first.scenes;
+  return [{ ...first, scenes: Math.floor(pick / from.length) % 2 ? [two, one] : [one, two] }, ...moods.filter((mood) => mood !== first)];
+}
+
+function buildStart(input: StartUiDesignInput, repo: CatalogRepository) {
   const locale: Lang = input.locale ?? 'en';
   const { styleId: requested, ...context } = input;
   const ctx = normalizeContext(context, repo);
@@ -129,11 +165,19 @@ export function startUiDesign(input: StartUiDesignInput, repo: CatalogRepository
   }
   const styleId = requested ?? recommendation.candidates[0]!.styleId;
   const style = repo.getStyle(styleId)!;
-  const structure = styleStructure(styleId, repo, locale);
+  const { look } = styleGuideView(styleId);
+  const wanted = (['dark', 'light'] as const).filter((mode) => ctx.constraints.some(({ needs }) => needs.includes(`${mode}-mode`)));
+  const moods = moodsFor(styleId, ctx.tieSeed, wanted);
+  const resourceUri = `webstylebook://styles/${styleId}${locale === 'en' ? '' : `?locale=${locale}`}`;
   const role = ctx.pageRole?.value;
+  const kind = role && PAGE_KIND_OF[role];
   const pageType = pageProductType(ctx);
   const mustHaves = pageType ? productMustHaves(pageType, pageType === ctx.productType.value ? ctx.productType.source : 'inferred', locale) : undefined;
-  const auditType = mustHaves?.items.length ? pageType : undefined;
+  // An article about a shop reads like an article, so on a page people read its own type sets the voice.
+  const product = ctx.productType.value;
+  const types = kind === 'read' ? [pageType, product] : [product, pageType];
+  const voiceTypes = [...new Set(types.filter((type) => type !== undefined))];
+  const unstated = unstatedFields(ctx);
 
   return {
     schema: START_UI_DESIGN_SCHEMA,
@@ -152,36 +196,33 @@ export function startUiDesign(input: StartUiDesignInput, repo: CatalogRepository
     })),
     confidence: recommendation.confidence,
     tiedTop: recommendation.ranking?.tied ?? false,
+    // What would separate tied directions; absent when nothing is tied or nothing is missing.
+    ...(recommendation.ranking?.tied && unstated.length ? { toSeparate: unstated } : {}),
     style: {
       styleId,
       name: text(style.name, locale),
       chosen: requested === undefined ? 'top-ranked' : 'requested',
-      resourceUri: `webstylebook://styles/${styleId}${locale === 'en' ? '' : `?locale=${locale}`}`,
-      hero: structure.archetype.hero,
-      sectionOrder: structure.archetype.sectionOrder,
-      signatureMoves: structure.signatureMoves.map((move) => ({ name: move.name, purpose: move.purpose })),
-      avoid: structure.bannedPatterns.style.map((ban) => ban.name),
+      resourceUri,
+      look,
+      moodNote: `The first mood and its first scene are picked for this page. ${MOOD_NOTE}`,
+      moods,
     },
+    layout: { rule: kind ? LAYOUT_FOR_KIND[kind] : LAYOUT_RULE },
     ...(mustHaves?.items.length ? {
-      mustHaves: { productType: mustHaves.productType, page: mustHaves.page, items: mustHaves.items.map((item) => ({ name: item.name, zone: item.zone })) },
+      mustHaves: { productType: mustHaves.productType, page: mustHaves.page, items: mustHaves.items.map((item) => ({ name: item.name, zone: item.zone, ...skipCondition(item.id) })) },
     } : {}),
     fonts: fontsBlock(repo, styleId, ctx, locale),
     photos: photoPlan(role, ctx.productType.value, locale),
-    copy: copyBrief([ctx.productType.value, ...(pageType && pageType !== ctx.productType.value ? [pageType] : [])], role, locale),
+    copy: copyBrief(voiceTypes, role, locale),
     next: [
-      { tool: 'compose_design_tokens', arguments: { primaryStyleId: styleId, contract: { schema: 'webstylebook.visual.v1' }, locale }, when: 'before writing CSS: colors, type scale, spacing' },
-      { resource: `webstylebook://styles/${styleId}${locale === 'en' ? '' : `?locale=${locale}`}`, when: 'build steps of the moves and ban criteria' },
+      { tool: 'compose_design_tokens', arguments: { primaryStyleId: styleId, format: 'css-variables', ...(wanted.length ? { colorMode: wanted.length > 1 ? 'both' : wanted[0]! } : {}), mood: moods[0]!.id, locale }, when: 'once the scene stands: pass its colors in overrides.colors to get the rest matched, type scale and spacing' },
       { tool: 'get_ui_state_plan', arguments: { surfaceId: '<a webstylebook://states/surfaces id>', styleId, locale }, when: 'for each surface that loads data or takes input' },
-      { tool: 'audit_page_structure', arguments: { html: '<rendered HTML>', css: ['<page CSS>'], styleId, ...(auditType ? { productType: auditType } : {}), locale }, when: 'after building' },
-      { tool: 'audit_copy', arguments: { html: '<rendered HTML>', locale, productType: ctx.productType.value }, when: 'check the page text before finishing' },
-      { tool: 'audit_rendered_craft', when: 'once it renders: type, line breaks, color, spacing, assets; run webstylebook://craft/probe.js first' },
-      { tool: 'get_design_audit_plan', when: 'then validate_design_audit_result with real evidence' },
-      { resource: NEW_UI_WORKFLOW_URI, when: 'full workflow; recommend_design_direction compares more directions' },
+      { tool: 'audit_copy', arguments: { html: '<rendered HTML>', locale, productType: voiceTypes[0]! }, when: 'once, after you looked at the page at a phone and a desktop width and fixed what looked wrong' },
     ],
   };
 }
 
-export type StartUiDesignResult = ReturnType<typeof startUiDesign>;
+export type StartUiDesignResult = ReturnType<typeof buildStart>;
 
 const fence = (lang: string, body: string) => (body ? `\`\`\`${lang}\n${body}\n\`\`\`` : '');
 
@@ -191,23 +232,26 @@ const fence = (lang: string, body: string) => (body ? `\`\`\`${lang}\n${body}\n\
  * start (font code, photo slots, the copy watch list, the next calls) and points to the rest.
  */
 export function renderStartUiDesign(result: StartUiDesignResult): string {
-  const { page, style, fonts, photos, copy } = result;
+  const { page, style, layout, fonts, photos, copy } = result;
   const lines: string[] = [
     `# Start: ${style.name} (${style.styleId}) · ${page.pageRole?.value ?? 'page role unknown'} · ${page.productType.value}`,
-    `Directions: ${result.directions.map((d, i) => `${i + 1}. ${d.styleId} ${d.score.toFixed(2)}`).join(' · ')} (confidence ${result.confidence}${result.tiedTop ? ', top tied' : ''}). Full brief: structuredContent; structure: ${style.resourceUri}`,
-    `Sections: ${style.sectionOrder.map((section, i) => `${i + 1}. ${section}`).join(' ')}`,
-    `Moves: ${style.signatureMoves.map((move) => move.name).join('; ')}${style.avoid.length ? `. Avoid: ${style.avoid.join('; ')}` : ''}`,
-    ...(result.mustHaves ? [`Must-haves (${result.mustHaves.productType}): ${result.mustHaves.items.map((item) => `${item.name} [${item.zone}]`).join(', ')}`] : []),
-    `Fonts: ${fonts.authored.display} / ${fonts.authored.body}; alternatives ${fonts.alternatives.map((alt) => alt.id).join(', ')} in ${fonts.pairingsUri}`,
+    `Directions: ${result.directions.map((d, i) => `${i + 1}. ${d.styleId} ${d.score.toFixed(2)}`).join(' · ')} (confidence ${result.confidence}${result.tiedTop ? `, top tied${result.toSeparate ? `; pass ${result.toSeparate.join(', ')} to separate them` : ''}` : ''}). Full brief: structuredContent; style: ${style.resourceUri}`,
+    `Look: ${style.look.essence}`,
+    // The data has the note and the moods in full; both copies in full would leave no room for the alternative fonts.
+    `Moods: ${style.moods.map(({ id }) => id).join(', ')}. First write and build a scene that fills the screen when the page opens, made of this product's own things, for example: ${style.moods[0]!.scenes[0]}`,
+    `Layout: ${layout.rule}`,
+    ...(result.mustHaves ? [`Must-haves (${result.mustHaves.productType}): ${result.mustHaves.items.map((item) => `${item.name} [${item.zone}]${'skipIf' in item ? ` (skip if ${item.skipIf})` : ''}`).join(', ')}`] : []),
+    `Fonts: ${fonts.authored.display} / ${fonts.authored.body}; alternatives ${fonts.alternatives.map((alt) => `${alt.id} `).join('')}in ${fonts.pairingsUri}`,
     fence('html', [fonts.preconnect ?? '', fonts.authored.head].filter(Boolean).join('\n')), fence('css', fonts.authored.css),
     `Photos: ${photos.use ? 'yes' : 'no'}. ${photos.reason}`,
   ];
   if (photos.use) {
-    for (const slot of photos.slots) lines.push(`- ${slot.slot}${slot.own ? ' (own photo)' : ''}: ${slot.subject}${slot.query ? ` Search: "${slot.query.unsplash}"` : ''}`);
-    lines.push(`${photos.credit} Rules: ${photos.rulesUri}`);
+    for (const slot of photos.slots) lines.push(`- ${slot.slot}${slot.own ? ' (own photo)' : ''}: ${slot.subject}${slot.query && !slot.own ? ` Search: "${slot.query.unsplash}"` : ''}`);
+    // A credit is owed for stock only; when every slot asks for the maker's own photo the rules URI is enough here.
+    lines.push(`${photos.slots.every((slot) => slot.own) ? '' : `${photos.credit} `}Rules: ${photos.rulesUri}`);
   }
-  if (copy.voice) lines.push(`Copy voice (${copy.voice.register ?? copy.voice.person}, ≤${copy.voice.maxWords} words): ${copy.voice.tone} Button: "${copy.voice.cta}".`);
-  lines.push(`Buttons: ${copy.rules.button}`, ...copy.watch.map((entry) => `- Watch ${entry.id}${'verdict' in entry ? ' (fix-now)' : ''}: "${entry.flagged}"`));
-  lines.push('Next:', ...result.next.map((step, i) => `${i + 1}. ${'tool' in step ? `${step.tool}${step.arguments ? ` ${JSON.stringify(step.arguments)}` : ''}` : `read ${step.resource}`}`));
+  if (copy.voice) lines.push(`Copy voice (${copy.voice.register ?? copy.voice.person}, ≤${copy.voice.maxWords} words): ${copy.voice.tone}`);
+  lines.push(`Buttons: ${copy.rules.button}`, ...copy.watch.filter((entry) => 'verdict' in entry).map((entry) => `- Never ${entry.id}: "${entry.flagged}"`));
+  lines.push('Next:', ...result.next.map((step, i) => `${i + 1}. ${step.tool} ${JSON.stringify(step.arguments)}`));
   return lines.filter(Boolean).join('\n');
 }

@@ -371,12 +371,6 @@ function rootsOf(page: PageModel): Set<DomElement> {
   return roots;
 }
 
-/** A page band: a content section, the opening, the footer, or a page-level box. */
-export function isSectionRoot(page: PageModel, element: DomElement): boolean {
-  return rootsOf(page).has(element) || element === page.footer || element === page.root
-    || ['html', 'body', 'main'].includes(element.tag);
-}
-
 /** The content section (or the opening) that holds an element. */
 export function sectionOf(page: PageModel, element: DomElement): DomElement {
   const roots = rootsOf(page);

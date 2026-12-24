@@ -35,27 +35,30 @@ describe('stock-photo hero with a credited source', () => {
       expect(outcome).toBe('cant-tell');
       expect(finding.claim).toBe('shape-observation');
       expect(finding.observed.credited).toBe(true);
-      expect(finding.replaceWith.instruction).toMatch(/^사진이 이 제품의 실제 장소·소재·쓰임을 보여 줄 때만/);
+      expect(finding.fix).toMatch(/^사진이 이 제품의 실제 장소·소재·쓰임을 보여 줄 때만/);
       expect(credit).toBe('PASS');
     }
   });
 
-  it.each([['restaurant-on-r2', R2], ['restaurant-on-r3', R3]])('%s without its credit is a defect again, and the asset check agrees', (_run, html) => {
-    const styled = stock(uncredited(html), 'earth-atelier');
-    expect(styled).toMatchObject({ verdict: 'FIX_NOW', outcome: 'failed', credit: 'RISK' });
-    expect(styled.finding.claim).toBe('style-fidelity');
-    expect(stock(uncredited(html)).verdict).toBe('NOT_VERIFIED');
+  it.each([['restaurant-on-r2', R2], ['restaurant-on-r3', R3]])('%s without its credit is still judged by the host, and the asset check reports the missing credit', (_run, html) => {
+    for (const styleId of [undefined, 'earth-atelier']) {
+      const { verdict, outcome, finding, credit } = stock(uncredited(html), styleId);
+      expect({ verdict, outcome, credit }, styleId).toEqual({ verdict: 'NOT_VERIFIED', outcome: 'cant-tell', credit: 'RISK' });
+      expect(finding.claim).toBe('shape-observation');
+      expect(finding.observed.credited).toBe(false);
+    }
   });
 
   it('never credits a placeholder service, whatever the page says', () => {
     const html = R2.replace(/https:\/\/images\.unsplash\.com\/photo-1414235077428-338989a2e8c0[^"\s]*/g, 'https://picsum.photos/1600/900');
-    const { verdict, finding } = stock(html, 'earth-atelier');
-    expect(verdict).toBe('FIX_NOW');
+    const { result, finding } = stock(html, 'earth-atelier');
     expect(finding.observed.credited).toBe(false);
+    expect(result.assets.checks.find((entry) => entry.checkId === 'assets-image-placeholder')!.verdict).toBe('FIX_NOW');
   });
 
   it('keeps start_ui_design, the asset check and the pattern criteria saying the same thing', () => {
-    expect(PHOTO_RULES.credit.en).toMatch(/uncredited stock hero is a defect; a credited one, an observation/);
+    expect(PHOTO_RULES.credit.en).toMatch(/lists a missing credit as a risk/);
+    expect(PHOTO_RULES.creditWhy.en).toMatch(/missing credit as a risk/);
     const result = stock(R3).result;
     const report = result.checks.find((entry) => entry.patternId === 'stock-photo-hero')!;
     expect(report).toMatchObject({ claim: 'shape-observation', status: 'found' });
@@ -79,14 +82,11 @@ describe('recording the judgment of a credited stock-photo hero', () => {
     expect(judge('earth-atelier', () => []).issues.map((entry) => entry.code)).toContain('PASS_USES_INDETERMINATE_EVIDENCE');
   });
 
-  it('passes with a style when DOM evidence supersedes the tool item with a reason', () => {
-    const validated = judge('earth-atelier', (tool) => [{ id: 'judged-hero', targetId: 'page', type: 'dom', summary: reason, outcome: 'passed', location: tool.location, supersedes: { evidenceId: tool.id, reason } }]);
-    expect(validated.issues).toEqual([]);
-    expect(validated.results.find((entry) => entry.checkId === 'structure-stock-photo-hero')!.verdict).toBe('PASS');
-  });
-
-  it('passes without a style on manual evidence', () => {
-    const validated = judge(undefined, (tool) => [{ id: 'judged-hero', targetId: 'page', type: 'manual', summary: reason, outcome: 'passed', location: tool.location }]);
-    expect(validated.issues).toEqual([]);
+  it('passes on manual evidence, with or without a style', () => {
+    for (const styleId of [undefined, 'earth-atelier']) {
+      const validated = judge(styleId, (tool) => [{ id: 'judged-hero', targetId: 'page', type: 'manual', summary: reason, outcome: 'passed', location: tool.location }]);
+      expect(validated.issues, styleId).toEqual([]);
+      expect(validated.results.find((entry) => entry.checkId === 'structure-stock-photo-hero')!.verdict).toBe('PASS');
+    }
   });
 });

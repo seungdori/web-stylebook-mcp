@@ -126,9 +126,9 @@ describe('craft foundations and checks', () => {
     expect(planDesignPrinciples({ principleIds: ['recoverable-actions'] }, repo).craft).toBeUndefined();
   });
 
-  it('send a new page to the craft audit and keep the craft audit group opt-in', () => {
+  it('keep the craft audit out of the next calls of a new page, and the craft audit group opt-in', () => {
     const start = startUiDesign({ productDescription: 'A long-form article on a publishing site', productType: 'content-editorial', pageRole: 'blog-article', locale: 'ko' }, repo);
-    expect(start.next.map((step) => ('tool' in step ? step.tool : step.resource))).toContain('audit_rendered_craft');
+    expect(start.next.map((step) => step.tool)).toEqual(['compose_design_tokens', 'get_ui_state_plan', 'audit_copy']);
     const plan = planDesignAudit({ includeGroups: ['craft'], locale: 'ko' }, repo);
     expect(plan.checks.map((check) => check.id)).toEqual([...CRAFT_CHECK_IDS]);
     expect(plan.checks.find((check) => check.id === 'craft-line-breaks')).toMatchObject({ groupId: 'craft', severity: 'major', evidenceTypes: ['computed-style'] });

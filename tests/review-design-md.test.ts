@@ -138,20 +138,20 @@ describe('review: compose_design_tokens format "design-md"', () => {
     expect(r.content).not.toMatch(/^omitted:/m);
   });
 
-  it('includeDoDont false omits that section; includeStructure toggles the page structure; productType adds must-haves', () => {
+  it('includeDoDont false omits that section; includeStructure toggles the look and the must-haves; productType adds must-haves', () => {
     const noDo = md({ primaryStyleId: 'brutalist-grid', designMd: { includeDoDont: false } });
     expect(noDo.sections).not.toContain("Do's and Don'ts");
     expect(noDo.omitted.find((o) => o.section === "Do's and Don'ts")?.reason).toMatch(/includeDoDont/);
     const withPt = md({ primaryStyleId: 'brutalist-grid', designMd: { productType: 'commerce' } });
     expect(withPt.content).toMatch(/### Must-haves on/);
     const noStructure = md({ primaryStyleId: 'brutalist-grid', designMd: { productType: 'commerce', includeStructure: false } });
-    expect(noStructure.content).not.toMatch(/### Must-haves on|### Page structure/);
+    expect(noStructure.content).not.toMatch(/### Must-haves on|### Look/);
   });
 
-  it('Do\'s and Don\'ts carry style rules and global anti-patterns', () => {
+  it('Do\'s and Don\'ts carry the generic page patterns and no rule about the look', () => {
     const r = md({ primaryStyleId: 'brutalist-grid' });
     const section = r.content.split("## Do's and Don'ts")[1]!;
-    expect(section).toMatch(/- Do: .*\(style rule [\w-]+\)/);
+    expect(section).not.toMatch(/style rule/);
     expect(section).toMatch(/- Don't: .*\(pattern [\w-]+\)/);
   });
 
@@ -213,11 +213,12 @@ describe('review: MCP surface for #17/#18', () => {
   it('serves webstylebook://design-md/{id} identical to the tool output, with query parameters', async () => {
     const { resourceTemplates } = await client.listResourceTemplates();
     expect(resourceTemplates.some((t) => t.uriTemplate === 'webstylebook://design-md/{styleId}')).toBe(true);
+    const tool = async (args: Record<string, unknown>) => ((await client.callTool({ name: 'compose_design_tokens', arguments: { primaryStyleId: 'brutalist-grid', format: 'design-md', contract: CONTRACT, ...args } })).structuredContent as { content: string }).content;
     const plain = await client.readResource({ uri: 'webstylebook://design-md/brutalist-grid' });
     expect(plain.contents[0]!.mimeType).toBe('text/markdown');
-    expect((plain.contents[0] as { text: string }).text).toBe(md({ primaryStyleId: 'brutalist-grid', contract: CONTRACT }).content);
+    expect((plain.contents[0] as { text: string }).text).toBe(await tool({}));
     const ko = await client.readResource({ uri: 'webstylebook://design-md/brutalist-grid?locale=ko&placement=interleaved' });
-    expect((ko.contents[0] as { text: string }).text).toBe(md({ primaryStyleId: 'brutalist-grid', contract: CONTRACT, locale: 'ko', designMd: { tokenPlacement: 'interleaved' } }).content);
+    expect((ko.contents[0] as { text: string }).text).toBe(await tool({ locale: 'ko', designMd: { tokenPlacement: 'interleaved' } }));
     const bad = await client.readResource({ uri: 'webstylebook://design-md/brutalist-grid?locale=fr' });
     expect((bad.contents[0] as { text: string }).text).toMatch(/INVALID_INPUT/);
     const missing = await client.readResource({ uri: 'webstylebook://design-md/no-such-style' }).catch((e: Error) => e);

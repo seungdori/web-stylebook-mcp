@@ -158,10 +158,9 @@ before/after screenshots, each finding with its UX law, each change with its rea
 not verified.
 
 For a new page, describe the product instead, for example *"a landing page for a payments API"*.
-The agent calls `start_ui_design` for the direction, page structure, fonts, photo plan and copy
-brief, and `compose_design_tokens` if it needs a theme. After building, `audit_page_structure`,
-`audit_copy` and `audit_rendered_craft` check the page, and `validate_design_audit_result` records
-the checks.
+The agent calls `start_ui_design` for the direction, its look and moods, fonts, photo plan and copy brief,
+and `compose_design_tokens` if it needs a theme. After building, it looks at the page at a phone and a
+desktop width, fixes what looks wrong, and runs `audit_copy` once.
 
 If you ask for a review only, the agent audits and reports without editing anything.
 

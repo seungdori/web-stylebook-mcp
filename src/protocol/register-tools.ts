@@ -2,6 +2,9 @@ import { PAGE_ROLES } from '../recommendation/page-roles.js';
 import { z } from 'zod';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { CatalogRepository } from '../catalog/repository.js';
+import { withoutSpecimenNotes } from '../catalog/visual.js';
+import { withMood } from '../tokens/moods.js';
+import { valuesOnly, withoutCompanion } from '../tokens/visual.js';
 import {
   DESIGN_CONCERNS,
   PRINCIPLE_MATCH_MODES,
@@ -49,7 +52,7 @@ import { DESIGN_MD_PLACEMENTS } from '../tokens/design-md.js';
 import {
   auditPageStructure, PAGE_LIMITS, StructureAuditError, type StructureAuditResult,
 } from '../structure/audit.js';
-import { styleStructure, type StyleStructureSummary } from '../structure/guidance.js';
+import type { StyleLookSummary } from '../structure/guidance.js';
 import { MUST_HAVE_CONDITION_IDS, MUST_HAVE_CONDITION_REASON } from '../structure/must-haves.js';
 import {
   comparePageRevisions, REVISION_CHANGES, REVISION_KINDS, REVISION_LIMITS, RevisionCompareError, type ComparePageRevisionsResult,
@@ -103,7 +106,7 @@ const productContextShape = {
   density: z.enum(DENSITY_LEVELS).optional(),
   usageFrequency: z.enum(USAGE_FREQUENCIES).optional(),
   trustSensitivity: z.enum(TRUST_LEVELS).optional(),
-  constraints: z.array(z.string().max(300)).max(20).optional(),
+  constraints: z.array(z.string().max(300)).max(20).optional().describe('Requirements in English, Korean or Japanese, one per item. Color mode, reduced motion, high contrast, keyboard-first and no-decoration change the ranking; the rest come back in missingInformation for you to apply while building.'),
   avoid: z.array(z.string().max(300)).max(20).optional(),
 };
 
@@ -314,7 +317,7 @@ function toToolError(e: unknown, repo: CatalogRepository): ToolError {
 export function registerTools(server: McpServer, repo: CatalogRepository): void {
   server.registerTool('start_ui_design', {
     title: 'Start a UI design',
-    description: 'Call first, before writing HTML, CSS or JSX for any new page or screen (landing page, dashboard, docs, settings, product page, form), once per page. Given the product context and, if known, pageRole, return in one call: the top three directions, the chosen style\'s hero, section order, signature moves and bans, the must-haves of the page, the authored fonts and two alternative pairings with paste-ready <link> tags and CSS font stacks, a photo plan (whether to use photos, what to look for on Unsplash or Pexels, and how to credit them), a copy brief (voice, button, empty-state and error rules, and five patterns to avoid on this kind of page) and the next calls with their arguments. Pass styleId to build with a style other than the top-ranked one. Offline and deterministic: the server searches and fetches nothing; the host picks the photos and writes the page.',
+    description: 'Call first, before writing HTML, CSS or JSX for any new page or screen (landing page, dashboard, docs, settings, product page, form), once per page. Given the product context and, if known, pageRole, return in one call: the top three directions, the chosen style\'s look (color, type, surface, shape, space, motion, imagery), six moods with scenes to build the page from, how to decide the layout from this product (a style never says what goes where), the must-haves of the page, the authored fonts and up to two alternative pairings with paste-ready <link> tags and CSS font stacks, a photo plan (whether to use photos, what to look for on Unsplash or Pexels, and how to credit them), a copy brief (voice, button, empty-state and error rules, and five template lines to watch for on this kind of page) and the next calls with their arguments. Pass styleId to build with a style other than the top-ranked one. Offline and deterministic: the server searches and fetches nothing; the host picks the photos and writes the page.',
     inputSchema: { ...productContextShape, locale: LOCALE.optional(), styleId: z.string().min(1).max(100).describe('build with this catalog style instead of the top-ranked direction').optional() },
     annotations: READ_ONLY,
   }, async (args): Promise<ToolResult> => {
@@ -326,7 +329,7 @@ export function registerTools(server: McpServer, repo: CatalogRepository): void 
 
   server.registerTool('recommend_design_direction', {
     title: 'Recommend a design direction',
-    description: 'Call after start_ui_design when you need more than its three directions, the full score breakdown or the rejected styles. Given product context, return scored style candidates with reason codes, rejected styles with reasons, secondary pairings, assumptions and confidence. Evidence-provider: the host model makes the final pick. The "tone" field (named "tone", not "tones") is an ARRAY of zero or more of: calm, technical, trustworthy, premium, editorial, playful, bold, experimental. Each candidate.score already includes adjustments (soft penalties, repeated-use load, closeness to avoided styles) that are not itemized in scoreBreakdown. The "ranking" field says why candidates[0] outranks the next style, or reports a tie; list the most important tone first because tone order is weighted. Each candidate.structure gives the page structure the direction implies: a layout archetype (hero composition, grid, section order, density, type-scale use), 2-3 signature moves with their purpose, and the generic and style-specific patterns audit_page_structure will flag; read structure.resourceUri for move build steps and ban criteria. The top-level mustHaves lists the elements the resolved product type requires (for example price, variant choice, add to cart, and delivery details on a commerce product page) with the zone each must sit in; a style restyles them but never removes them, they come before the archetype\'s limits on the opening, and each candidate.structure.mustHaves names the signature moves that can present them. Pass the same productType to audit_page_structure to find the ones a built page is missing.',
+    description: 'Call after start_ui_design when you need more than its three directions, the full score breakdown or the rejected styles. Given product context, return scored style candidates with reason codes, rejected styles with reasons, secondary pairings, assumptions and confidence. Evidence-provider: the host model makes the final pick. The "tone" field (named "tone", not "tones") is an ARRAY of zero or more of: calm, technical, trustworthy, premium, editorial, playful, bold, experimental. Each candidate.score already includes adjustments (soft penalties, repeated-use load, closeness to avoided styles) that are not itemized in scoreBreakdown. The "ranking" field says why candidates[0] outranks the next style, or reports a tie; list the most important tone first because tone order is weighted. Each candidate.look says how the style looks in one line, names the ways to express it and the treatments that work against it; read look.resourceUri for the full look. A style never prescribes a layout: design that from the product. The top-level mustHaves lists the elements the resolved product type requires (for example price, variant choice, add to cart, and delivery details on a commerce product page) with the zone each must sit in, whatever the style. Pass the same productType to audit_page_structure to find the ones a built page is missing.',
     inputSchema: { ...productContextShape, locale: LOCALE.optional(), candidateLimit: z.number().int().min(1).max(10).optional() },
     annotations: READ_ONLY,
   }, async (args): Promise<ToolResult> => {
@@ -443,7 +446,7 @@ export function registerTools(server: McpServer, repo: CatalogRepository): void 
 
   server.registerTool('get_design_principle_plan', {
     title: 'Plan relevant design principles',
-    description: 'Call before laying out a page or screen when you need placement and hierarchy guidance for its layout concerns. Select a small set of practical visual-design principles for intent and iteration, semantic hierarchy, adaptive layout and density, typography and localization, tokens and themes, accessible interaction, and complete states and recovery. Filter by design concerns, surface, phase, or explicit ids. Returns placement guidance, application steps, verification checks, cautions, related principles, and deterministic relevance scores.',
+    description: 'Call before a flow of several screens to plan them, or, when the user asks for a review, with phase validation to check placement and hierarchy. Select a small set of practical visual-design principles for intent and iteration, semantic hierarchy, adaptive layout and density, typography and localization, tokens and themes, accessible interaction, and complete states and recovery. Filter by design concerns, surface, phase, or explicit ids. Returns placement guidance, application steps, verification checks, cautions, related principles, and deterministic relevance scores.',
     inputSchema: {
       principleIds: z.array(z.string().min(1).max(100)).max(12).optional(),
       concerns: z.array(z.enum(DESIGN_CONCERNS)).max(10).optional(),
@@ -470,7 +473,7 @@ export function registerTools(server: McpServer, repo: CatalogRepository): void 
 
   server.registerTool('get_ux_principle_plan', {
     title: 'Plan relevant UX principles',
-    description: 'Call before designing a flow when you need evidence-labeled UX principles for its task outcome, or while improving a page to find the laws that bear on what you observed (symptoms). Select a small, evidence-labeled set of UX principles for observed symptoms, a target outcome, surface, design phase, or explicit principle ids; symptoms rank first. Returns design questions, application steps, verification checks, cautions, references, relevance scores, and inspect: how to look for each law on a real page (the question to ask, checks you can run, checks only research answers, and when it does not apply). Treat the result as decision prompts rather than universal laws.',
+    description: 'Call while improving a page to find the laws behind what you observed (symptoms), or, when the user asks for a review, with phase validation to check that a visitor can do what they came for. Select a small, evidence-labeled set of UX principles for observed symptoms, a target outcome, surface, design phase, or explicit principle ids; symptoms rank first. Returns design questions, application steps, verification checks, cautions, references, relevance scores, and inspect: how to look for each law on a real page (the question to ask, checks you can run, checks only research answers, and when it does not apply). Treat the result as decision prompts rather than universal laws.',
     inputSchema: {
       principleIds: z.array(z.string().min(1).max(100)).max(12).optional(),
       outcomes: z.array(z.enum(UX_OUTCOMES)).max(8).optional(),
@@ -500,7 +503,7 @@ export function registerTools(server: McpServer, repo: CatalogRepository): void 
 
   server.registerTool('get_design_audit_plan', {
     title: 'Build an evidence-backed design audit plan',
-    description: 'Call after building or changing UI, before you report it as done, to get the checks you must verify. Return a localized, surface-aware audit checklist with stable check ids, severity, applicability, required evidence, remediation, verdict definitions, user-facing content checks, selected principle checks, and UI-state coverage. The host should confirm audit coverage and change depth with the user before choosing includeGroups. Include the opt-in "structure" group (with styleId) to add automated checks for banned generic and style-specific page patterns, answered by audit_page_structure; add productType to that group for one check per product must-have. Include "copy" (answered by audit_copy; productType adds voice checks), "assets" (fonts and images, answered by audit_page_structure) and "craft" (type, line breaks, color, spacing and assets measured on the rendered page, answered by audit_rendered_craft) the same way. Each selected design or UX principle adds one check per verify sentence (principle-<design|ux>-<id>-verify-<n>) that names the evidence method it accepts: static, browser, agent-review, or participant/analytics; an agent run of its own never answers a sentence that needs participants. This tool does not inspect a project: the host must collect actual rendered/code/interaction evidence, and missing evidence is NOT_VERIFIED rather than PASS.',
+    description: 'Call when the user asks for a review or an audit, not on every new page, to get the checks to verify. Return a localized, surface-aware audit checklist with stable check ids, severity, applicability, required evidence, remediation, verdict definitions, user-facing content checks, selected principle checks, and UI-state coverage. The host should confirm audit coverage and change depth with the user before choosing includeGroups. Include the opt-in "structure" group (with styleId) to add automated checks for generic page patterns, answered by audit_page_structure; add productType to that group for one check per product must-have. Include "copy" (answered by audit_copy; productType adds voice checks), "assets" (fonts and images, answered by audit_page_structure) and "craft" (type, line breaks, color, spacing and assets measured on the rendered page, answered by audit_rendered_craft) the same way. Each selected design or UX principle adds one check per verify sentence (principle-<design|ux>-<id>-verify-<n>) that names the evidence method it accepts: static, browser, agent-review, or participant/analytics; an agent run of its own never answers a sentence that needs participants. This tool does not inspect a project: the host must collect actual rendered/code/interaction evidence, and missing evidence is NOT_VERIFIED rather than PASS.',
     inputSchema: auditPlanInputShape,
     annotations: READ_ONLY,
   }, async (args): Promise<ToolResult> => {
@@ -516,8 +519,8 @@ export function registerTools(server: McpServer, repo: CatalogRepository): void 
   });
 
   server.registerTool('audit_page_structure', {
-    title: 'Audit a built page for banned structural patterns',
-    description: `Call after writing a page, with its rendered HTML and CSS, to find generic template patterns and missing must-haves. Deterministically inspect submitted page markup (offline; the server never reads files) for the generic SaaS template (centered hero over a gradient blob, all-text centered stack, stock-photo hero, logo strip, "trusted by" band, icon feature cards, testimonial carousel, generic closing CTA banner, and the page skeleton they form) and, with styleId, for that style's own banned treatments. With productType, it also reports which of that product type's must-haves (the same list recommend_design_direction returns) the page is missing (FIX_NOW) or keeps off its first screen, which is estimated from markup (RISK); mustHaveConditions sets named must-haves aside, with a reason, where the page does not need them. Pass the rendered HTML (for example document.documentElement.outerHTML) and the page's CSS text; Tailwind utility classes are understood without the stylesheet. Each finding names the location, the observed values, and what to replace it with from the chosen style's signature moves and archetype. Also returns evidence and results shaped for validate_design_audit_result with the "structure" audit group. Each finding carries a claim: with styleId, a found pattern is a style-fidelity result (FIX_NOW or RISK); without styleId, a global pattern is only a shape observation, returned as NOT_VERIFIED until you judge against the page's task whether it gets in the way and submit that judgment as manual evidence; a missing must-have is a required-element result. An assets section checks fonts (declared web fonts are loaded, set font-display: swap and, with styleId, are the style's or its pairings') and images (placeholders, unknown hosts, Unsplash/Pexels credits, alt, reserved size) with evidence and results for the "assets" audit group. Declared-style heuristics, not a browser: a clean result is not a design pass. Limits: html ${PAGE_LIMITS.htmlChars} characters, ${PAGE_LIMITS.cssFiles} stylesheets, ${PAGE_LIMITS.cssTotalChars} CSS characters in total.`,
+    title: 'Audit a built page for generic structural patterns',
+    description: `Call when the user asks for a review of a page, with its rendered HTML and CSS, to find generic template patterns and missing must-haves. Deterministically inspect submitted page markup (offline; the server never reads files) for the generic SaaS template (centered hero over a gradient blob, all-text centered stack, stock-photo hero, logo strip, "trusted by" band, icon feature cards, testimonial carousel, generic closing CTA banner and the page skeleton they form); with styleId, a pattern that style is built on is not reported. With productType, it also reports which of that product type's must-haves (the same list recommend_design_direction returns) the page is missing (FIX_NOW) or keeps off its first screen, which is estimated from markup (RISK); mustHaveConditions sets named must-haves aside, with a reason, where the page does not need them. Pass the rendered HTML (for example document.documentElement.outerHTML) and the page's CSS text; Tailwind utility classes are understood without the stylesheet. Each finding names the location, the observed values, and what to do about it. Also returns evidence and results shaped for validate_design_audit_result with the "structure" audit group. Each finding carries a claim: a generic pattern is only a shape observation, returned as NOT_VERIFIED until you judge against the page's task whether it gets in the way and submit that judgment as manual evidence; a missing must-have is a required-element result. An assets section checks fonts (declared web fonts are loaded, set font-display: swap and, with styleId, are the style's or its pairings') and images (placeholders, unknown hosts, Unsplash/Pexels credits, alt, reserved size) with evidence and results for the "assets" audit group. Declared-style heuristics, not a browser: a clean result is not a design pass. Limits: html ${PAGE_LIMITS.htmlChars} characters, ${PAGE_LIMITS.cssFiles} stylesheets, ${PAGE_LIMITS.cssTotalChars} CSS characters in total.`,
     inputSchema: {
       html: z.string().min(1).max(PAGE_LIMITS.htmlChars),
       css: z.array(z.string().max(PAGE_LIMITS.cssChars)).max(PAGE_LIMITS.cssFiles).optional(),
@@ -542,7 +545,7 @@ export function registerTools(server: McpServer, repo: CatalogRepository): void 
 
   server.registerTool('audit_copy', {
     title: 'Audit page copy for template lines',
-    description: `Call after writing a page's text, with its rendered HTML (or the copy as text), to find template lines and unsourced claims. Check the visible text against the ${COPY_PATTERNS.length} copy patterns of webstylebook://copy/patterns/{locale} and, with productType, that product's voice (Korean register, sentence length). Returns each finding with its location (a selector, or a line for text), the matched text and how to fix it, plus evidence and results for the "copy" group of get_design_audit_plan (pass the same locale and productType). A template line is an observation, NOT_VERIFIED until you judge it against the page; an unsourced user count or percentage outcome is FIX_NOW. Deterministic and offline: pattern matching, not a reading, so a clean result does not mean the copy is good.`,
+    description: `Call once after writing a page's text, with its rendered HTML (or the copy as text), to find template lines and unsourced claims. Check the visible text against the ${COPY_PATTERNS.length} copy patterns of webstylebook://copy/patterns/{locale} and, with productType, that product's voice (Korean register, sentence length). Returns each finding with its location (a selector, or a line for text), the matched text and how to fix it, plus evidence and results for the "copy" group of get_design_audit_plan (pass the same locale and productType). A template line is an observation, NOT_VERIFIED until you judge it against the page; an unsourced user count or percentage outcome is FIX_NOW. Deterministic and offline: pattern matching, not a reading, so a clean result does not mean the copy is good.`,
     inputSchema: {
       html: z.string().min(1).max(PAGE_LIMITS.htmlChars).describe('rendered page HTML; pass this or text').optional(),
       css: z.array(z.string().max(PAGE_LIMITS.cssChars)).max(PAGE_LIMITS.cssFiles).describe('page CSS, so that hidden text is skipped').optional(),
@@ -561,7 +564,7 @@ export function registerTools(server: McpServer, repo: CatalogRepository): void 
 
   server.registerTool('audit_rendered_craft', {
     title: 'Measure type, line breaks, color, spacing and assets on the rendered page',
-    description: `Call after the page renders, to measure the craft that makes it look finished: type, line breaks, color, spacing and assets. Checks type pairing and script harmony, tracking and leading by size, few sizes with clear steps, line breaks (Korean mid-word breaks, very short last lines of headings, one-word last lines of short paragraphs, sideways scroll), color restraint and spacing rhythm, consistent icons, image treatments and figures, and the comparison with reference pages. First run the probe from ${CRAFT_PROBE_URI} (an expression for page.evaluate or a DevTools console; ${CRAFT_PROBE_PLAYWRIGHT_URI} is a Playwright function) in the rendered page after fonts load, at a phone width and a wide one, and pass each result in measurements. Pass the same probe's results from two or three reference pages in reference to get the differences to decide. Returns per-viewport verdicts and findings, and evidence and results for the "craft" group of get_design_audit_plan. ${CRAFT_GUIDE_URI}/{locale} lists the techniques, checks and bands. Deterministic and offline: the server never sees the page, and a PASS means a measured value sits inside its band, not that the page is beautiful.`,
+    description: `Call when the user asks for a review of the finish, or to improve an existing page, after it renders, to measure its craft: type, line breaks, color, spacing and assets. Checks type pairing and script harmony, tracking and leading by size, few sizes with clear steps, line breaks (Korean mid-word breaks, very short last lines of headings, one-word last lines of short paragraphs, sideways scroll), color restraint and spacing rhythm, consistent icons, image treatments and figures, and the comparison with reference pages. First run the probe from ${CRAFT_PROBE_URI} (an expression for page.evaluate or a DevTools console; ${CRAFT_PROBE_PLAYWRIGHT_URI} is a Playwright function) in the rendered page after fonts load, at a phone width and a wide one, and pass each result in measurements. Pass the same probe's results from two or three reference pages in reference to get the differences to decide. Returns per-viewport verdicts and findings, and evidence and results for the "craft" group of get_design_audit_plan. ${CRAFT_GUIDE_URI}/{locale} lists the techniques, checks and bands. Deterministic and offline: the server never sees the page, and a PASS means a measured value sits inside its band, not that the page is beautiful.`,
     inputSchema: {
       measurements: z.array(zCraftMeasurement).min(1).max(CRAFT_LIMITS.measurements).describe('what the probe returned, one per viewport; set targetId to match the audit targets, at most 64 characters to keep the result within its 16 KiB budget'),
       reference: z.array(z.object({
@@ -676,12 +679,12 @@ export function registerTools(server: McpServer, repo: CatalogRepository): void 
 
   server.registerTool('compose_design_tokens', {
     title: 'Compose design tokens',
-    description: 'Call after choosing a style and before writing CSS, to get its colors, type scale, spacing and fonts. Compile role-based design tokens in json / css-variables / tailwind / typescript, or as a DESIGN.md file (format "design-md", google-labs-code/design.md version alpha) that other agents and tools read: YAML tokens in the front matter or interleaved per section (designMd.tokenPlacement), localized prose, the style\'s Do\'s and Don\'ts, and its page structure plus designMd.productType must-haves. The server returns the file text in content and never writes a file; values DESIGN.md has no key for (a second color mode, status colors, motion) are listed in lossy. Calls without contract keep that token shape. Their shadows follow the pinned visual contract, and editorial or monospace-led styles use authored font families; other fields remain family-derived starting points. For the full authored style and web-editor values, pass contract.schema from manifest.visualContract.contractSchema; optionally pin the manifest visualContract.contentHash and style visualContract.revision. Contract mode defaults to the authored native color mode, preserves explicit overrides, and rejects unsupported modes or a legacy secondaryStyleId overlay. Apply colors, typography, spacing, and fonts selected from another style as explicit overrides. Repairs are proposed separately; only acceptedRepairs are applied. locale controls content typography adaptation. No browser font availability or rendered appearance is claimed as verified.',
+    description: 'Call after the first draft of the scene stands, to match its colors, type scale and spacing. Compile role-based design tokens in json / css-variables / tailwind / typescript, or as a DESIGN.md file (format "design-md", google-labs-code/design.md version alpha) that other agents and tools read: YAML tokens in the front matter or interleaved per section (designMd.tokenPlacement), localized prose around a look written in English, the style\'s Do\'s and Don\'ts, and designMd.productType must-haves (designMd.includeStructure: false leaves out the look and the must-haves). The server returns the file text in content and never writes a file; values DESIGN.md has no key for (a second color mode, status colors, motion) are listed in lossy. The other formats also return techniques: how to build the look in CSS. Colors come from a mood of the style: the one you name, else the first, or the first that is light or dark as colorMode asks; both also returns that mood with its ground and words traded. The rest comes from the visual contract, and contract only pins its version (contentHash from the manifest, revision from the style). Apply colors, typography, spacing, and fonts selected from another style as explicit overrides. Repairs are proposed separately; only acceptedRepairs are applied. locale controls content typography adaptation. No browser font availability or rendered appearance is claimed as verified.',
     inputSchema: z.object({
       primaryStyleId: z.string(),
       secondaryStyleId: z.string().optional(),
       accentOverride: z.string().regex(HEX_COLOR_INPUT, 'must be a 3/6/8-digit hex color')
-        .describe('3, 6 or 8 hex digits; a missing # is added and an 8-digit alpha is kept. Without contract, a translucent accent is contrast-checked as painted on the returned canvas; any other backdrop needs a rendered review.').optional(),
+        .describe('3, 6 or 8 hex digits; a missing # is added and an 8-digit alpha is kept. A translucent accent needs a contrast review on the rendered page.').optional(),
       format: z.enum(['json', 'css-variables', 'tailwind', 'typescript', 'design-md']),
       designMd: z.object({
         tokenPlacement: z.enum(DESIGN_MD_PLACEMENTS).optional(),
@@ -700,6 +703,7 @@ export function registerTools(server: McpServer, repo: CatalogRepository): void 
       }).strict().optional(),
       overrides: zVisualOverrides.optional(),
       acceptedRepairs: z.array(zVisualRepair).max(40).optional(),
+      mood: z.string().min(1).max(60).describe('The id of one of the style\'s moods (start_ui_design and webstylebook://styles/{id} list them), or "original" for the website\'s own colors. Colors in overrides go on top, and the rest is matched to them.').optional(),
     }).strict(),
     annotations: READ_ONLY,
   }, async (args): Promise<ToolResult> => {
@@ -707,18 +711,19 @@ export function registerTools(server: McpServer, repo: CatalogRepository): void 
       if (!repo.getStyle(args.primaryStyleId)) {
         throw new ToolError('STYLE_NOT_FOUND', `unknown style '${args.primaryStyleId}'`, nearestIds(args.primaryStyleId, repo.allStyles().map((s) => s.id)));
       }
-      const result = composeDesignTokens(args, repo);
+      const composed = composeDesignTokens(withMood(args, repo), repo, args.contract ? withoutSpecimenNotes : valuesOnly);
+      const result = args.contract || composed.format === 'design-md' ? composed : withoutCompanion(composed as ComposeDesignTokensResult);
       if (result.format === 'design-md') {
         return ok(result as unknown as Record<string, unknown>, renderDesignMd(result as DesignMdTokensResult),
           [`webstylebook://styles/${args.primaryStyleId}`]);
       }
-      return ok(result as unknown as Record<string, unknown>, renderTokens(result as ComposeDesignTokensResult, repo), [`webstylebook://styles/${args.primaryStyleId}`]);
+      return ok(result as unknown as Record<string, unknown>, renderTokens(result as ComposeDesignTokensResult), [`webstylebook://styles/${args.primaryStyleId}`]);
     } catch (e) { return errorResult(toToolError(e, repo)); }
   });
 }
 
-function structureLine(structure: StyleStructureSummary): string {
-  return `structure: ${structure.archetype.hero} Moves: ${structure.signatureMoves.map((move) => move.name).join('; ')}.`;
+function lookLine(look: StyleLookSummary): string {
+  return `look: ${look.essence} Moods: ${look.moods.join('; ')}.`;
 }
 
 function renderRecommend(r: RecommendationResult): string {
@@ -732,7 +737,7 @@ function renderRecommend(r: RecommendationResult): string {
   }
   for (const c of r.candidates) {
     lines.push(`- ${c.score.toFixed(2)} **${c.styleId}** — ${c.matched.join(' · ')}`);
-    if (c.structure) lines.push(`  ${structureLine(c.structure)}`);
+    if (c.look) lines.push(`  ${lookLine(c.look)}`);
   }
   if (r.ranking) lines.push('', `Ranking: ${r.ranking.explanation}`);
   if (r.pairings.length) lines.push('', 'Secondary pairings:', ...r.pairings.map((p) => `- ${p.styleId} → ${p.role.join(', ')}`));
@@ -1097,6 +1102,7 @@ const principleFallbackLabels: Record<Lang, {
   designQuestion: string;
   apply: string;
   verify: string;
+  needsResearch: string;
   caution: string;
   evidence: string;
   noMatches: string;
@@ -1110,6 +1116,7 @@ const principleFallbackLabels: Record<Lang, {
     designQuestion: 'Design question',
     apply: 'Apply',
     verify: 'Verify',
+    needsResearch: 'Only participants or analytics can show',
     caution: 'Caution',
     evidence: 'Evidence',
     noMatches: 'No catalog principles matched the supplied selectors.',
@@ -1127,6 +1134,7 @@ const principleFallbackLabels: Record<Lang, {
     designQuestion: '설계 질문',
     apply: '적용',
     verify: '검증',
+    needsResearch: '참가자나 분석 데이터로만 확인',
     caution: '주의',
     evidence: '근거',
     noMatches: '입력한 조건에 맞는 카탈로그 원칙이 없습니다.',
@@ -1144,6 +1152,7 @@ const principleFallbackLabels: Record<Lang, {
     designQuestion: '設計上の問い',
     apply: '適用',
     verify: '確認',
+    needsResearch: '参加者または分析データでのみ確認',
     caution: '注意',
     evidence: 'エビデンス',
     noMatches: '指定した条件に一致するカタログ原則はありません。',
@@ -1167,7 +1176,8 @@ function renderPrinciplePlan(p: UxPrinciplePlan): string {
       `- ${labels.relevance}: ${principle.whyRelevant.join(' · ')}`,
       `- ${labels.designQuestion}: ${principle.designQuestion}`,
       `- ${labels.apply}: ${principle.apply.join(' · ')}`,
-      `- ${labels.verify}: ${principle.verify.join(' · ')}`,
+      ...(principle.inspect.try.length ? [`- ${labels.verify}: ${principle.inspect.try.map((item) => item.text).join(' · ')}`] : []),
+      ...(principle.inspect.needsResearch.length ? [`- ${labels.needsResearch}: ${principle.inspect.needsResearch.join(' · ')}`] : []),
       `- ${labels.caution}: ${principle.caution}`,
       `- ${labels.evidence}: ${labels.evidenceKind[principle.evidence.kind]} / ${labels.evidenceConfidence[principle.evidence.confidence]}`,
     );
@@ -1212,23 +1222,17 @@ function renderDesignMd(r: DesignMdTokensResult): string {
   return lines.join('\n');
 }
 
-function renderTokens(r: ComposeDesignTokensResult, repo: CatalogRepository): string {
+function renderTokens(r: ComposeDesignTokensResult): string {
   const lines = [`# Tokens — ${r.primaryStyleId} (${r.format}, ${r.colorMode})`];
   if (r.warnings.length) lines.push('', '⚠ Contrast warnings:', ...r.warnings.map((w) => `- ${w}`));
   if (r.notes.length) lines.push('', 'Notes:', ...r.notes.map((n) => `- ${n}`));
-  lines.push('', '```', tokenFileText(r), '```');
-  if (r.structure) {
-    const structure = styleStructure(r.structure.styleId, repo);
-    lines.push('', `Structure (${structure.styleId}, full detail at ${r.structure.resourceUri}): ${structure.archetype.hero}`,
-      `Section order: ${structure.archetype.sectionOrder.join(' → ')}`,
-      ...structure.signatureMoves.map((move) => `- Move ${move.name}: ${move.build}`));
-  }
+  lines.push('', '```', tokenFileText(r), '```', '', 'How to build this look (use what the page needs):', ...r.techniques.map((line) => `- ${line}`));
   if (r.contract) {
     // Text-only clients need the current companion; a style resource links to
     // native values and cannot recover this request's edits or accepted repairs.
     const companion = {
       contract: r.contract,
-      ...(r.format === 'css-variables' ? { visualContract: r.visualContract } : {}),
+      ...(r.format === 'css-variables' && r.visualContract ? { visualContract: r.visualContract } : {}),
       repairProposals: r.repairProposals,
     };
     lines.push('', `Visual contract ${r.format === 'css-variables' ? 'companion' : 'metadata'} (JSON)`,

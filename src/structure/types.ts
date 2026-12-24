@@ -1,13 +1,5 @@
 import type { LocalizedText } from '../types.js';
 
-export const STRUCTURE_JOBS = ['opening', 'proof', 'capabilities', 'action', 'orientation'] as const;
-/** What a section does for the visitor; a banned pattern is replaced by a move that does the same job. */
-export type StructureJob = (typeof STRUCTURE_JOBS)[number];
-
-export const GUIDE_BASES = ['specimen', 'blueprint', 'catalog', 'authored'] as const;
-/** Where an authored statement comes from: the style's specimen page, its blueprint, its catalog entry, or new authoring. */
-export type GuideBasis = (typeof GUIDE_BASES)[number];
-
 export const GLOBAL_PATTERN_IDS = [
   'gradient-blob-hero',
   'centered-stack-hero',
@@ -21,84 +13,63 @@ export const GLOBAL_PATTERN_IDS = [
 ] as const;
 export type GlobalPatternId = (typeof GLOBAL_PATTERN_IDS)[number];
 
-export const STYLE_RULE_IDS = [
-  'corner-radius',
-  'shadow-blur',
-  'hard-shadow',
-  'shadow-layers',
-  'gradient-fill',
-  'backdrop-blur',
-  'glow',
-  'centered-copy',
-  'unguarded-motion',
-  'eased-motion',
-  'accent-hues',
-  'canvas',
-  'text-on-effect',
-  'nested-surfaces',
-  'icon-tiles',
-  'faint-borders',
-  'typeface',
-  'imagery',
-  'crowded-grid',
-] as const;
-export type StyleRuleId = (typeof STYLE_RULE_IDS)[number];
-
-export interface StyleRuleParams {
-  'corner-radius': { max?: number; min?: number; allowCircles?: boolean };
-  'shadow-blur': { maxBlurPx: number };
-  'hard-shadow': { minOffsetPx: number };
-  'shadow-layers': { maxLayers: number };
-  'gradient-fill': { scope: 'any' | 'cards' | 'text' };
-  'backdrop-blur': { maxBlurPx: number };
-  glow: { maxElements: number; target: 'any' | 'text' };
-  'centered-copy': { minWords: number };
-  'unguarded-motion': { includeFinite: boolean };
-  'eased-motion': { maxDurationMs: number };
-  'accent-hues': { max?: number; min?: number; minSaturation: number };
-  canvas: { forbid: 'pure-white' | 'light' | 'dark' | 'tinted' };
-  'text-on-effect': { surface: 'gradient' | 'glass'; minWords: number };
-  'nested-surfaces': { kind: 'card' | 'glass' };
-  'icon-tiles': { maxTiles: number };
-  'faint-borders': { minAlpha: number };
-  typeface: { role: 'display' | 'body'; require?: 'monospace' | 'serif' | 'sans'; forbid?: Array<'monospace' | 'serif' | 'sans'>; forbidFamilies?: string[] };
-  imagery: { forbid: Array<'illustration' | 'photo' | 'emoji'> };
-  'crowded-grid': { maxColumns: number };
+/** What the style's own page on the website is about. A page built with the style is about something else. */
+export interface GuideExample {
+  subject: string;
+  /** Words for things only that subject has. Validation keeps them out of the look. */
+  parts: string[];
 }
 
-export type StyleBanSource =
-  | { kind: 'constraint'; text: string }
-  | { kind: 'visual-contract'; path: string; value: string | number }
-  | { kind: 'specimen'; note: string };
+/**
+ * How things appear in a style: its material, light, type and temperament, the same whether the page is a shop, a
+ * settings screen or an article. A line names no device of the style's page on the website (a dial, a board, a ring of
+ * ticks): until 2026-12-25 the looks did, and a pottery page in zen-minimalism came out as the website's tea bowl with
+ * its ring. The page itself (what leads, which parts it has, their order and places) comes from the product; see layout.ts.
+ */
+export interface StyleLook {
+  essence: string;
+  color: string;
+  type: string;
+  surface: string;
+  shape: string;
+  space: string;
+  motion: string;
+  imagery: string;
+  /** How to make the material in CSS or SVG, with values. */
+  techniques: string[];
+}
 
-export type StyleBanDef = {
-  [R in StyleRuleId]: { rule: R; params: StyleRuleParams[R]; why: string; source: StyleBanSource };
-}[StyleRuleId];
-
-export interface SignatureMoveDef {
+/**
+ * One feeling the style can have: its materials, light, pictures and colours. The style stays the same; the mood is what
+ * makes two pages in it feel like different places.
+ */
+export interface StyleMood {
   id: string;
   name: string;
-  build: string;
-  purpose: string;
-  jobs: StructureJob[];
-  basis: GuideBasis;
+  feel: string;
+  /** Two things one could see on opening a page in this mood. Examples to write the page's own scene from. */
+  scenes: [string, string];
+  /** A few colours to start from. The tokens fill in the rest; see tokens/moods.ts. */
+  colors: { ground: string; words: string; mark?: string };
+  /** The style's CSS variables in this mood. */
+  vars?: Record<`--${string}`, string>;
 }
 
-/** Authored structural guidance for one catalog style; numbers come from the catalog at runtime. */
-export interface StructureGuideDef {
+export interface StyleGuideDef {
   styleId: string;
-  hero: string;
-  grid: string;
-  sectionOrder: string[];
-  density: string;
-  typeScale: string;
-  basis: GuideBasis;
-  /** Where an authored archetype breaks from the style's specimen page, and why. */
-  departure?: string;
-  moves: SignatureMoveDef[];
-  bans: StyleBanDef[];
-  /** Global patterns this style's own identity requires, with the reason they are allowed. */
+  example: GuideExample;
+  look: StyleLook;
+  /** Different feelings this style can have. The website's own colours are the mood 'original' of the tokens. */
+  moods: StyleMood[];
+  /** CSS variables for colours the tokens have no role for, with the website's value of each. */
+  variables?: Record<`--${string}`, string>;
+  /** Generic page patterns that this look is made of, with the reason. */
   allow?: Partial<Record<GlobalPatternId, string>>;
+}
+
+/** The parts, as whole words in singular or plural, that a text names. */
+export function namedParts(parts: string[], text: string): string[] {
+  return parts.filter((part) => new RegExp(`\\b${part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?:s|es)?\\b`, 'i').test(text));
 }
 
 export interface CriterionDef {
@@ -108,7 +79,6 @@ export interface CriterionDef {
 
 export interface GlobalPatternDef {
   id: GlobalPatternId;
-  job: StructureJob | 'page';
   severity: 'major' | 'minor';
   scope: 'opening' | 'section' | 'page';
   name: LocalizedText;
@@ -121,9 +91,9 @@ export interface GlobalPatternDef {
   supersededBy?: GlobalPatternId[];
 }
 
-export interface StyleRuleDef<R extends StyleRuleId = StyleRuleId> {
-  id: R;
-  name: (params: StyleRuleParams[R]) => LocalizedText;
-  fix: (params: StyleRuleParams[R]) => LocalizedText;
-  criteria: (params: StyleRuleParams[R]) => CriterionDef[];
+/** Words that place things on a page. A look that needs one of them describes a layout. */
+const PLACEMENT = /\b(?:hero|header|footer|sidebar|nav(?:igation)? bar|top bar|bottom bar|first (?:screen|view)|opening (?:screen|view)|above the fold|below the fold|sections?|columns?|sticky|scroll(?:s|ing|ed)?|full-?bleed|viewport|landing page|\d+(?:\.\d+)?(?:vw|vh|svh|dvh|lvh))\b/gi;
+
+export function layoutWords(text: string): string[] {
+  return [...new Set((text.match(PLACEMENT) ?? []).map((word) => word.toLowerCase()))];
 }

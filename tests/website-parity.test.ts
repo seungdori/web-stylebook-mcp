@@ -45,7 +45,7 @@ describe('pinned website visual parity', () => {
   it('covers brutalist-grid, editorial, and mono styles from the published website revision', () => {
     expect(fixture.schema).toBe('webstylebook.website-parity-fixture.v1');
     expect(fixture.source).toBe('https://github.com/seungdori/web-stylebook');
-    expect(fixture.sourceRevision).toBe('971a6432feacdac5f2c90fc85fac8010229dee22');
+    expect(fixture.sourceRevision).toBe('ee90b6d4a147fe584553f4b986f3b1b71cad4e47');
     expect(new Set(fixture.cases.map((item) => item.group))).toEqual(new Set(['brutalist-grid', 'editorial', 'mono', 'control']));
     expect(fixture.cases.some((item) => item.styleId === 'brutalist-grid')).toBe(true);
     expect(fixture.cases.some((item) => item.styleId === 'editorial-silence')).toBe(true);
@@ -111,12 +111,12 @@ describe('pinned website visual parity', () => {
           || defaults!.monoFamily !== tokens.typography.monoFamily;
         expect(changed, label).toBe(true);
         expect(result.notes.some((note) => note.includes('authored faces')), label).toBe(true);
-        expect(result.notes.some((note) => note.includes('suggests a serif')), label).toBe(false);
+        expect(result.notes.some((note) => note.includes('is set in a serif face')), label).toBe(false);
       } else {
         expect(tokens.typography.displayFamily, label).toBe(defaults!.displayFamily);
         expect(tokens.typography.bodyFamily, label).toBe(defaults!.bodyFamily);
         expect(tokens.typography.monoFamily, label).toBe(defaults!.monoFamily);
-        expect(result.notes.some((note) => note.includes('family starting points') || note.includes('family-defaults')), label).toBe(true);
+        expect(result.notes.some((note) => note.includes('family starting points') || note.includes('sans family defaults')), label).toBe(true);
       }
     }
   });

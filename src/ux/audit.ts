@@ -269,9 +269,11 @@ export function auditRenderedUx(input: AuditRenderedUxInput) {
   const locale = input.locale ?? 'en';
   const t = say[locale];
   if (!input.measurements.length || input.measurements.length > UX_LIMITS.measurements) throw new UxAuditError(`pass 1 to ${UX_LIMITS.measurements} measurements, one per viewport`);
-  const measured = input.measurements.filter((m) => m.ux);
-  if (!measured.length) {
-    throw new UxAuditError(`no measurement has a ux section: run the probe from ${CRAFT_PROBE_URI} (version ${CRAFT_PROBE_VERSION} or later) on the rendered page and pass what it returns`);
+  // Leaving one out would report signals as clean for a viewport nobody measured.
+  const measured = input.measurements;
+  const without = measured.filter((m) => !m.ux);
+  if (without.length) {
+    throw new UxAuditError(`no ux section in the measurement for ${without.map((m) => `${m.viewport.width}px`).join(' and ')}: run the probe from ${CRAFT_PROBE_URI} (version ${CRAFT_PROBE_VERSION} or later) on the rendered page at that width and pass what it returns`);
   }
   // One entry per signal, across viewports: the worst priority, the largest count, evidence from the narrowest viewport.
   const merged = new Map<UxSignalId, Hit & { viewports: number[] }>();

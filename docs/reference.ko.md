@@ -19,7 +19,7 @@ API 키 없음. 모델 호출 없음. 네트워크 없음. 프로젝트 파일�
 | **UX 근거** | "힉의 법칙에 따르면…"으로 논의 종료 | 근거 신뢰도(strong·contextual·contested)가 붙어 법칙으로 단정할 수 없는 점검 질문 |
 | **UI 상태** | 해피패스만, 빈/에러/로딩은 나중에 덧붙임 | 표면별 필수/권장/도메인 상태를 처음부터 |
 | **토큰** | 손으로 고른 hex, 대비는 거의 미확인 | 역할 기반 토큰 + WCAG 대비 경고 |
-| **구조** | 토큰이 기본 템플릿(히어로 + 로고 + 카드 3장)의 색만 바꿈 | 방향마다 레이아웃 아키타입과 시그니처 무브, 그리고 빌드한 페이지에서 템플릿을 잡아내는 감사 |
+| **스타일** | 토큰이 기본 템플릿(히어로 + 로고 + 카드 3장)의 색만 바꿈 | 느낌이 6가지씩 있는 스타일 48개, 제품에서 나오는 배치, 그리고 만든 페이지에서 템플릿을 찾아내는 감사 |
 | **감사** | 요약만 보고 "좋아 보임" 판정 | 안정적인 검사 ID·심각도·필요 증거·미검증 상태를 갖춘 화면별 감사 계획 |
 | **결과** | 지적과 제안에서 끝나는 검토 | 실제 수정·검증·전후 비교를 포함한 결과 보고 |
 
@@ -115,7 +115,7 @@ API 키 없음. 모델 호출 없음. 네트워크 없음. 프로젝트 파일�
 시각·보존 검사는 결과에 연결한 전후 캡처를 모두 참조해야 합니다. 비교 조건이 다르거나 폰트가
 로딩되지 않은 캡처에 의존한 검사는 통과하지 못하며, 같은 이미지를 서로 다른 경로·조건·소스의
 증거로 사용할 수 없습니다. 검증 규칙 업데이트 후에는 계획을 다시 받아 `workflow.planHash`를
-사용하세요(`validationVersion: 3`).
+사용하세요(`validationVersion: 4`).
 
 선택 필드 세 개는 증거가 주장할 수 있는 범위를 밝힙니다. `checks[].method`는 누가 어떤 방법으로
 관찰했는지 기록합니다(`static`, `browser`, `agent-review`, `participant`, `analytics`). `static`이나
@@ -194,9 +194,11 @@ MCP는 제출된 증거의 범위와 일관성을 검사하고 **실제 파일 �
 }
 ```
 
-여기서 달라진 점에 주목하세요 — 후보마다 다른 점수(0.87, 0.86, 0.79)를 받고, `ranking`이 1위가 2위를 이긴 이유를 알려 줍니다. 이 예시에서는 차이가 0.01점입니다. `runtime-signal`이 피하라고 한 `cyberpunk-glitch`와 dark·tech 특성을 공유하기 때문입니다. 이렇게 작은 차이도 승자로 보고하며, 에이전트가 제품 맥락과 함께 판단합니다. 상위 두 방향의 점수가 정말 같으면 승자를 만들어 내지 않고 `ranking.tied`로 동점이라고 알립니다. 탈락한 스타일에는 사유 코드가 붙고, 페어링은 강제가 아니라 제안입니다. 서버는 근거를 주고, 결정은 에이전트가 합니다.
+여기서 달라진 점에 주목하세요 — 후보마다 다른 점수(0.87, 0.86, 0.79)를 받고, `ranking`이 1위가 2위를 이긴 이유를 알려 줍니다. 이 예시에서는 차이가 0.01점입니다. `runtime-signal`이 피하라고 한 `cyberpunk-glitch`와 dark·tech 특성을 공유하기 때문입니다. 이렇게 작은 차이도 승자로 보고하며, 에이전트가 제품 맥락과 함께 판단합니다. 상위 두 방향의 점수가 정말 같으면 승자를 만들어 내지 않고 `ranking.tied`로 동점이라고 알립니다. 동점이면 모션과 유지 부담이 적고, 톤이 차분하고, 라이트 모드가 있는 스타일을 먼저 보여 줍니다. 그 안의 순서는 요청 내용이 정하므로 같은 요청에는 항상 같은 결과가 나옵니다. `guidance`는 동점을 가를 입력을 알려 줍니다. 탈락한 스타일에는 사유 코드가 붙고, 페어링은 강제가 아니라 제안입니다. 서버는 근거를 주고, 결정은 에이전트가 합니다.
 
-`pageRole`로 페이지가 하는 일을 알려 주세요(예: `marketing-landing`, `dashboard`, `settings`, `docs`, `product-detail`). `operational-saas` 제품의 랜딩 페이지는 구매를 검토하는 사람이 한 번 읽는 페이지입니다. 그래서 `density`나 `usageFrequency`를 주지 않으면 제품 유형 대신 페이지 역할이 이 값을 정하고, 제품 적합도에도 페이지가 하는 일(랜딩 페이지는 `campaign`)을 함께 셉니다. `pageRole`을 빼면 설명문의 페이지 이름("landing page", "랜딩 페이지", "ランディングページ" 등)으로 추론합니다.
+`pageRole`로 페이지가 하는 일을 알려 주세요(예: `marketing-landing`, `dashboard`, `settings`, `docs`, `product-detail`). `operational-saas` 제품의 랜딩 페이지는 구매를 검토하는 사람이 한 번 읽는 페이지입니다. 그래서 `density`나 `usageFrequency`를 주지 않으면 제품 유형 대신 페이지 역할이 이 값을 정하고, 제품 적합도에도 페이지가 하는 일(랜딩 페이지는 `campaign`)을 함께 셉니다. `pageRole`을 빼면 설명문의 페이지 이름("landing page", "랜딩 페이지", "ランディングページ" 등)으로 추론합니다. 업체의 홈페이지("치과 홈페이지")는 `marketing-landing`으로 읽지만, `productType`이 없으면 캠페인으로 평가하지 않습니다.
+
+`constraints`는 한국어, 영어, 일본어로 쓸 수 있습니다. 한 항목에는 요구를 하나만 쓰세요. "다크 모드, 그라디언트 금지"를 한 항목으로 쓰면 순위에 쓰지 않습니다. 서버가 모르는 부분이 다크 모드도 금지하는지 알 수 없기 때문입니다. 색상 모드("다크 모드 필수", "dark mode required", "ダークモード対応")를 쓰면 그만큼 밝거나 어두운 느낌도, 그런 웹사이트 버전도 없는 스타일의 점수를 깎고, 탈락시키지는 않습니다. 거의 모든 스타일에 둘 다 있습니다. 동작 줄이기와 고대비를 지킬 수 없는 스타일은 탈락합니다. 키보드 우선과 장식 없음은 점수를 깎습니다. 그 밖의 제약이나 제약의 일부는 `resolvedContext.missingInformation`에 넣으므로, 에이전트가 만들 때 직접 적용합니다. "선택 사항"이라고만 말하는 제약은 넣지 않습니다. `productDescription`에 쓴 색상 모드는 요구가 분명할 때만 순위에 씁니다("다크 모드 필수"). 분명하지 않으면 쓰지 않았다고 `missingInformation`에 알립니다.
 
 그다음 고른 방향을 실제 토큰으로:
 
@@ -204,82 +206,68 @@ MCP는 제출된 증거의 범위와 일관성을 검사하고 **실제 파일 �
 // → compose_design_tokens({ primaryStyleId: "quiet-utility", format: "css-variables" })
 // WCAG 대비 경고 0건
 :root {
-  --color-canvas: #ffffff;
-  --color-text:   #1f2328;
-  --color-accent: #526371;
-  --color-border: #cecfd0;
+  --color-canvas: #edf0dc;
+  --color-text:   #1f2c20;
+  --color-accent: #a12a1e;
+  --color-border: #c0c5b3;
   /* … 역할 기반 색·타이포·간격·radius·모션·밀도 */
 }
 ```
 
 호출 두 번으로 에이전트는 방향을 고르고, 무엇이 왜 탈락했는지 보고, WCAG를 통과하는 토큰까지 받았습니다. 코드 한 줄 생성하지 않고.
 
-이 대비 검사는 렌더링된 화면을 측정한 값이 아니라 토큰 값으로 계산한 결과입니다. `accentOverride`는 `#`가 있든 없든 3·6·8자리 hex를 받아 `#`를 붙인 값으로 돌려줍니다. 반투명한 8자리 강조색은 alpha를 그대로 두고 반환한 `canvas` 위에 칠한 색으로 검사하며, 그 밖의 배경에서는 렌더링 화면에서 대비를 확인해야 한다고 경고합니다. 최종 대비는 페이지가 렌더링되는 곳에서 확인하세요.
+이 대비 검사는 렌더링된 화면을 측정한 값이 아니라 토큰 값으로 계산한 결과입니다. `accentOverride`는 `#`가 있든 없든 3·6·8자리 hex를 받아 `#`를 붙인 값으로 돌려줍니다. 반투명한 8자리 강조색은 alpha를 그대로 두고, 렌더링 화면에서 대비를 확인해야 한다고 경고합니다. 최종 대비는 페이지가 렌더링되는 곳에서 확인하세요.
 
-## 토큰이 아니라 구조
+## 배치가 아니라 스타일
 
-토큰은 페이지의 색만 바꿉니다. 그래서 모든 후보에 `structure`가 함께 붙습니다. 레이아웃 아키타입(히어로 구성, 그리드 리듬, 섹션 순서, 밀도, 타입 스케일 쓰는 법), 각자 맡는 역할이 적힌 시그니처 무브 2~3개, 그리고 페이지에 넣으면 안 되는 패턴입니다. `webstylebook://styles/{id}`에는 무브별 구현 단계와 금지 항목별 탐지 기준이 더 들어 있습니다. `compose_design_tokens`는 이 구조를 가리키는 참조(스타일 id, 리소스 URI, 무브 id)를 돌려주고 텍스트 출력에 히어로와 무브를 적습니다. 아키타입이 스타일의 표본 페이지와 다르면 `basis`가 `authored`이고, `departure`에 그 이유가 있습니다.
+스타일은 요소가 어떻게 보이는지만 정합니다. 무엇을 어디에 둘지는 정하지 않습니다. `recommend_design_direction`의 모든 후보에는 `look`이 있습니다. 스타일을 한 줄로 설명한 문장, 느낌의 이름, 나머지 내용이 있는 리소스 주소입니다. `webstylebook://styles/{id}`에는 스타일의 모습 전체가 있습니다. 색, 글꼴, 재질, 모양, 여백, 움직임, 이미지, 그리고 그 모습을 만드는 CSS 기법입니다. 피할 것을 적은 목록은 없습니다. 페이지에 안 어울리는 것은 화면을 보면 알 수 있습니다. 모든 스타일에는 `moods`도 있습니다. 한 스타일에 어울리는 느낌 6가지이고, 느낌마다 재료, 빛, 사진, 장면 두 가지, 색 몇 가지가 있습니다. 장면은 페이지를 열었을 때 보일 만한 모습입니다. 예를 들면 큰 단어 하나를 무늬가 될 때까지 반복한 화면입니다. `start_ui_design`은 요청마다 느낌 하나와 장면 하나를 골라 맨 앞에 놓습니다. 그래서 모든 제품이 같은 느낌에서 시작하지 않습니다. 에이전트는 느낌을 고르거나 섞거나 새로 만들고, 이 제품의 장면을 글로 쓴 뒤 그 장면부터 만듭니다. 그다음 `compose_design_tokens`의 `mood`에 느낌을 넣고 `overrides.colors`에 초안의 색을 넣습니다. 나머지 색은 도구가 맞춥니다. `mood: "original"`은 웹사이트의 색을 돌려줍니다. 웹사이트는 스타일마다 예시 페이지를 하나씩 보여 줍니다. 서버는 그 페이지의 첫 화면, 섹션 순서, 스크롤 효과를 알려 주지 않습니다. 그래서 같은 스타일로 만든 세 제품이 같은 페이지가 되지 않습니다.
 
-빌드한 뒤에는 페이지의 HTML과 CSS를 `audit_page_structure`에 넘깁니다. 아래는 에이전트가 기본 SaaS 템플릿으로 만든 페이지([`generic-saas-tailwind.html`](https://github.com/seungdori/web-stylebook-mcp/blob/master/tests/fixtures/page-structure/generic-saas-tailwind.html))를 `quiet-utility` 기준으로 검사한 실제 출력입니다.
+배치는 장면이 정합니다. 작업하는 화면에서는 작업 내용이, 읽는 페이지에서는 글이 장면이 됩니다. 이런 페이지에서 느낌은 색, 글꼴, 선, 상태 표시로 드러납니다(`start_ui_design`의 `layout.rule`). `compose_design_tokens`는 토큰과 함께 CSS 기법(`techniques`)을 돌려주고, `DESIGN.md`에는 스타일의 모습 전체가 들어갑니다.
+
+페이지를 만든 뒤에는 휴대폰과 데스크톱 너비에서 화면을 보고, 이상한 곳을 고치고, `audit_copy`를 한 번 실행합니다. 새 페이지의 점검은 이것이 전부입니다. 아래 감사는 리뷰를 요청할 때 씁니다.
+
+리뷰할 때는 페이지의 HTML과 CSS를 `audit_page_structure`에 넘깁니다. 아래는 에이전트가 기본 SaaS 템플릿으로 만든 페이지([`generic-saas-tailwind.html`](https://github.com/seungdori/web-stylebook-mcp/blob/master/tests/fixtures/page-structure/generic-saas-tailwind.html))를 검사한 실제 출력입니다.
 
 ```jsonc
 // → audit_page_structure({ html, styleId: "quiet-utility", locale: "ko" })
 // ← 구조 감사 결과 (일부)
 {
-  "summary": { "clean": false, "findings": 9, "major": 7, "minor": 2, "notVerified": 1, "checked": 13, "claims": { "shape-observation": 0, "style-fidelity": 9, "required-element": 0 } },
+  "summary": {"clean": false, "findings": 7, "major": 6, "minor": 1, "notVerified": 0, "checked": 9, "claims": {"shape-observation": 7, "required-element": 0}},
   "findings": [
     {
       "patternId": "logo-strip",
       "name": "로고 띠",
+      "claim": "shape-observation",
       "severity": "major",
       "locations": ["section#customers > div.mx-auto"],
-      "observed": { "logos": 5, "marquee": false, "muted": true },
-      "replaceWith": {
-        "instruction": "실제 고객을 밝힐 권한과 이유가 없다면 지우세요. 대신 방문자가 직접 확인할 수 있는 근거(실제 결과·결과물·이름이 있는 사례)를 이 스타일의 근거 무브로 보여 주세요.",
-        "moves": [
-          { "id": "quiet-utility-itinerary-rail", "name": "Itinerary on a coloured rail" }
-        ]
-      }
+      "observed": {"logos": 5, "marquee": false, "muted": true},
+      "fix": "과업을 방해할 때만 바꾸세요. 실제 고객을 밝힐 권한과 이유가 없다면 지우세요. 대신 방문자가 직접 확인할 수 있는 근거(실제 결과·결과물·이름이 있는 사례)를 보여 주세요."
     },
     {
       "patternId": "generic-saas-skeleton",
-      "observed": { "sections": "opening → proof → features → testimonials → cta", "templateSections": 5 },
-      "replaceWith": {
-        "archetype": "sectionOrder"
-      }
+      "claim": "shape-observation",
+      "observed": {"sections": "opening → proof → features → testimonials → cta", "templateSections": 5},
+      "fix": "과업을 방해할 때만 바꾸세요. 이 제품을 보러 온 사람이 다음에 궁금해할 순서로 페이지를 다시 짜세요. 제품 고유의 내용이 없는 템플릿 섹션은 빼세요."
     }
-    // 나머지 7개: centered-stack-hero, trusted-by-band, icon-feature-grid, testimonial-carousel, closing-cta-banner, quiet-utility/shadow-blur, quiet-utility/corner-radius
-  ],
-  "replacements": {
-    "moves": {
-      "quiet-utility-itinerary-rail": { "name": "Itinerary on a coloured rail", "purpose": "Proof: the answer is the journey itself, leg by leg with times, and each line keeps one colour and number on the map, the rail and the timetable.", "build": "Lay each leg on a 48px / 26px / 1fr grid with a 12px gap: …" }
-    },
-    "sectionOrder": [
-      "Top bar: section tabs, the product mark and the departure-time select",
-      "Map: the schematic, with the line legend, a From/To picker and zoom controls in small ruled boxes on its edges",
-      "Control column: the task title, A and B station fields with a swap button, and Fastest / Fewest changes tabs",
-      "Result: a time-to-time recap with duration, stops and changes, then the itinerary leg by leg and a slate 'See next trains' action",
-      "Timetable: the platform panel with origin, line, direction and platform, five selectable departure rows and a muted footer note"
-    ]
-  }
+    // 나머지 5개: centered-stack-hero, trusted-by-band, icon-feature-grid, testimonial-carousel, closing-cta-banner
+  ]
 }
 ```
 
-발견 항목마다 위치, 관찰값, 그리고 그 자리에 대신 넣을 것을 알려 줍니다. 대신 넣을 것은 고른 스타일에서 같은 역할을 하는 시그니처 무브(로고 띠라면 근거 역할), 히어로 구성, 섹션 순서입니다. 발견 항목에는 무브와 아키타입 부분의 이름만 있고, 그 목적·만드는 방법·히어로·섹션 순서는 `replacements`에 한 번씩 있습니다. 여러 발견 항목이 같은 무브를 가리키기 때문입니다. 다시 빌드하고 감사를 한 번 더 돌린 뒤, `get_design_audit_plan.includeGroups`에 `"structure"`를 넣고 돌려받은 `evidence`와 `results`를 `validate_design_audit_result`에 넘기세요. 뷰포트마다 다른 `targetId`로 감사하세요. 증거 id에 `targetId`가 들어가므로 여러 실행 결과를 함께 검증할 수 있습니다. 이 검사는 브라우저 렌더링이 아니라 제출한 HTML과 CSS에 대한 결정적 휴리스틱입니다. `clean`은 모든 검사가 실행되었고 이 패턴들을 찾지 못했다는 뜻이지, 디자인이 통과했다는 뜻이 아닙니다. 스타일별 지침(아키타입과 무브)은 카탈로그의 `layout`·`typography` 필드처럼 영어로 작성되어 있고, 패턴 이름과 안내 문장은 `locale`을 따릅니다.
+발견 항목마다 위치, 관찰값, 그리고 할 일(`fix`)을 알려 줍니다. 대신 넣을 배치는 알려 주지 않습니다. 그 자리에 맞는 내용은 제품마다 다르기 때문입니다. 과업을 방해하는 것을 고치고 감사를 한 번 더 돌린 뒤, `get_design_audit_plan.includeGroups`에 `"structure"`를 넣고 돌려받은 `evidence`와 `results`를 `validate_design_audit_result`에 넘기세요. 뷰포트마다 다른 `targetId`로 감사하세요. 증거 id에 `targetId`가 들어가므로 여러 실행 결과를 함께 검증할 수 있습니다. 이 검사는 브라우저 렌더링이 아니라 제출한 HTML과 CSS에 대한 결정적 휴리스틱입니다. `clean`은 모든 검사가 실행되었고 이 패턴들을 찾지 못했다는 뜻이지, 디자인이 통과했다는 뜻이 아닙니다. 스타일의 모습은 영어로 작성되어 있고, 패턴 이름과 안내 문장은 `locale`을 따릅니다.
 
 모든 발견 항목과 검사에는 `claim`이 있고, `summary.claims`는 claim별 발견 수를 셉니다. 형태 자체는 과업의 결함이 아니기 때문입니다.
 
 | `claim` | 언제 | 발견했을 때 결과 |
 |---|---|---|
-| `style-fidelity` | 고른 `styleId`에 비추어 검사한 일반 금지 패턴과 스타일 전용 금지 항목 | FIX_NOW(major) 또는 RISK(minor). 페이지가 고른 방향에서 벗어났다는 뜻입니다 |
-| `shape-observation` | `styleId` 없이 검사한 일반 금지 패턴 | `cant-tell` 증거와 함께 NOT_VERIFIED. 형태는 있지만 과업을 방해하는지는 확인하지 않았습니다. 과업에 비추어 판단하고(서로 다른 업무로 이동하는 카드 3개는 문제가 아닙니다), `manual` 증거와 함께 PASS, RISK, FIX_NOW를 제출하세요. 형태가 없으면 NOT_APPLICABLE입니다 |
-| `required-element` | `productType`의 필수 요소 | 없거나 첫 화면 밖에 있으면 FIX_NOW |
+| `shape-observation` | 흔한 페이지 패턴. `styleId`가 있어도 같습니다 | `cant-tell` 증거와 함께 NOT_VERIFIED. 형태는 있지만 과업을 방해하는지는 확인하지 않았습니다. 과업에 비추어 판단하고(서로 다른 업무로 이동하는 카드 3개는 문제가 아닙니다), `manual` 증거와 함께 PASS, RISK, FIX_NOW를 제출하세요. 형태가 없으면 NOT_APPLICABLE입니다 |
+| `required-element` | `productType`의 필수 요소 | 없으면 FIX_NOW. 첫 화면 밖에 있을 때는 아래를 보세요 |
 
-`severity`는 주장이 확인됐을 때의 심각도입니다. 페이지가 사진의 스톡 사이트를 밝힌 `stock-photo-hero`("Photo by … on Unsplash"나 그 사이트 링크)는 `styleId`가 있어도 `shape-observation`입니다. 사진이 제품의 실제 장소·소재·쓰임을 보여 주는지 판단하세요. `styleId`가 있으면 도구 항목을 이유와 함께 `supersedes`하는 `dom` 증거로 PASS를 기록합니다. 출처 표기가 없으면 `style-fidelity`이고, 플레이스홀더 서비스는 출처 표기로 보지 않습니다.
+`severity`는 주장이 확인됐을 때의 심각도입니다. `stock-photo-hero`는 사진이 제품의 실제 장소·소재·쓰임을 보여 주는지 판단하세요. 발견 항목은 페이지가 사진의 스톡 사이트를 밝혔는지("Photo by … on Unsplash"나 그 사이트 링크)도 알려 줍니다. 플레이스홀더 서비스는 출처 표기로 보지 않습니다.
 
 ### 스타일이 뺄 수 없는 필수 요소
 
-디자인 방향 때문에 페이지가 제 기능을 잃으면 안 됩니다. 앞선 쇼케이스 실험([#7](https://github.com/seungdori/web-stylebook-mcp/issues/7))에서 MCP로 만든 럭셔리 스킨케어 페이지는 첫 화면에 구매 버튼 하나만 남겼습니다. 대조군 페이지는 용량, 하룻밤 기준 가격, 장바구니 담기, 배송·보증 안내를 보여 줬습니다. 그래서 `recommend_design_direction`은 `mustHaves`도 반환합니다. 판단한 제품 유형에 꼭 필요한 요소와 각 요소가 있어야 할 위치(zone)입니다. 스타일은 이 요소의 모양을 바꿀 수 있지만, 빼거나 정해진 위치 밖으로 옮기면 안 됩니다. 이 요소는 첫 화면에 대한 아키타입의 제한("행동 하나, 짧은 문장 하나")보다 우선합니다. 첫 화면 항목은 모두 히어로에 넣으세요. 후보마다 `structure.mustHaves`가 같은 역할을 하는 그 스타일의 시그니처 무브를 알려 줍니다. 예를 들어 배송·보증 안내를 담을 수 있는 근거 무브입니다.
+디자인 방향 때문에 페이지가 제 기능을 잃으면 안 됩니다. 앞선 쇼케이스 실험([#7](https://github.com/seungdori/web-stylebook-mcp/issues/7))에서 MCP로 만든 럭셔리 스킨케어 페이지는 첫 화면에 구매 버튼 하나만 남겼습니다. 대조군 페이지는 용량, 하룻밤 기준 가격, 장바구니 담기, 배송·보증 안내를 보여 줬습니다. 그래서 `recommend_design_direction`은 `mustHaves`도 반환합니다. 판단한 제품 유형에 꼭 필요한 요소와 각 요소가 있어야 할 위치(zone)입니다. 스타일은 이 요소의 모양을 바꿀 수 있지만, 빼거나 정해진 위치 밖으로 옮기면 안 됩니다. 첫 화면을 비워 보이게 하는 것보다 이 요소가 우선합니다. 첫 화면 항목은 모두 스크롤하기 전에 보여야 합니다.
 
 | 제품 유형 | 페이지 | 첫 화면 | 페이지 어디든 |
 |---|---|---|---|
@@ -336,22 +324,10 @@ MCP는 제출된 증거의 범위와 일관성을 검사하고 **실제 파일 �
       "scope": "must-have",
       "severity": "major",
       "observed": { "status": "misplaced", "zone": "first-screen", "found": 1, "inZone": 0 },
-      "replaceWith": {
-        "instruction": "첫 화면으로 옮기세요. 검사에서는 페이지 더 아래에서만 찾았는데 '장바구니 담기'은(는) 첫 화면에 있어서, 이 정보를 보기 전에 행동할 수 있습니다. 상품명 옆에 통화와 함께 가격을 보여 주세요. 용량마다 가격이 다르면 고른 용량의 가격을 보여 주세요.",
-        "moves": [
-          { "id": "noir-price-list-into-booking", "name": "Ruled price list that books the chosen service" }
-        ],
-        "archetype": "hero"
-      }
+      "fix": "첫 화면으로 옮기세요. 검사에서는 페이지 더 아래에서만 찾았는데 '장바구니 담기'은(는) 첫 화면에 있어서, 이 정보를 보기 전에 행동할 수 있습니다. 상품명 옆에 통화와 함께 가격을 보여 주세요. 용량마다 가격이 다르면 고른 용량의 가격을 보여 주세요."
     }
     // 나머지 2개: must-have/variant-choice, must-have/purchase-assurance
-  ],
-  "replacements": {
-    "moves": {
-      "noir-price-list-into-booking": { "name": "Ruled price list that books the chosen service", "purpose": "Lets a visitor compare work, time and price, then carry one service straight into a real free slot without retyping it.", "build": "A role=\"table\" list under a 1px ivory rule with rows on …" }
-    },
-    "hero": "A full-bleed macro photograph of the movement, 100vw wide and …"
-  }
+  ]
 }
 ```
 
@@ -543,10 +519,9 @@ alwaysApply: true
 Before writing HTML, CSS, JSX or other UI code for a new page or screen, call `start_ui_design`
 (web-stylebook MCP server) once with the product context and `pageRole`. If tools are listed by
 name only, load it first. For dashboards and charts, use it with your chart skill. Call
-`compose_design_tokens` when you write CSS or a theme. After building, run `audit_page_structure`
-and `audit_copy` on the rendered page, then `audit_rendered_craft` with the craft probe's measurements
-(`webstylebook://craft/probe.js`), fix what they find, then call `get_design_audit_plan` and
-`validate_design_audit_result`.
+`compose_design_tokens` when you write CSS or a theme. After building, look at the page at a phone and
+a desktop width, fix what looks wrong and run `audit_copy` once. Run the other audits only when I ask
+for a review.
 ```
 
 ## 툴
@@ -555,26 +530,26 @@ and `audit_copy` on the rendered page, then `audit_rendered_craft` with the craf
 |------|--------------|-----------------|
 | **`get_design_improvement_plan`** | 선택한 원론 지식과 캡처 → 판단 → 구현 → 검증 → 보고 흐름, 대상 조건과 workflow hash | 실제 수정은 호스트가 수행하며 context 없는 호출은 지식 탐색용입니다 |
 | **`validate_design_improvement_result`** | 실제 변경·캡처·검사 참조로 완료 상태, 남은 작업, 정규화 결과와 전후 보고서 반환 | 제출 증거의 범위·일관성을 검사하며 파일 내용이나 디자인 품질을 독립 인증하지 않습니다 |
-| **`start_ui_design`** | 새 페이지의 첫 호출: 상위 방향 3개, 고른 스타일의 hero·섹션 순서·signature move·금지 패턴, 페이지의 must-have, 저작 글꼴과 로딩 코드가 붙은 글꼴 짝 2개, 사진 계획, 문구 지침, 인자가 붙은 다음 호출을 16 KiB 안에 줍니다 | 사진과 문구는 계획만 줍니다. 검색하거나 쓰지 않으며, 방향은 판정이 아니라 근거입니다 |
-| **`recommend_design_direction`** | 사유 코드가 붙은 점수화 스타일 후보, 1위가 2위를 이긴 이유(또는 동점)를 알리는 `ranking`, *이유*가 붙은 **탈락** 스타일, 보조 페어링, 신뢰도, 후보별 페이지 `structure`, 제품 유형의 필수 요소와 각 위치를 담은 `mustHaves` | 최종 선택은 모델이 — 이건 근거 제공자입니다 |
+| **`start_ui_design`** | 새 페이지의 첫 호출: 상위 방향 3개, 고른 스타일의 모습과 느낌, 배치가 어디서 나오는지 알려 주는 한 줄, 페이지의 must-have, 저작 글꼴과 로딩 코드가 붙은 글꼴 짝 최대 2개, 사진 계획, 문구 지침, 인자가 붙은 다음 호출을 16 KiB 안에 줍니다 | 사진과 문구는 계획만 줍니다. 검색하거나 쓰지 않으며, 방향은 판정이 아니라 근거입니다 |
+| **`recommend_design_direction`** | 사유 코드가 붙은 점수화 스타일 후보, 1위가 2위를 이긴 이유(또는 동점)를 알리는 `ranking`, *이유*가 붙은 **탈락** 스타일, 보조 페어링, 신뢰도, 후보별 `look`, 제품 유형의 필수 요소와 각 위치를 담은 `mustHaves` | 최종 선택은 모델이 — 이건 근거 제공자입니다 |
 | **`compare_design_directions`** | 2~4개 방향을 제품 적합성·반복 사용·밀도·신뢰·차별성·접근성 리스크·모션·유지보수로 비교 | 정답 하나를 선언하지 않습니다 |
 | **`search_design_references`** | 실제 디자인 레퍼런스를 텍스트·카테고리·태그로 제한 검색하고 간결한 다국어 관찰 결과 제공 | 스크린샷이나 브랜드 자산 복제가 아니라 출처가 붙은 연구 요약을 반환합니다 |
 | **`get_design_reference`** | 팔레트·레이아웃·인터랙션·모션 관찰, 정규화 토큰, 원본 리비전, 출처와 권리 고지를 포함한 레퍼런스 1건 | 원 사이트 카피·서체·스크린샷·시각 정체성의 권리는 각 권리자에게 있습니다 |
 | **`get_design_principle_plan`** | 시각적 관심사·화면·설계 단계·원칙 ID로 고른 배치/적용/검증 계획 — 가능한 경우 출처 링크 포함 | 제작 원칙은 경험 법칙이나 고정 레시피가 아니라 검증 가능한 점검 질문입니다 |
 | **`get_ux_principle_plan`** | 관찰한 증상·결과 목표·화면·설계 단계·원칙 ID로 고른 적용/검증 계획 — 질문·주의점·근거 신뢰도·참고 링크와 `inspect`(실제 페이지에서 법칙을 찾는 방법) 포함 | 원칙은 보편 법칙이나 사용자 조사의 대체물이 아니라 맥락별 점검 질문입니다 |
 | **`get_ui_state_plan`** | 표면(데이터 테이블·폼·체크아웃·채팅·개발자 콘솔)의 필수/권장/도메인 UI 상태 — 트리거·표시 필수·금지·접근성·모션 | 에이전트가 잊는 상태까지: 빈·에러·로딩·엣지 |
-| **`compose_design_tokens`** | 역할 기반 토큰을 `json` / `css-variables` / `tailwind` / `typescript`로 출력하거나 `DESIGN.md` 파일 하나(`design-md`)로 내보내며, 공통 시각 명세를 선택하면 스타일 원본과 편집값을 보존 | 명세에 작성된 색상 모드를 사용하며, 명시적으로 수락한 대비 수정만 적용합니다 |
+| **`compose_design_tokens`** | 역할 기반 토큰을 `json` / `css-variables` / `tailwind` / `typescript`로 출력하고 스타일을 만드는 CSS 기법을 함께 주거나, `DESIGN.md` 파일 하나(`design-md`)로 내보내며, 공통 시각 명세를 선택하면 스타일 원본과 편집값을 보존 | 명세에 작성된 색상 모드를 사용하며, 명시적으로 수락한 대비 수정만 적용합니다 |
 | **`get_design_audit_plan`** | 안정적인 검사 ID·심각도·적용 조건·필요 증거·수정 방향·사용자용 콘텐츠 검사·선택 원칙 검사·UI 상태 범위를 담은 다국어 감사 계획 | 프로젝트를 실제로 봤다고 가장하지 않으며, 증거가 없으면 `PASS`가 아니라 `NOT_VERIFIED`입니다 |
 | **`validate_design_audit_result`** | plan query·대상 행렬·지속 가능한 증거 참조·검사/대상별 판정을 검증하고 정규화 판정과 안정 hash를 반환 | 범위와 증거 정합성을 검증할 뿐 시각 품질을 판정하지 않으며, `valid: true`는 전체 디자인 통과가 아닙니다 |
 | **`audit_copy`** | 페이지의 보이는 텍스트(또는 일반 텍스트)에서 찾은 템플릿 문구와 출처 없는 주장을 selector나 줄, 일치한 문구, 고칠 방향과 함께 줍니다. `productType`을 주면 보이스의 존댓말 체계와 문장 길이도 봅니다. `copy` 그룹의 evidence와 results를 16 KiB 안에 줍니다 | 독해가 아니라 패턴 검사입니다. 템플릿 문구는 판단하기 전까지 관찰이고, 깨끗한 결과가 좋은 문구라는 뜻은 아닙니다 |
 | **`audit_rendered_craft`** | craft probe가 렌더한 화면에서 잰 글꼴 짝, 크기별 자간·행간, 크기 단계, 줄바꿈, 색 절제, 간격, 아이콘·이미지·도판: 뷰포트별 결과, 수정법, 참고 페이지와의 차이, `craft` 그룹용 evidence와 results를 16 KiB 안에 | probe는 호스트가 실행하고 서버는 그 JSON을 판정합니다. PASS는 값이 기준 범위 안에 있다는 뜻이지 페이지가 아름답다는 뜻이 아닙니다 |
 | **`audit_rendered_ux`** | craft probe(probe 2)가 렌더한 화면에서 잰 UX 법칙 후보: 여백 없이 24×24px보다 작은 대상(WCAG 2.5.8), 선택지가 많은 결정, 첫 화면에서 경쟁하는 채워진 버튼, 이름이 없거나 placeholder뿐인 필드, 묶지 않은 긴 폼, 이메일·전화·URL을 받는 텍스트 필드, 빠진 autocomplete, 연결되지 않았거나 막연한 오류 — 후보마다 증상, 법칙, 우선순위 힌트, 확인할 행동 | 판정이 아니라 후보입니다. 에이전트가 페이지에서 하나씩 확인합니다. 제출 후 상태, 키보드, 응답 시간은 직접 해 봐야 합니다 |
-| **`audit_page_structure`** | 넘겨받은 HTML·CSS에서 일반 금지 패턴과 스타일 전용 금지 항목을 찾아, 위치·관찰값·고른 스타일의 대체 무브와 함께 반환합니다. `productType`을 주면 페이지에 없거나 첫 화면 밖에 있는 필수 요소도 알려 줍니다. `structure` 감사 그룹용 증거와 결과도 만듭니다 | 브라우저가 아니라 선언된 스타일로 판단하며, 결과가 깨끗해도 디자인 통과가 아닙니다 |
+| **`audit_page_structure`** | 넘겨받은 HTML·CSS에서 흔한 페이지 패턴을 찾아, 위치·관찰값·고치는 법과 함께 반환합니다. `productType`을 주면 페이지에 없거나 첫 화면 밖에 있는 필수 요소도 알려 줍니다. `structure` 감사 그룹용 증거와 결과도 만듭니다 | 브라우저가 아니라 선언된 스타일로 판단하며, 결과가 깨끗해도 디자인 통과가 아닙니다 |
 | **`compare_page_revisions`** | 리디자인 전후를 비교해 링크, 폼 필드와 라벨, 선택지, 폼 버튼, 핸들러, 테스트 훅, 스크립트 선택자, 제목, 그림, 랜드마크, 보이는 단어 수, 제품 필수 요소 중 무엇을 유지·문구 변경·삭제했는지 알려 줍니다. 의도한 삭제는 `acknowledged`로 표시합니다. `revisionPreservation` 감사 계획용 증거와 결과도 만듭니다 | 브라우저가 아니라 정적 마크업 비교이며, 스크립트를 실행하거나 스크린샷을 남기지 않습니다 |
 
 **카탈로그:** 실제 디자인 레퍼런스 520 · 스타일 48 · 인터페이스 디자인 원칙 37 · UX 원칙 29 · 구조화 감사 검사 51 · 컴포넌트 37 · 표면 5 · UI 상태 레시피 57 · 모션 프로파일 29 · 제품 아키타입 14.
 
-**구조:** 레이아웃 아키타입 48 · 시그니처 무브 144 · 일반 금지 패턴 9 · 탐지기 19종으로 만든 스타일 전용 금지 항목 184 · 제품 유형 14개의 필수 요소 21종.
+**스타일의 모습과 페이지 감사:** 스타일 48 · 느낌 288 · 흔한 페이지 패턴 9 · 제품 유형 14개의 필수 요소 21종.
 
 레퍼런스 라이브러리는 [OpenDesign](https://opendesign.cc)의 완성도 높은 항목을 선별·수정한 데이터이며, 구조화 스펙은 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)으로 제공됩니다. Web Stylebook은 원본 스크린샷과 브랜드 자산을 포함하지 않습니다. 원 사이트·브랜드·카피·서체·시각 정체성의 권리는 각 권리자에게 있으므로 사용 전 상세 항목의 출처와 권리 고지를 확인하세요.
 
@@ -595,17 +570,17 @@ and `audit_copy` on the rendered page, then `audit_rendered_craft` with the craf
 }
 ```
 
-`webstylebook://manifest`에서 `visualContract.contractSchema`와 번들 명세의 `visualContract.contentHash`를 읽습니다. `webstylebook://styles/brutalist-grid`에서는 선택한 스타일의 기본 명세와 `visualContract.revision`을 읽습니다. 이 값을 각각 `contract.schema`, `contract.contentHash`, `contract.revision`으로 보내면 원본을 고정할 수 있으며, 일치하지 않으면 `INVALID_INPUT`을 반환합니다. `colorMode`를 생략하면 스타일의 원래 모드를 사용합니다. `light`, `dark`, `both`는 필요한 모드가 원본에 작성되어 있을 때만 가능합니다.
+`webstylebook://manifest`에서 `visualContract.contractSchema`와 번들 명세의 `visualContract.contentHash`를 읽습니다. `webstylebook://styles/brutalist-grid`에서는 선택한 스타일의 기본 명세와 `visualContract.revision`을 읽습니다. 이 값을 각각 `contract.schema`, `contract.contentHash`, `contract.revision`으로 보내면 원본을 고정할 수 있으며, 일치하지 않으면 `INVALID_INPUT`을 반환합니다. `colorMode`는 밝거나 어두운 느낌을 고릅니다. `mood`가 없으면 바탕이 그런 첫 번째 느낌을 씁니다. 고른 느낌의 바탕이 반대이거나 `both`로 두 세트를 받을 때는, 바탕색과 글자색을 서로 바꾼 세트를 만듭니다. `overrides.colors.canvas`로 바탕색을 직접 주면 그 색이 모드를 정합니다. 웹사이트에 있는 모드만 쓸 수 있는 경우는 `mood: "original"`뿐입니다.
 
-`overrides`는 역할별 색상, 타이포그래피, 간격, 밀도, 폰트 정보를 받습니다. 다른 스타일에서 가져온 요소도 이 명시적 값으로 전달합니다. 기존 `secondaryStyleId`는 강조색만 겹치는 옵션이므로 공통 명세와 함께 사용하면 거절합니다. 알 수 없는 필드, `density` 또는 `accentOverride`와 충돌하는 편집값도 거절합니다. `overrides`나 `acceptedRepairs`를 보낼 때는 `contract`가 필요합니다.
+`overrides`는 역할별 색상, 타이포그래피, 간격, 밀도, 폰트 정보를 받습니다. 다른 스타일에서 가져온 요소도 이 명시적 값으로 전달합니다. `secondaryStyleId`는 그 스타일의 강조색만 보조 색으로 가져옵니다. `mood: "original"`과 `contract`를 함께 쓰면 거절합니다. 알 수 없는 필드, `density` 또는 `accentOverride`와 충돌하는 편집값도 거절합니다. `contract`는 선택 사항입니다. 생략하면 요청한 형식의 값과, 불러올 글꼴 목록인 `fonts`를 받습니다. `json` 형식에는 버전을 고정하지 않은 `visualContract`도 들어 있습니다.
 
-응답에는 선택한 `visualContract`, 원본 식별 정보인 `contract`, 대비 수정안인 `repairProposals`가 들어 있습니다. 수정안의 객체를 그대로 `acceptedRepairs`에 담아 다시 보내야 적용되며, 현재 값과 맞지 않는 이전 수정안은 거절합니다. CSS를 전달할 때도 `visualContract`를 함께 보존하세요. 여기에는 컴포넌트별 색상 조합, 폰트 로딩·라이선스 정보, 사용 규칙, 출처, 적용한 수정이 남습니다. 테마 출력은 `roleStyles`와 전체 명세인 `metadata`도 포함합니다. 실제 폰트 로딩과 화면 표현은 적용하는 앱에서 확인해야 합니다. 공통 런타임에는 한국어·일본어 굵은 디스플레이 대체 글꼴 정보(`fontSources.ts`)를 포함한 MIT 소스 7개가 들어 있지만, 브라우저 폰트 로더나 폰트 파일은 없습니다.
+`contract`를 넣으면 응답에 선택한 `visualContract`, 원본 식별 정보인 `contract`, 대비 수정안인 `repairProposals`가 들어 있습니다. 수정안의 객체를 그대로 `acceptedRepairs`에 담아 다시 보내야 적용되며, 현재 값과 맞지 않는 이전 수정안은 거절합니다. CSS를 전달할 때도 `visualContract`를 함께 보존하세요. 여기에는 컴포넌트별 색상 조합, 폰트 로딩·라이선스 정보, 사용 규칙, 출처, 적용한 수정이 남습니다. 테마 출력은 `roleStyles`와 전체 명세인 `metadata`도 포함합니다. 실제 폰트 로딩과 화면 표현은 적용하는 앱에서 확인해야 합니다. 공통 런타임에는 한국어·일본어 굵은 디스플레이 대체 글꼴 정보(`fontSources.ts`)를 포함한 MIT 소스 7개가 들어 있지만, 브라우저 폰트 로더나 폰트 파일은 없습니다.
 
 수정안을 수락할 때는 `light` 또는 `dark`를 각각 요청합니다. `both`는 모드별 제안만 반환하며, 수락한 수정안을 두 모드에 일괄 적용하지 않습니다.
 
 ## DESIGN.md로 내보내기
 
-`compose_design_tokens`에 `format: "design-md"`를 주면 고른 방향을 [DESIGN.md](https://github.com/google-labs-code/design.md) 파일(스펙 버전 `alpha`)로 돌려줍니다. 다른 에이전트와 도구가 이 파일을 읽을 수 있습니다. 서버는 파일을 쓰지 않습니다. `content`를 프로젝트에 `DESIGN.md`로 저장하세요.
+`compose_design_tokens`에 `format: "design-md"`를 주면 고른 방향을 [DESIGN.md](https://github.com/google-labs-code/design.md) 파일(스펙 버전 `alpha`)로 돌려줍니다. 다른 에이전트와 도구가 이 파일을 읽을 수 있습니다. 서버는 파일을 쓰지 않습니다. `content`를 프로젝트에 `DESIGN.md`로 저장하세요. `locale`은 제목, 설명, 규칙의 언어를 정합니다. 스타일의 모습(`look`)은 영어로만 제공합니다.
 
 ```json
 {
@@ -618,10 +593,10 @@ and `audit_copy` on the rendered page, then `audit_rendered_craft` with the craf
 ```
 
 - `designMd.tokenPlacement`: `front-matter`(기본값)는 모든 토큰을 맨 위 YAML 블록 하나에 넣습니다. `interleaved`는 그 블록에 `name`과 `description`만 두고, 토큰 그룹은 각 섹션 안의 YAML 블록에 넣습니다.
-- `includeProse`, `includeDoDont`, `includeStructure`(모두 기본값 `true`)는 산문, 스타일 금지 항목과 금지 페이지 패턴으로 만든 Do's and Don'ts, Layout의 페이지 구조를 켜고 끕니다. `productType`을 주면 그 제품 유형의 필수 요소를 Layout에 적습니다.
+- `includeProse`, `includeDoDont`, `includeStructure`(모두 기본값 `true`)는 산문, 흔한 페이지 패턴으로 만든 Do's and Don'ts, Overview의 스타일 모습을 켜고 끕니다. `productType`을 주면 그 제품 유형의 필수 요소를 Layout에 적습니다.
 - 색 이름은 DESIGN.md 관례를 따릅니다. `primary`는 글자색, `surface`는 페이지 배경이고, 그다음 `accent`, `on-accent`, `surface-container`, `outline` 등이 옵니다. Colors 산문에 각 이름의 `compose_design_tokens` 역할을 적습니다. 색 값은 hex이고, 반투명 색은 8자리 hex로 바꿉니다. 컴포넌트는 `{colors.action-primary}`처럼 토큰을 참조합니다. 치수는 px, em, rem만 쓰고, 유동 크기 글자는 최댓값을 씁니다.
 - 결과에는 `sections`, `omitted`(뺀 섹션과 이유), `lossy`(DESIGN.md에 키가 없는 값: 두 번째 색상 모드, 상태 색, 모션, 그림자 등), `specVersion`, `sourceHash`도 들어 있습니다. 입력이 같으면 출력 바이트도 같습니다.
-- `webstylebook://design-md/{id}`는 스타일 하나의 같은 파일을 고정한 시각 명세로 만들어 돌려줍니다. 선택 쿼리: `locale`, `mode`, `placement`.
+- `webstylebook://design-md/{id}`는 스타일 하나의 같은 파일을 고정한 시각 명세로 만들어 돌려줍니다. 선택 쿼리: `locale`, `mode`, `placement`. 파일은 스타일의 첫 번째 느낌으로 만듭니다.
 
 모든 스타일을 두 배치 방식, 세 언어, 시각 명세 사용 여부별로 만들어 `npx @google/design.md lint`(0.4.0)로 검사했고, 오류는 없습니다. 경고는 글자/배경 대비가 4.5:1보다 낮은 쌍에서만 나오며, 이 쌍은 `compose_design_tokens`도 경고합니다.
 
@@ -674,7 +649,7 @@ webstylebook://craft/guide/{locale} · /craft/probe.js · /craft/probe-playwrigh
 `build-page` · `improve-ui` · `design-product` · `design-screen` · `complete-ui-states` · `redesign-with-style` · `audit-design-direction` · `audit-design-principles` · `audit-ux-principles`
 
 `build-page`는 `product`, `pageRole`, `locale`을 받아 새 페이지 하나를 `start_ui_design`부터
-`audit_page_structure`, `audit_copy`, `audit_rendered_craft`를 거쳐 `validate_design_audit_result`까지 진행합니다.
+화면 확인과 `audit_copy` 한 번까지 진행합니다.
 
 `improve-ui`는 기존 화면의 구현·전후 비교 흐름을 시작합니다. 일상적인 재승인 대신 실행을
 막는 정보만 질문합니다. `audit-design-direction`은 명시적인 검토용이며 범위를 생략하면
@@ -761,8 +736,8 @@ webstylebook://craft/guide/{locale} · /craft/probe.js · /craft/probe-playwrigh
 충족될 때만 `full`입니다. `global`만 지정한 plan의 기준은 `submitted-targets-only`입니다. 이
 viewport·phase·범위 규칙은 validator에 있고 `planHash`에 들어가지 않습니다. `supersedes`와
 `scopeExclusions`는 선택 사항이며, result hash는 `scopeExclusions`를 줬을 때만 그것을 포함합니다.
-`includeGroups`에 `structure`를 넣고 `styleId`를 주면,
-plan에 금지 패턴마다 자동 검사가 1개씩 붙고(`styleId`가 없으면 과업 판단을 `manual` 증거로 받는 `shape-observation` 보조 검사가 붙습니다), `productType`을 주면 필수 요소마다 1개씩 더 붙습니다. `audit_page_structure`는 이 검사 id에 맞는 evidence와
+`includeGroups`에 `structure`를 넣으면
+plan에 흔한 페이지 패턴마다 검사가 1개씩 붙습니다. 패턴이 있으면 과업을 방해하는지 판단한 `manual` 증거가 필요합니다. `productType`을 주면 필수 요소마다 1개씩 더 붙습니다. `audit_page_structure`는 이 검사 id에 맞는 evidence와
 results를 돌려주고, validator는 그대로 받습니다. 선택 그룹 `copy`는 plan의 `locale`에 해당하는 문구 패턴마다 검사를 1개씩 붙이고(`productType`을 주면 보이스 검사도 붙습니다), `audit_copy`가 답합니다. 선택 그룹 `assets`는 글꼴과 이미지 검사를 붙이고(`assets-font-choice`는 `styleId`가 있을 때만), `audit_page_structure`의 `assets.evidence`와 `assets.results`가 답합니다. 선택 그룹 `craft`는 craft 검사 15개를 붙이고 `audit_rendered_craft`가 답합니다. `craft-decoration-purpose`와 `craft-reference-match`에는 스크린샷과 manual 증거가 필요합니다. `revisionPreservation: true`를 주면 plan에는 `compare_page_revisions`가 답하는 `redesign-kept-*` 검사만 들어갑니다. 재검증 가능한 비교를 위해 plan,
 evidence bundle, 정규화된 result의 content-addressed hash도 반환합니다. 이 툴은 artifact를
 직접 열지 않으며 계약 유효성을 디자인 품질 점수로 바꾸지 않습니다.
@@ -824,7 +799,7 @@ npx -y web-stylebook-mcp read webstylebook://workflows/improve-ui
 - **전송:** stdio (Model Context Protocol)
 - **클라이언트:** Codex CLI / IDE 확장 · Claude Code · Claude Desktop · Cursor · Windsurf, 그리고 모든 MCP 호환 클라이언트
 
-도구 입력은 새 선택값이 생긴 것 말고는 그대로이고, `structure`는 출력에 추가된 필드입니다. `structure` 그룹은 직접 지정할 때만 들어가므로, `includeGroups` 없이 요청한 plan의 검사 목록과 hash는 바뀌지 않습니다. `contract`를 생략한 호출은 같은 토큰 형식과 라이트 모드 기본값을 유지합니다. 0.11.1부터(0.11.0은 태그만 있고 배포되지 않았습니다) 이 호출은 일반 소프트 섀도 대신 핀된 스타일의 작성 섀도를 내고, 에디토리얼·모노스페이스 스타일은 계열 글꼴 대신 작성된 글꼴을 냅니다. 색, 타입 스케일, 행간, 간격, 반지름, 모션, 밀도를 생략했을 때의 값은 이전 레거시 경로입니다. 명시한 밀도는 여전히 계열의 row·gutter보다 우선하고, CSS·테마 출력에 줄간격 토큰이 포함됩니다. 작성값 전체가 필요하면 `contract`를 넘깁니다. 공통 명세는 기존 도구에 추가한 옵션이므로 새 도구가 필요하지 않습니다.
+도구 입력은 새 선택값이 생긴 것 말고는 그대로입니다. 스타일 안내는 `look`에 있습니다. 0.26까지는 `structure`였고 페이지 배치도 들어 있었습니다. `structure` 그룹은 직접 지정할 때만 들어가므로, `includeGroups` 없이 요청한 plan의 검사 목록과 hash는 바뀌지 않습니다. `contract`를 생략한 호출도 같은 글꼴, 간격, 테두리, 반지름, 그림자, 모션 값을 쓰고, 색은 스타일의 첫 번째 느낌에서 가져옵니다. 작성값 전체가 필요하면 `contract`를 넘깁니다. 공통 명세는 기존 도구에 추가한 옵션이므로 새 도구가 필요하지 않습니다.
 
 ## 개발
 

@@ -243,14 +243,14 @@ export function explainRanking(a: ScoredStyle, b: ScoredStyle, ctx: ResolvedCont
       winner: A, runnerUp: B, gap: 0, tied: true, reasonCodes: ['TIED'],
       explanation: offsets.length
         ? say(
-          `${A} and ${B} tie at ${shown}: ${offsets.join('; ')}. The net difference is below the displayed precision, so their order is not a preference; they are listed by unrounded score, then style id.`,
-          `${A}, ${B} — ${shown}점 동점: ${offsets.join('; ')}. 순 차이가 표시 정밀도 아래라서 순서는 선호를 뜻하지 않으며, 반올림 전 점수 순, 같으면 스타일 id 순으로 나열합니다.`,
-          `${A}、${B} — ${shown}点で同点: ${offsets.join('; ')}。差し引きの差が表示精度未満のため、順序は優劣を意味せず、丸め前のスコア順、同じならスタイルid順で並べています。`,
+          `${A} and ${B} tie at ${shown}: ${offsets.join('; ')}. The net difference is below the displayed precision, so their order is not a preference; they are listed by unrounded score, then the one that commits less (motion, upkeep, loud tone, dark only), then an order fixed by the brief.`,
+          `${A}, ${B} — ${shown}점 동점: ${offsets.join('; ')}. 순 차이가 표시 정밀도 아래라서 순서는 선호를 뜻하지 않으며, 반올림 전 점수, 부담(모션, 유지, 강한 톤, 다크 전용)이 적은 순, 요청마다 정해지는 순서로 나열합니다.`,
+          `${A}、${B} — ${shown}点で同点: ${offsets.join('; ')}。差し引きの差が表示精度未満のため、順序は優劣を意味せず、丸め前のスコア、負担(モーション・保守・強いトーン・ダーク専用)の少なさ、依頼ごとに決まる順序で並べています。`,
         )
         : say(
-          `${A} and ${B} tie at ${shown}: they score alike on every factor, so their order is not a preference; they are listed by unrounded score, then style id.`,
-          `${A}, ${B} — ${shown}점 동점: 모든 점수 요소가 같아서 순서는 선호를 뜻하지 않으며, 반올림 전 점수 순, 같으면 스타일 id 순으로 나열합니다.`,
-          `${A}、${B} — ${shown}点で同点: 全ての採点要素が同じため、順序は優劣を意味せず、丸め前のスコア順、同じならスタイルid順で並べています。`,
+          `${A} and ${B} tie at ${shown}: they score alike on every factor, so their order is not a preference; they are listed by unrounded score, then the one that commits less (motion, upkeep, loud tone, dark only), then an order fixed by the brief.`,
+          `${A}, ${B} — ${shown}점 동점: 모든 점수 요소가 같아서 순서는 선호를 뜻하지 않으며, 반올림 전 점수, 부담(모션, 유지, 강한 톤, 다크 전용)이 적은 순, 요청마다 정해지는 순서로 나열합니다.`,
+          `${A}、${B} — ${shown}点で同点: 全ての採点要素が同じため、順序は優劣を意味せず、丸め前のスコア、負担(モーション・保守・強いトーン・ダーク専用)の少なさ、依頼ごとに決まる順序で並べています。`,
         ),
     };
   }

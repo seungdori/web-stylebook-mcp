@@ -26,7 +26,7 @@ const taskCards = [
   '</div></section></main>',
 ].join('');
 
-describe('#20 A: shape observations without a chosen style', () => {
+describe('#20 A: shape observations', () => {
   it('reports the icon cards as a shape observation, not FIX_NOW', () => {
     const audit = auditPageStructure({ html: taskCards, locale: 'ko' }, repo);
     const finding = audit.findings.find((item) => item.patternId === 'icon-feature-grid')!;
@@ -79,13 +79,12 @@ describe('#20 A: shape observations without a chosen style', () => {
   });
 });
 
-describe('#20 A: style fidelity and required elements keep their severity', () => {
-  it('still reports the icon cards as FIX_NOW against a chosen style that bans them', () => {
+describe('#20 A: a chosen style does not turn a shape into a defect, and required elements keep their severity', () => {
+  it('keeps the icon cards a shape observation with a chosen style', () => {
     const audit = auditPageStructure({ html: taskCards, styleId: 'quiet-utility' }, repo);
     const finding = audit.findings.find((item) => item.patternId === 'icon-feature-grid')!;
-    expect(finding.claim).toBe('style-fidelity');
-    expect(audit.results.find((item) => item.checkId === 'structure-icon-feature-grid')!.verdict).toBe('FIX_NOW');
-    expect(audit.summary.claims['shape-observation']).toBe(0);
+    expect(finding.claim).toBe('shape-observation');
+    expect(audit.results.find((item) => item.checkId === 'structure-icon-feature-grid')!.verdict).toBe('NOT_VERIFIED');
   });
 
   it('still reports a missing must-have as a required element with FIX_NOW', () => {

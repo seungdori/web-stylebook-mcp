@@ -106,7 +106,7 @@ export const TYPE_PAIRINGS: readonly TypePairing[] = [
     id: 'mincho-display-grotesk', axis: 'serif-sans',
     display: f('Shippori Mincho', 600, 700), body: f('Inter', 400, 500),
     locales: { ko: KO_SERIF_HEAD, ja: { body: f('Noto Sans JP', 400, 500) } },
-    styleIds: ['midnight-noir', 'editorial-silence', 'holographic-fluid', 'earth-atelier'],
+    styleIds: ['midnight-noir', 'editorial-silence', 'holographic-fluid', 'earth-atelier', 'zen-minimalism'],
     pageRoles: ['portfolio', 'product-detail', 'blog-article', 'marketing-landing', 'restaurant-local'],
     productTypes: ['portfolio', 'commerce', 'content-editorial'],
     why: {
@@ -394,7 +394,7 @@ export const TYPE_PAIRINGS: readonly TypePairing[] = [
     id: 'single-mono-code', axis: 'single-family',
     display: f('JetBrains Mono', 500, 700), body: f('JetBrains Mono', 400),
     locales: { ko: KO_MONO_TEXT, ja: JA_MONO_TEXT },
-    styleIds: ['zen-minimalism', 'fusion-cyber-console', 'fusion-grain-mono', 'terminal-core', 'mono-type'],
+    styleIds: ['fusion-cyber-console', 'fusion-grain-mono', 'terminal-core', 'mono-type'],
     pageRoles: ['docs', 'portfolio', 'blog-article'],
     productTypes: ['developer-tool', 'documentation', 'portfolio'],
     why: {

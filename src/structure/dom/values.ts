@@ -283,26 +283,6 @@ function evalCalc(expression: string, ctx: LengthContext): number | null {
   return result === null || !Number.isFinite(result) ? null : result;
 }
 
-export interface ShadowLayer { inset: boolean; x: number; y: number; blur: number; spread: number; color: Rgba | null }
-
-export function parseShadows(value: string | undefined, ctx: LengthContext): ShadowLayer[] {
-  if (!value || /^\s*none\s*$/i.test(value)) return [];
-  return splitTopLevel(value).map((layer) => {
-    const colors = colorsIn(layer);
-    const withoutColors = layer.replace(COLOR_TOKEN, ' ');
-    const lengths = (withoutColors.match(/-?\d*\.?\d+[a-z]*|calc\([^)]*\)/gi) ?? [])
-      .map((token) => lengthPx(token, ctx) ?? 0);
-    return {
-      inset: /\binset\b/i.test(layer),
-      x: lengths[0] ?? 0,
-      y: lengths[1] ?? 0,
-      blur: Math.max(0, lengths[2] ?? 0),
-      spread: lengths[3] ?? 0,
-      color: colors[0] ?? null,
-    };
-  });
-}
-
 /** Largest blur() radius in a filter or backdrop-filter value, in px. */
 export function blurPx(value: string | undefined, ctx: LengthContext): number {
   if (!value) return 0;

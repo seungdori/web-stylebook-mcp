@@ -24,6 +24,18 @@ export interface VisualSourceProvenance {
   files: Record<string, string>;
   artifactHash: string;
 }
+/** The website's other contract notes tell how its own specimen page was measured and laid out ("Open the ... entry"). */
+export const isRecipeNote = (note: string) => note.startsWith('Typography recipe:');
+
+/** The contract as tools and resources serve it to an agent: every value, without what is about the specimen page. */
+export function withoutSpecimenNotes(contract: ResolvedVisualContract): ResolvedVisualContract {
+  return {
+    ...contract,
+    usage: { ...contract.usage, verify: contract.usage.verify.filter((step) => !step.includes('original specimen')) },
+    provenance: { ...contract.provenance, notes: contract.provenance.notes.filter(isRecipeNote) },
+  };
+}
+
 const sha256 = (bytes: string | Buffer) => `sha256:${createHash('sha256').update(bytes).digest('hex')}`;
 
 export class VisualContractRepository {

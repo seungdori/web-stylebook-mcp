@@ -1,0 +1,199 @@
+{
+  "schema": "webstylebook.guide-reviews.v1",
+  "source": "https://github.com/seungdori/web-stylebook",
+  "sourceRevision": "ee90b6d4a147fe584553f4b986f3b1b71cad4e47",
+  "styles": {
+    "aurora-gradient": {
+      "specimen": "sha256:7d249b6316475f4e90261b1ca01bfef6b0d2c06f38ada38775c92e1010857e56",
+      "reviewed": "sha256:7d249b6316475f4e90261b1ca01bfef6b0d2c06f38ada38775c92e1010857e56"
+    },
+    "bento-bloom": {
+      "specimen": "sha256:ddd6d02752a26dac7e75740b2a07934c498aae12bb0a8e361d9ef848b274d7b3",
+      "reviewed": "sha256:ddd6d02752a26dac7e75740b2a07934c498aae12bb0a8e361d9ef848b274d7b3"
+    },
+    "brutalist-grid": {
+      "specimen": "sha256:188c184244cf303775237db3150faa1dfbb832c8eeed5d688a6270e56b72d025",
+      "reviewed": "sha256:188c184244cf303775237db3150faa1dfbb832c8eeed5d688a6270e56b72d025"
+    },
+    "claymorphism": {
+      "specimen": "sha256:4f82ab73d834c7d8f57770ef6b15e39a412432750e0dae55b327079af3abf475",
+      "reviewed": "sha256:4f82ab73d834c7d8f57770ef6b15e39a412432750e0dae55b327079af3abf475"
+    },
+    "console-launch": {
+      "specimen": "sha256:f305e0d906a8a7ae9ca04b59090f7019254ac7f6f433d10c434b40741d78bf74",
+      "reviewed": "sha256:f305e0d906a8a7ae9ca04b59090f7019254ac7f6f433d10c434b40741d78bf74"
+    },
+    "cyberpunk-glitch": {
+      "specimen": "sha256:4c34d5c57f495424698d12e2e6972d4e3af837f4ceaa29b36b0faef5ca6e6d79",
+      "reviewed": "sha256:4c34d5c57f495424698d12e2e6972d4e3af837f4ceaa29b36b0faef5ca6e6d79"
+    },
+    "duotone-bold": {
+      "specimen": "sha256:6415209d6ba073fb40707cb91729b8c0422f23f6cdce999209c6a36aafcd08dc",
+      "reviewed": "sha256:6415209d6ba073fb40707cb91729b8c0422f23f6cdce999209c6a36aafcd08dc"
+    },
+    "earth-atelier": {
+      "specimen": "sha256:45cef9bba9b7a312d00f8f3d7b0390c4db396f50afd2436598ac7633a2323f3b",
+      "reviewed": "sha256:45cef9bba9b7a312d00f8f3d7b0390c4db396f50afd2436598ac7633a2323f3b"
+    },
+    "editorial-silence": {
+      "specimen": "sha256:ca1ae38cc3558be30d5b061d7aab2d1b07ba4b3ca0fbc4496051d013cd9b0e49",
+      "reviewed": "sha256:ca1ae38cc3558be30d5b061d7aab2d1b07ba4b3ca0fbc4496051d013cd9b0e49"
+    },
+    "framer-motion": {
+      "specimen": "sha256:7d6acd38b355f77c3174df4869fa64e440a5b19a9a4038935af64402939e8586",
+      "reviewed": "sha256:7d6acd38b355f77c3174df4869fa64e440a5b19a9a4038935af64402939e8586"
+    },
+    "fusion-bento-noir": {
+      "specimen": "sha256:9db9b48b76cb4fe1d009dab947aa2e11903cadd83309c6e63a0aed60fa732111",
+      "reviewed": "sha256:9db9b48b76cb4fe1d009dab947aa2e11903cadd83309c6e63a0aed60fa732111"
+    },
+    "fusion-clay-aurora": {
+      "specimen": "sha256:8c7790bb94ec26e7d6b1d930fe76371b3931022a319148c4f1eb4d17d5af298b",
+      "reviewed": "sha256:8c7790bb94ec26e7d6b1d930fe76371b3931022a319148c4f1eb4d17d5af298b"
+    },
+    "fusion-cyber-console": {
+      "specimen": "sha256:df5f89abbcd0dc78af1df09a5dbf047c5a73dadb7e17195bef750d7b341a75dd",
+      "reviewed": "sha256:df5f89abbcd0dc78af1df09a5dbf047c5a73dadb7e17195bef750d7b341a75dd"
+    },
+    "fusion-editorial-terminal": {
+      "specimen": "sha256:bf32b34f7179f0e101b7bf6e7589cfd89b646c61ec959ac3deb628916a9180c7",
+      "reviewed": "sha256:bf32b34f7179f0e101b7bf6e7589cfd89b646c61ec959ac3deb628916a9180c7"
+    },
+    "fusion-floppy-exe": {
+      "specimen": "sha256:51cfc3fe5ac0f87ea0a3c28a87ee9b3dd9a6c3656e4e0ecf1657dbae4af1497f",
+      "reviewed": "sha256:51cfc3fe5ac0f87ea0a3c28a87ee9b3dd9a6c3656e4e0ecf1657dbae4af1497f"
+    },
+    "fusion-grain-mono": {
+      "specimen": "sha256:692d82224978ac69e1521c8dc396f757ebfe728184539436f508223e6ff0b11b",
+      "reviewed": "sha256:692d82224978ac69e1521c8dc396f757ebfe728184539436f508223e6ff0b11b"
+    },
+    "fusion-holo-glass": {
+      "specimen": "sha256:75e832cd31f06e18a1c3e72e0541fa546d7b2d15a9fd9244056db0b512c7bc6d",
+      "reviewed": "sha256:75e832cd31f06e18a1c3e72e0541fa546d7b2d15a9fd9244056db0b512c7bc6d"
+    },
+    "fusion-kinetic-brutal": {
+      "specimen": "sha256:e7e530465635464862bf6c89ebf2ba4f46b8b2724c9de38d4033c6381e70f24c",
+      "reviewed": "sha256:e7e530465635464862bf6c89ebf2ba4f46b8b2724c9de38d4033c6381e70f24c"
+    },
+    "fusion-neon-swiss": {
+      "specimen": "sha256:248e9d6d51c93ad9dde894f40d0f4720805f5cad0690bcfd088a47b521114a83",
+      "reviewed": "sha256:248e9d6d51c93ad9dde894f40d0f4720805f5cad0690bcfd088a47b521114a83"
+    },
+    "fusion-noir-metal": {
+      "specimen": "sha256:c24007b8b898499554b228730f26748e802c8f03405fa979e0c4041da370c71e",
+      "reviewed": "sha256:c24007b8b898499554b228730f26748e802c8f03405fa979e0c4041da370c71e"
+    },
+    "fusion-product-swiss": {
+      "specimen": "sha256:45f986c055476550c13a9dcea63929125b5ef468ffaa68ea812149e1ed6764a1",
+      "reviewed": "sha256:45f986c055476550c13a9dcea63929125b5ef468ffaa68ea812149e1ed6764a1"
+    },
+    "fusion-pure-noir": {
+      "specimen": "sha256:fef10159a3eeae56f2d1ac4178d6d4b9cb38d6211c5bd8319caed51b98376f22",
+      "reviewed": "sha256:fef10159a3eeae56f2d1ac4178d6d4b9cb38d6211c5bd8319caed51b98376f22"
+    },
+    "fusion-quiet-manifesto": {
+      "specimen": "sha256:d7259a295e40fe7e3ea93cd92b1832d079cc58c2ce4c45d6a104bc285e5d47be",
+      "reviewed": "sha256:d7259a295e40fe7e3ea93cd92b1832d079cc58c2ce4c45d6a104bc285e5d47be"
+    },
+    "fusion-soft-inflate": {
+      "specimen": "sha256:040aa87ea6d589fafde7029cd2be98edaf7f496cc1169bb8707e250adfafdad5",
+      "reviewed": "sha256:040aa87ea6d589fafde7029cd2be98edaf7f496cc1169bb8707e250adfafdad5"
+    },
+    "fusion-strict-console": {
+      "specimen": "sha256:ab3697920d1e64b941c497d49827339415224045abc6a32ff846efe209a60077",
+      "reviewed": "sha256:ab3697920d1e64b941c497d49827339415224045abc6a32ff846efe209a60077"
+    },
+    "fusion-studio-pixel": {
+      "specimen": "sha256:f3041b306d51b8584ed819e21c9e688e058f34b18e490dd97818fea0f01daf41",
+      "reviewed": "sha256:f3041b306d51b8584ed819e21c9e688e058f34b18e490dd97818fea0f01daf41"
+    },
+    "glass-orbit": {
+      "specimen": "sha256:d34aeb30c765506535275fe9f1d0306f1ee83c51df1f1d0ec31133b4f162dd24",
+      "reviewed": "sha256:d34aeb30c765506535275fe9f1d0306f1ee83c51df1f1d0ec31133b4f162dd24"
+    },
+    "holographic-fluid": {
+      "specimen": "sha256:ec985d019a7ce293dbd7978213d2817dea93c7946a49d55923c2451bf420c1ba",
+      "reviewed": "sha256:ec985d019a7ce293dbd7978213d2817dea93c7946a49d55923c2451bf420c1ba"
+    },
+    "kinetic-pop": {
+      "specimen": "sha256:2fdfa113266913d212438aeb174f070eef33fb926c469544e5e2234eb34f6741",
+      "reviewed": "sha256:2fdfa113266913d212438aeb174f070eef33fb926c469544e5e2234eb34f6741"
+    },
+    "liquid-metal": {
+      "specimen": "sha256:466778f066691dbca18cfb3011740ba371de99df7705d6ce3461256f06b197ee",
+      "reviewed": "sha256:466778f066691dbca18cfb3011740ba371de99df7705d6ce3461256f06b197ee"
+    },
+    "macos-liquid-glass": {
+      "specimen": "sha256:2553f66f09d17954c75d7fd5598a596d41956917fed6a5af43dc6af6ee4fa7cf",
+      "reviewed": "sha256:2553f66f09d17954c75d7fd5598a596d41956917fed6a5af43dc6af6ee4fa7cf"
+    },
+    "mesh-gradient": {
+      "specimen": "sha256:584624fb53a1860d7cc69844fcba6fba6e8fec5a16ac9dbb03f6e802784f8e6b",
+      "reviewed": "sha256:584624fb53a1860d7cc69844fcba6fba6e8fec5a16ac9dbb03f6e802784f8e6b"
+    },
+    "midnight-noir": {
+      "specimen": "sha256:347b863ca25049dec9742ed5bf71a270056fe41bf8c70503257f00460ac4337b",
+      "reviewed": "sha256:347b863ca25049dec9742ed5bf71a270056fe41bf8c70503257f00460ac4337b"
+    },
+    "mono-type": {
+      "specimen": "sha256:93c39e7369b3c05e8ce1d83d4c60a2140028f0015f258000adf59926aea611a1",
+      "reviewed": "sha256:93c39e7369b3c05e8ce1d83d4c60a2140028f0015f258000adf59926aea611a1"
+    },
+    "neon-drift": {
+      "specimen": "sha256:0c8d0de9e2013fc21f9c387891ac2c2987c395a45f897ec521e8c9aa7d94acd3",
+      "reviewed": "sha256:0c8d0de9e2013fc21f9c387891ac2c2987c395a45f897ec521e8c9aa7d94acd3"
+    },
+    "neumorphism": {
+      "specimen": "sha256:8efbc69cc0bec11afaa87a05c4bc59b81fe05f43729a3bd7c3b73e2c1359d408",
+      "reviewed": "sha256:8efbc69cc0bec11afaa87a05c4bc59b81fe05f43729a3bd7c3b73e2c1359d408"
+    },
+    "notion-style": {
+      "specimen": "sha256:d91396d81ba533a9f1ebb2510b6fbed7d9a260cf68e2f5e417f9860978593ef8",
+      "reviewed": "sha256:d91396d81ba533a9f1ebb2510b6fbed7d9a260cf68e2f5e417f9860978593ef8"
+    },
+    "paper-cut": {
+      "specimen": "sha256:9a0aa14083f5c489f65a36add9c3e5883fcf5b20182c5dd7a878eebd56ab052b",
+      "reviewed": "sha256:9a0aa14083f5c489f65a36add9c3e5883fcf5b20182c5dd7a878eebd56ab052b"
+    },
+    "platform-core": {
+      "specimen": "sha256:943d3c779c1d2106d6c75f83e8b965d606158c5cafa77fe06417ff5f29dd09ec",
+      "reviewed": "sha256:943d3c779c1d2106d6c75f83e8b965d606158c5cafa77fe06417ff5f29dd09ec"
+    },
+    "quiet-utility": {
+      "specimen": "sha256:7204152ca22a2ab7f7487eb8867ec37b2cb2a0bcd7f929ee55ff3b00f803b227",
+      "reviewed": "sha256:7204152ca22a2ab7f7487eb8867ec37b2cb2a0bcd7f929ee55ff3b00f803b227"
+    },
+    "retro-pixel": {
+      "specimen": "sha256:5761057547bb04b8e2a2a44a68990f27fb9f30db70f6856fa979b163391938d6",
+      "reviewed": "sha256:5761057547bb04b8e2a2a44a68990f27fb9f30db70f6856fa979b163391938d6"
+    },
+    "risograph-print": {
+      "specimen": "sha256:dd670f1e1d961e929da654517cca80e05e0e5b2304742c01e339944a03984083",
+      "reviewed": "sha256:dd670f1e1d961e929da654517cca80e05e0e5b2304742c01e339944a03984083"
+    },
+    "runtime-signal": {
+      "specimen": "sha256:4acf414bf066e7a7f3550d4923269ade4ab497ed4942b37b31168051aee22b6b",
+      "reviewed": "sha256:4acf414bf066e7a7f3550d4923269ade4ab497ed4942b37b31168051aee22b6b"
+    },
+    "soft-pastel": {
+      "specimen": "sha256:09bc18ae287bfccd05fa7700a1dde39092e2815edbaaa7c7bcebab142f270ae5",
+      "reviewed": "sha256:09bc18ae287bfccd05fa7700a1dde39092e2815edbaaa7c7bcebab142f270ae5"
+    },
+    "swiss-poster": {
+      "specimen": "sha256:18c63b64da34c72ac616d631278d0de92f9bac0a8e8748e84ae5a7f6ef15a16e",
+      "reviewed": "sha256:18c63b64da34c72ac616d631278d0de92f9bac0a8e8748e84ae5a7f6ef15a16e"
+    },
+    "terminal-core": {
+      "specimen": "sha256:c5ab70b776092223d0c993986a3f377651c1f87e0515d4fbd065e05cfe665ac3",
+      "reviewed": "sha256:c5ab70b776092223d0c993986a3f377651c1f87e0515d4fbd065e05cfe665ac3"
+    },
+    "y2k-retro": {
+      "specimen": "sha256:900f389ee7ccd68095a99cc1f252e88d278af221c5fb6400d33ddbbd2c8ea52e",
+      "reviewed": "sha256:900f389ee7ccd68095a99cc1f252e88d278af221c5fb6400d33ddbbd2c8ea52e"
+    },
+    "zen-minimalism": {
+      "specimen": "sha256:b13ef75512a7c103a475b8a37c38d4bf1c300298d7df7c8ae6b7aa75e8459a5e",
+      "reviewed": "sha256:b13ef75512a7c103a475b8a37c38d4bf1c300298d7df7c8ae6b7aa75e8459a5e"
+    }
+  }
+}

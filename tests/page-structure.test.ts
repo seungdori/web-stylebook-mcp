@@ -6,7 +6,7 @@ import { CatalogRepository } from '../src/catalog/repository.js';
 import { validateDesignAuditResult } from '../src/audit/evaluator.js';
 import { planDesignAudit } from '../src/audit/planner.js';
 import { auditPageStructure, PAGE_LIMITS, StructureAuditError, type StructureAuditResult } from '../src/structure/audit.js';
-import { structureGuide } from '../src/structure/guidance.js';
+import { styleGuide } from '../src/structure/guidance.js';
 import { GLOBAL_PATTERNS } from '../src/structure/patterns.js';
 import { GLOBAL_PATTERN_IDS } from '../src/structure/types.js';
 
@@ -59,40 +59,24 @@ describe('audit_page_structure fixtures', () => {
     }
   });
 
-  it('replaces generic patterns with the chosen style moves that do the same job', () => {
+  it('says what to do about each finding without prescribing a layout, with or without a style', () => {
     const result = run(cases[0]!);
-    const guide = structureGuide('quiet-utility');
     for (const finding of result.findings.filter((item) => item.scope === 'global')) {
-      const pattern = GLOBAL_PATTERNS.find((item) => item.id === finding.patternId)!;
-      const expected = pattern.job === 'page' ? [] : guide.moves.filter((move) => move.jobs.includes(pattern.job as never)).map((move) => move.id);
-      expect(finding.replaceWith.moves.map((move) => move.id), finding.patternId).toEqual(expected);
-      expect(finding.replaceWith.instruction.length).toBeGreaterThan(20);
+      expect(finding.claim, finding.patternId).toBe('shape-observation');
+      expect(finding.fix.length, finding.patternId).toBeGreaterThan(20);
       expect(finding.relatedAuditCheckIds.every((id) => repo.policies.auditChecks.some((check) => check.id === id))).toBe(true);
     }
-    const opening = result.findings.find((finding) => finding.patternId === 'centered-stack-hero')!;
-    expect(opening.replaceWith.archetype).toBe('hero');
-    expect(result.replacements.hero).toBe(guide.hero);
-    // The loop above pins the exact moves; here the opening must get at least one of quiet-utility's opening moves.
-    expect(opening.replaceWith.moves.length).toBeGreaterThan(0);
     const skeleton = result.findings.find((finding) => finding.patternId === 'generic-saas-skeleton')!;
-    expect(skeleton.replaceWith.archetype).toBe('sectionOrder');
-    expect(result.replacements.sectionOrder).toEqual(guide.sectionOrder);
-    // Findings name moves; each named move's purpose and build steps appear once, in replacements.
-    const named = [...new Set(result.findings.flatMap((finding) => finding.replaceWith.moves.map((move) => move.id)))].sort();
-    expect(Object.keys(result.replacements.moves).sort()).toEqual(named);
-    for (const id of named) expect(result.replacements.moves[id]).toEqual(Object.fromEntries(Object.entries(guide.moves.find((move) => move.id === id)!).filter(([key]) => ['name', 'purpose', 'build'].includes(key))));
     expect(skeleton.observed.sections).toBe('opening → proof → features → testimonials → cta');
     expect(result.outline.map((section) => section.patterns)).toEqual([
       ['centered-stack-hero'], ['logo-strip', 'trusted-by-band'], ['icon-feature-grid'], ['testimonial-carousel'], ['closing-cta-banner'],
     ]);
-  });
-
-  it('without styleId it still flags the generic patterns, says how to get moves, and checks no style bans', () => {
-    const result = auditPageStructure({ html: read('generic-saas-tailwind.html') }, repo);
-    expect(result.styleId).toBeNull();
-    expect(result.checks.every((check) => check.scope === 'global')).toBe(true);
-    expect(result.findings.every((finding) => finding.replaceWith.moves.length === 0)).toBe(true);
-    expect(result.findings[0]!.replaceWith.instruction).toContain('styleId');
+    const unstyled = auditPageStructure({ html: read('generic-saas-tailwind.html') }, repo);
+    expect(unstyled.styleId).toBeNull();
+    // A style is a look: naming one adds no check of its own.
+    expect(result.checks).toEqual(unstyled.checks);
+    expect(result.findings).toEqual(unstyled.findings);
+    expect(result.results.some((item) => item.verdict === 'FIX_NOW')).toBe(false);
   });
 
   it('reports a superseded pattern in checks but not as a second finding', () => {
@@ -104,7 +88,7 @@ describe('audit_page_structure fixtures', () => {
 
   it('honours a style that requires a global pattern', () => {
     // Since web-stylebook 971a643 fusion-holo-glass is the only guide with an allow entry.
-    expect(structureGuide('fusion-holo-glass').allow?.['gradient-blob-hero']).toMatch(/radial-gradient/i);
+    expect(styleGuide('fusion-holo-glass').allow?.['gradient-blob-hero']).toMatch(/light in the dark/i);
     expect(auditPageStructure({ html: read('gradient-blob-hero.html') }, repo).findings.some((finding) => finding.patternId === 'gradient-blob-hero')).toBe(true);
     const result = auditPageStructure({ html: read('gradient-blob-hero.html'), styleId: 'fusion-holo-glass' }, repo);
     const check = result.checks.find((item) => item.patternId === 'gradient-blob-hero')!;
@@ -149,18 +133,20 @@ describe('audit_page_structure contract', () => {
     expect(validated.coverage.state).toBe('full');
     expect(validated.verdictCounts.FIX_NOW).toBe(audit.results.filter((result) => result.verdict === 'FIX_NOW').length);
     const logo = validated.results.find((result) => result.checkId === 'structure-logo-strip')!;
-    expect(logo.verdict).toBe('FIX_NOW');
+    expect(logo.verdict).toBe('NOT_VERIFIED');
   });
 
-  it('turns a PASS that contradicts a failed structure finding into a fix', () => {
+  it.each([
+    ['a shape nobody judged', 'structure-logo-strip', 'MISSING_REQUIRED_EVIDENCE', 'NOT_VERIFIED'],
+  ] as const)('does not accept a bare PASS for %s', (_name, checkId, code, verdict) => {
     const audit = auditPageStructure({ html: read('generic-saas-tailwind.html'), styleId: 'quiet-utility' }, repo);
     const planInput = { styleId: 'quiet-utility', includeGroups: ['structure' as const] };
-    const results = audit.results.map((result) => (result.checkId === 'structure-logo-strip' ? { ...result, verdict: 'PASS' as const } : result));
+    const results = audit.results.map((result) => (result.checkId === checkId ? { ...result, verdict: 'PASS' as const } : result));
     const validated = validateDesignAuditResult({
       plan: planInput, targets: [{ id: 'page', surface: 'global' }], evidence: audit.evidence, results,
     }, repo);
-    expect(validated.issues.map((entry) => entry.code)).toContain('PASS_CONTRADICTS_FAILED_EVIDENCE');
-    expect(validated.results.find((result) => result.checkId === 'structure-logo-strip')!.verdict).toBe('FIX_NOW');
+    expect(validated.issues.map((entry) => entry.code)).toContain(code);
+    expect(validated.results.find((result) => result.checkId === checkId)!.verdict).toBe(verdict);
   });
 
   it('keeps plans without the structure group unchanged', () => {

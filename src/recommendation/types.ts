@@ -1,8 +1,9 @@
+import type { ReadConstraint } from './constraints.js';
 import type { PageRole } from './page-roles.js';
 import type {
   ProductType, Tone, Density, UsageFrequency, TrustLevel, TaskTag, Lang, CatalogStyle,
 } from '../types.js';
-import type { StyleStructureSummary } from '../structure/guidance.js';
+import type { StyleLookSummary } from '../structure/guidance.js';
 import type { ProductMustHaves } from '../structure/must-haves.js';
 
 export interface ProductContext {
@@ -34,18 +35,23 @@ export interface ResolvedContext {
   productType: ResolvedFacet<ProductType>;
   /** Absent when the caller gave none and the description names no page. */
   pageRole?: ResolvedFacet<PageRole>;
+  /** The product type whose job the page does when it is not the product's own, e.g. a landing page does a campaign's. */
+  pageProductType?: ProductType;
   tones: ResolvedFacet<Tone[]>;
   density: ResolvedFacet<Density>;
   usageFrequency: ResolvedFacet<UsageFrequency>;
   trustSensitivity: ResolvedFacet<TrustLevel>;
   primaryTaskTags: ResolvedFacet<TaskTag[]>;
-  constraints: string[];
+  /** The constraints that bear on the choice of a style; the others are listed in missingInformation. */
+  constraints: ReadConstraint[];
   avoidStyleIds: string[];
   avoidAestheticTerms: string[];
   /** style ids matched by an aesthetic avoid term (soft-relaxable in degradation, 05 §10). */
   avoidedStyleIdsViaAesthetic: string[];
-  /** Distinct use-case words from the description, audience and tasks (Latin script only). */
+  /** Distinct use-case words from the description, audience and tasks, in the catalog's English terms. */
   requestKeys: string[];
+  /** The description without case and spacing differences; it orders styles that score exactly alike. */
+  tieSeed: string;
   assumptions: string[];
   missingInformation: string[];
 }
@@ -83,6 +89,10 @@ export interface ScoredStyle {
   primaryPick: boolean;
   evidence: UseCaseEvidence;
   nearestAvoided?: { styleId: string; shared: string[] };
+  /** Compared only between equal totals, lower first: how much the style commits a brief that never asked for it. */
+  commitment: number;
+  /** Compared only between equal totals and commitments; it differs from brief to brief and is stable for one. */
+  tieOrder: number;
 }
 
 export type ReasonCode =
@@ -91,6 +101,7 @@ export type ReasonCode =
   | 'HIGH_TRUST_MISMATCH'
   | 'DAILY_USE_OVERSTIMULATION'
   | 'ACCESSIBILITY_CONFLICT'
+  | 'COLOR_MODE_MISMATCH'
   | 'DENSITY_MISMATCH'
   | 'MOTION_INTENSITY_CONFLICT'
   | 'TONE_CONFLICT'
@@ -148,11 +159,10 @@ export interface RankingExplanation {
 
 export interface RecommendedCandidate extends StyleCandidate {
   /**
-   * Layout archetype, signature moves, and banned patterns for this style; tokens alone only recolor a page.
-   * Build steps and ban criteria are on `structure.resourceUri`. Every bundled style has a structure guide
-   * (--validate-catalog enforces it); only a style added to a catalog copy can lack one.
+   * How this style looks, in one line, with the names of its moods; the full look is on `look.resourceUri`.
+   * Every bundled style has one (--validate-catalog enforces it); only a style added to a catalog copy can lack it.
    */
-  structure?: StyleStructureSummary;
+  look?: StyleLookSummary;
 }
 
 export interface EvidenceResult<Candidate extends StyleCandidate = RecommendedCandidate> {
@@ -173,9 +183,6 @@ export interface EvidenceResult<Candidate extends StyleCandidate = RecommendedCa
 }
 
 export interface RecommendationResult extends EvidenceResult {
-  /**
-   * The elements the resolved product type requires and where each goes, returned once for every candidate. A style
-   * restyles them but never removes them; each candidate's structure.mustHaves says how its archetype places them.
-   */
+  /** The elements the resolved product type requires and where each goes, whatever the style. */
   mustHaves: ProductMustHaves;
 }

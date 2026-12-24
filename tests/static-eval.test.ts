@@ -42,11 +42,10 @@ describe('eval:static on the repository fixtures', () => {
 });
 
 describe('eval:static inputs', () => {
-  it('uses the productType start_ui_design passes to audit_page_structure for each experiment page', () => {
+  it('uses the productType whose must-haves start_ui_design gives for each experiment page', () => {
     for (const [page, context] of Object.entries(EXPERIMENT_PAGES)) {
       const start = startUiDesign({ productDescription: page, pageRole: context.pageRole, productType: context.productType, locale: 'ko' }, repo);
-      const structure = start.next.find((step) => 'tool' in step && step.tool === 'audit_page_structure') as { arguments: { productType?: string } };
-      expect(structure.arguments.productType, page).toBe(context.structure);
+      expect(start.mustHaves?.productType, page).toBe(context.structure);
     }
   });
 

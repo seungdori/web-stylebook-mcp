@@ -64,6 +64,13 @@ export function stylesheets(fonts: readonly FontRef[]): string[] {
   return [...(families.length ? [`${GOOGLE_CSS2}?${families.join('&')}&display=swap`] : []), ...cdn];
 }
 
+/** The same stylesheets in as few requests as possible: Google serves any number of families from one URL. */
+export function mergeStylesheets(urls: readonly string[]): string[] {
+  const isGoogle = (url: string) => url.startsWith(`${GOOGLE_CSS2}?`);
+  const families = urls.filter(isGoogle).flatMap((url) => url.slice(GOOGLE_CSS2.length + 1).split('&').filter((part) => part.startsWith('family=')));
+  return [...(families.length ? [`${GOOGLE_CSS2}?${[...new Set(families)].join('&')}&display=swap`] : []), ...new Set(urls.filter((url) => !isGoogle(url)))];
+}
+
 function stack(fonts: readonly FontRef[], catalog: ReadonlyMap<string, CatalogFont>): string {
   const families = [...new Set(fonts.map((font) => font.family))];
   const generic = [...(catalog.get(families[0]!)?.fallbacks ?? [])][0];

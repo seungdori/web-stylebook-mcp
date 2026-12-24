@@ -268,10 +268,6 @@ export function filterBlur(page: PageModel, element: DomElement, box: 'element' 
   return blurPx(page.styles.pick(element, ['filter'], box)?.value, page.ctx);
 }
 
-export function backdropBlur(page: PageModel, element: DomElement): number {
-  return blurPx(page.styles.pick(element, ['backdrop-filter', '-webkit-backdrop-filter'])?.value, page.ctx);
-}
-
 export function radius(page: PageModel, element: DomElement, box: 'element' | 'before' | 'after' = 'element') {
   return radiusOf(page.styles.pick(element, ['border-radius'], box)?.value, page.ctx);
 }

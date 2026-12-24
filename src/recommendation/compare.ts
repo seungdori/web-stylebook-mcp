@@ -2,6 +2,7 @@ import type { CatalogStyle, Intensity, Density, TrustLevel, UsageFrequency, Prod
 import type { CatalogRepository } from '../catalog/repository.js';
 import type { ProductContext } from './types.js';
 import { normalizeContext } from './normalize-context.js';
+import { styleRisks } from '../structure/guidance.js';
 
 export interface CompareInput {
   directions: Array<{ primaryStyleId: string; secondaryStyleId?: string }>;
@@ -61,7 +62,7 @@ function combine(primary: CatalogStyle, secondary?: CatalogStyle): Signals {
     return {
       family: primary.styleFamilyId, motionIntensity: p.motionIntensity, continuousSpectacle: p.continuousSpectacle,
       maintenanceComplexity: p.maintenanceComplexity, density: p.density, trust: p.trust, usageFrequency: p.usageFrequency,
-      productTypes: p.productTypes, risks: p.risks, tones: p.tones,
+      productTypes: p.productTypes, risks: styleRisks(primary), tones: p.tones,
     };
   }
   const s = secondary.recommendationFacets;
@@ -77,7 +78,7 @@ function combine(primary: CatalogStyle, secondary?: CatalogStyle): Signals {
     continuousSpectacle: p.continuousSpectacle || s.continuousSpectacle,
     maintenanceComplexity: maxRank(p.maintenanceComplexity, s.maintenanceComplexity) as Intensity,
     density: uniq(p.density, s.density), trust: lowerTrust, usageFrequency: dailyFloor,
-    productTypes: uniq(p.productTypes, s.productTypes), risks: uniq(p.risks, s.risks), tones: uniq(p.tones, s.tones),
+    productTypes: uniq(p.productTypes, s.productTypes), risks: uniq(styleRisks(primary), styleRisks(secondary)), tones: uniq(p.tones, s.tones),
   };
 }
 

@@ -46,6 +46,8 @@
     "prepublishOnly": "npm run build",
     "visual:sync": "node scripts/sync-visual-contract.mjs",
     "visual:check": "node scripts/sync-visual-contract.mjs --check",
+    "guides:sync": "tsx scripts/guide-reviews.mts sync",
+    "guides:reviewed": "tsx scripts/guide-reviews.mts reviewed",
     "visual:benchmark": "node scripts/benchmark-visual.mjs"
   },
   "keywords": [

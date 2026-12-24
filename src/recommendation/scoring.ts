@@ -1,5 +1,5 @@
 import type {
-  CatalogStyle, ProductType, Ontology, ConstraintMapping, RecommendationFacets, TaskTag, Tone,
+  CatalogStyle, ProductType, Ontology, RecommendationFacets, TaskTag, Tone,
 } from '../types.js';
 import { TASK_TAGS } from '../types.js';
 import type { CatalogRepository } from '../catalog/repository.js';
@@ -7,9 +7,9 @@ import type {
   ResolvedContext, ReasonCode, StyleCandidate, EvidenceResult, RejectedStyle, Pairing,
   FitKey, FitBreakdown, ScoreTerms, ScoredStyle, UseCaseEvidence,
 } from './types.js';
+import { breaksNeed, lacksMode } from './constraints.js';
 import { useCaseEvidence } from './lexicon.js';
 import { explainRanking } from './rank-reason.js';
-import { PAGE_ROLE_PROFILES } from './page-roles.js';
 
 const W = {
   product: 0.20, useCase: 0.10, task: 0.14, tone: 0.16, density: 0.12, usage: 0.10, trust: 0.08, constraint: 0.10,
@@ -51,7 +51,7 @@ function adjacent(p: ProductType, ont: Ontology): Set<ProductType> {
 
 /** The product types a style is judged against: the product's own and, when the page does another's job, that one. */
 function fitProductTypes(ctx: ResolvedContext): ProductType[] {
-  const page = ctx.pageRole ? PAGE_ROLE_PROFILES[ctx.pageRole.value].productType : undefined;
+  const page = ctx.pageProductType;
   return page && page !== ctx.productType.value ? [ctx.productType.value, page] : [ctx.productType.value];
 }
 
@@ -131,49 +131,23 @@ function trustFit(ctx: ResolvedContext, f: RecommendationFacets): number {
   return Math.max(0, 1 - 0.5 * (req - styleMax));
 }
 
-// generic qualifier words that are NOT distinguishing — must not drive a match
-// (e.g. "required" is shared by reduced-motion-required AND high-contrast-required).
-const CONSTRAINT_STOPWORDS = new Set([
-  'required', 'first', 'only', 'mode', 'friendly', 'preferred', 'ready',
-  'support', 'level', 'compliant', 'compliance', 'default', 'please', 'need', 'needs', 'want', 'wants',
-]);
-function constraintSignature(s: string): string[] {
-  return s.split(/[^a-z0-9]+/).filter((w) => w.length >= 4 && !CONSTRAINT_STOPWORDS.has(w));
-}
-function mappingsForConstraint(constraintToken: string, ont: Ontology): ConstraintMapping[] {
-  const tokenWords = new Set(constraintSignature(constraintToken));
-  return ont.constraintMappings.filter((m) => {
-    const mWords = constraintSignature(m.constraint);
-    // require EVERY distinguishing word of the mapping to be present in the token —
-    // a single shared qualifier no longer cross-matches unrelated mappings.
-    return mWords.length > 0 && mWords.every((w) => tokenWords.has(w));
-  });
-}
-
-function constraintViolates(constraintToken: string, s: CatalogStyle, ont: Ontology): boolean {
-  const styleRisks = new Set(s.recommendationFacets.risks.map((r) => r.toLowerCase()));
-  for (const m of mappingsForConstraint(constraintToken, ont)) {
-    if (m.matchesRisks.some((r) => styleRisks.has(r.toLowerCase()))) return true;
+/** The caller's constraints a style breaks, whether one of them is a hard accessibility conflict, and any color mode it lacks. */
+function brokenConstraints(ctx: ResolvedContext, s: CatalogStyle, repo: CatalogRepository): { texts: string[]; hard: boolean; mode: boolean } {
+  const texts: string[] = [];
+  let [hard, mode] = [false, false];
+  for (const { text, needs } of ctx.constraints) {
+    const broken = needs.map((need) => ({ need, ...breaksNeed(need, s, repo) })).filter((x) => x.broken);
+    if (!broken.length) continue;
+    texts.push(text);
+    hard ||= broken.some((x) => x.hard);
+    mode ||= broken.some((x) => x.need === 'dark-mode' || x.need === 'light-mode');
   }
-  return false;
-}
-
-function accessibilityConflict(ctx: ResolvedContext, s: CatalogStyle, ont: Ontology): boolean {
-  const styleRisks = new Set(s.recommendationFacets.risks.map((r) => r.toLowerCase()));
-  for (const c of ctx.constraints) {
-    for (const m of mappingsForConstraint(c, ont)) {
-      if (m.hardReject === 'ACCESSIBILITY_CONFLICT' && m.matchesRisks.some((r) => styleRisks.has(r.toLowerCase()))) {
-        return true;
-      }
-    }
-  }
-  return false;
+  return { texts, hard, mode };
 }
 
 interface HardRejectResult { rejected: boolean; codes: ReasonCode[] }
 
 function hardReject(ctx: ResolvedContext, s: CatalogStyle, repo: CatalogRepository, relaxAesthetic: boolean): HardRejectResult {
-  const ont = repo.ontology;
   const codes: ReasonCode[] = [];
   const f = s.recommendationFacets;
 
@@ -198,12 +172,12 @@ function hardReject(ctx: ResolvedContext, s: CatalogStyle, repo: CatalogReposito
     codes.push('DAILY_USE_OVERSTIMULATION');
   }
 
-  if (accessibilityConflict(ctx, s, ont)) codes.push('ACCESSIBILITY_CONFLICT');
+  if (brokenConstraints(ctx, s, repo).hard) codes.push('ACCESSIBILITY_CONFLICT');
 
   return { rejected: codes.length > 0, codes };
 }
 
-function softPenalties(ctx: ResolvedContext, s: CatalogStyle): { total: number; codes: ReasonCode[] } {
+function softPenalties(ctx: ResolvedContext, s: CatalogStyle, lacksMode: boolean): { total: number; codes: ReasonCode[] } {
   const f = s.recommendationFacets;
   const codes: ReasonCode[] = [];
   let total = 0;
@@ -212,6 +186,8 @@ function softPenalties(ctx: ResolvedContext, s: CatalogStyle): { total: number; 
       && f.motionIntensity === 'high' && !f.continuousSpectacle) { total += 0.15; codes.push('MOTION_INTENSITY_CONFLICT'); }
   if (ctx.tones.value.some((t) => f.antiTones.includes(t))) { total += 0.1; codes.push('TONE_CONFLICT'); }
   if (f.maintenanceComplexity === 'high' && ctx.usageFrequency.value === 'daily') { total += 0.05; codes.push('MAINTENANCE_RISK'); }
+  // On top of its share of the constraint factor, which several other constraints would dilute.
+  if (lacksMode) { total += 0.1; codes.push('COLOR_MODE_MISMATCH'); }
   return { total: round3(total), codes };
 }
 
@@ -251,7 +227,7 @@ export function scoreStyle(ctx: ResolvedContext, s: CatalogStyle, repo: CatalogR
   const f = s.recommendationFacets;
   const pt = ctx.productType.value;
   const evidence = useCaseEvidence(s, new Set(ctx.requestKeys), pt, repo);
-  const violated = ctx.constraints.filter((c) => constraintViolates(c, s, repo.ontology));
+  const broken = brokenConstraints(ctx, s, repo);
   const primaryPick = isPrimaryPick(ctx, s.id, repo);
   const taskStrengths = f.strengths.filter((x) => (TASK_TAGS as readonly string[]).includes(x.toLowerCase())).length;
   const fits: FitBreakdown = {
@@ -262,9 +238,9 @@ export function scoreStyle(ctx: ResolvedContext, s: CatalogStyle, repo: CatalogR
     density: rangeFit(ctx.density.value, f.density),
     usage: rangeFit(ctx.usageFrequency.value, f.usageFrequency),
     trust: trustFit(ctx, f),
-    constraint: ctx.constraints.length ? clamp01(1 - violated.length / ctx.constraints.length) : 1,
+    constraint: ctx.constraints.length ? clamp01(1 - broken.texts.length / ctx.constraints.length) : 1,
   };
-  const soft = softPenalties(ctx, s);
+  const soft = softPenalties(ctx, s, broken.mode);
   const avoid = avoidProximity(ctx, s, repo);
   const terms: ScoreTerms = {
     product: W.product * fits.product,
@@ -280,7 +256,10 @@ export function scoreStyle(ctx: ResolvedContext, s: CatalogStyle, repo: CatalogR
     avoidance: -avoid.penalty,
   };
   const total = round6(clamp01(Object.values(terms).reduce((sum, x) => sum + x, 0)));
-  return { style: s, fits, terms, total, softCodes: soft.codes, violated, taskStrengths, primaryPick, evidence, nearestAvoided: avoid.nearest };
+  return {
+    style: s, fits, terms, total, softCodes: soft.codes, violated: broken.texts, taskStrengths, primaryPick, evidence, nearestAvoided: avoid.nearest,
+    commitment: commitment(s), tieOrder: fnv1a(`${ctx.tieSeed}\n${s.id}`),
+  };
 }
 
 function demoteRelaxed(sc: ScoredStyle): ScoredStyle {
@@ -291,11 +270,26 @@ function demoteRelaxed(sc: ScoredStyle): ScoredStyle {
   };
 }
 
-// Only an exact tie reaches the id comparison. It keeps the output byte-stable and says nothing
-// about preference: the result reports the tie in `ranking` and `guidance`.
+/**
+ * How much a style commits a brief that gave no reason to pick it: motion, upkeep, a loud tone, a page that is only
+ * dark. A brief with little to go on ties many styles, and the alphabet used to put bento-bloom first every time.
+ */
+function commitment(s: CatalogStyle): number {
+  const f = s.recommendationFacets;
+  return (ORDINAL[f.motionIntensity] ?? 1) + (ORDINAL[f.maintenanceComplexity] ?? 1) + (f.continuousSpectacle ? 1 : 0)
+    + (f.tones.some((tone) => tone === 'bold' || tone === 'experimental') ? 1 : 0) + (lacksMode(s, 'light') ? 1 : 0);
+}
+
+export function fnv1a(text: string): number {
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) hash = Math.imul(hash ^ text.charCodeAt(i), 0x01000193);
+  return hash >>> 0;
+}
+
+// Only an exact tie gets past the first line. The rest says nothing about preference: the result reports the tie in
+// `ranking` and `guidance`. The id keeps the output stable if two hashes meet.
 function compareScored(a: ScoredStyle, b: ScoredStyle): number {
-  if (a.total !== b.total) return b.total - a.total;
-  return a.style.id < b.style.id ? -1 : a.style.id > b.style.id ? 1 : 0;
+  return b.total - a.total || a.commitment - b.commitment || a.tieOrder - b.tieOrder || (a.style.id < b.style.id ? -1 : 1);
 }
 
 function roundedFits(fits: FitBreakdown): Record<string, number> {
@@ -395,11 +389,19 @@ export function recommend(
     ja: '候補は点数化された根拠だ — 製品文脈で選ぶこと。candidates[0]は最有力だが強制ではない。',
   }, locale);
   if (tiedAtTop > 1) {
+    const unstated = unstatedFields(ctx);
     guidance += pickLocale({
       en: ` ${tiedAtTop} candidates are tied at the top score — the ordering among them is not meaningful; pick using their "differentiators" and your product context.`,
       ko: ` 상위 ${tiedAtTop}개 후보가 동점이다 — 그 사이 순서는 의미가 없으니 각 후보의 differentiators와 제품 맥락으로 고르라.`,
       ja: ` 上位${tiedAtTop}件が同点だ — その間の順序に意味は無いため、各候補のdifferentiatorsと製品文脈で選ぶこと。`,
     }, locale);
+    if (unstated.length) {
+      guidance += pickLocale({
+        en: ` The brief gave too little to separate them: call again with ${unstated.join(', ')} if you know them.`,
+        ko: ` 가를 단서가 요청에 부족하다 — 알고 있다면 ${unstated.join(', ')}을(를) 넣어 다시 호출하라.`,
+        ja: ` 分ける手がかりが依頼に足りない — 分かるなら ${unstated.join('、')} を加えて再度呼び出すこと。`,
+      }, locale);
+    }
   }
 
   return {
@@ -416,6 +418,15 @@ export function recommend(
     ...(compromised ? { compromised, relaxed } : {}),
     guidance,
   };
+}
+
+/** The inputs that separate styles most and that neither the caller nor the description gave. */
+export function unstatedFields(ctx: ResolvedContext): string[] {
+  return [
+    ...(ctx.tones.value.length ? [] : ['tone']),
+    ...(ctx.productType.value === 'other' ? ['productType'] : []),
+    ...(ctx.primaryTaskTags.value.length ? [] : ['primaryTasks']),
+  ];
 }
 
 function computeConfidence(ctx: ResolvedContext, survivors: ScoredStyle[]): 'low' | 'medium' | 'high' {

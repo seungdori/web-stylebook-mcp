@@ -27,8 +27,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 /**
  * The pages of the 2026-11-25 before/after experiment (folder name <page>-<on|off>[-r<n>]), read from each prompt.
- * `structure` is the productType start_ui_design passes to audit_page_structure for that page role and product, and
- * is absent where it passes none; tests/static-eval.test.ts keeps the two in step.
+ * `structure` is the productType whose must-haves start_ui_design gives for that page role and product, and is absent
+ * where it gives none; tests/static-eval.test.ts keeps the two in step.
  */
 export const EXPERIMENT_PAGES: Readonly<Record<string, { pageRole: PageRole; productType: ProductType; structure?: ProductType }>> = {
   'admin-table': { pageRole: 'data-table', productType: 'operational-saas', structure: 'operational-saas' },
@@ -83,7 +83,6 @@ export interface PageScore {
     /** Global page shapes: a task judgment is still needed. */
     shapes: number;
     /** Bans of the chosen style; only with a styleId. */
-    styleBans: number;
     mustHavesMissing: string[];
     mustHavesMisplaced: string[];
     patterns: Record<string, number>;
@@ -220,7 +219,6 @@ export function scorePage(input: PageInput, repo: CatalogRepository): PageScore 
     structure: {
       findings: structure.summary.findings,
       shapes: structure.summary.claims['shape-observation'],
-      styleBans: structure.summary.claims['style-fidelity'],
       mustHavesMissing: mustHaves?.missing ?? [],
       mustHavesMisplaced: mustHaves?.misplaced ?? [],
       patterns: sortedRecord(structure.findings.map((finding) => [finding.patternId, finding.count])),

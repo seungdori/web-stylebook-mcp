@@ -5,7 +5,8 @@ import { VOICE_PROFILES } from '../copy/voice.js';
 import { COPY_PATTERNS_URI, COPY_RULES } from '../copy/guide.js';
 
 /**
- * The copy part of start_ui_design (2026-11-25 design-quality plan, 6.4): the product's voice, the button, empty-state
+ * The copy part of start_ui_design (2026-11-25 design-quality plan, 6.4): the product's voice, without the sample lines
+ * of guide.ts, which are about another product (a pottery studio was sent "Assign the ticket"), the button, empty-state
  * and error rules, and the five patterns to watch on this kind of page. A topic is a pattern id without its language
  * prefix, so one list serves English, Korean and Japanese. The order follows how often each pattern was found on that
  * page type in the 2026-11-25 runs (PR #50), then how much harm it does there.
@@ -47,9 +48,8 @@ export function copyBrief(productTypes: readonly ProductType[], pageRole: PageRo
       voice: {
         productType: voice.productType,
         ...(locale === 'ko' ? { register: voice.koRegister } : {}),
-        person: voice.person, maxWords: voice.maxWords, tone: voice.tone[locale], cta: voice.cta[locale],
+        person: voice.person, maxWords: voice.maxWords, tone: voice.tone[locale],
       },
-      examples: { hero: voice.sample.hero[locale], empty: voice.sample.empty[locale] },
     } : {}),
     rules: { button: COPY_RULES.button[locale], empty: COPY_RULES.empty[locale], error: COPY_RULES.error[locale] },
     watch,

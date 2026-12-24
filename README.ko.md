@@ -160,10 +160,9 @@ Windsurf, Claude Desktop 설정은 [레퍼런스](./docs/reference.ko.md#설치)
 관련 법칙·처리 결과, 바꾼 점과 이유, 실행한 확인, 확인하지 못한 부분을 받게 됩니다.
 
 새 페이지라면 제품을 설명하세요. 예를 들어 *"결제 API의 랜딩 페이지"*처럼요. 에이전트는
-`start_ui_design`으로 방향, 페이지 구조, 글꼴, 사진 계획, 문구 지침을 받고, 테마가 필요하면
-`compose_design_tokens`를 호출합니다. 페이지를 만든 뒤에는 `audit_page_structure`와 `audit_copy`로
-페이지를 점검하고, `audit_rendered_craft`로 브라우저에서 완성도를 잽니다. 글꼴 짝, 크기별 자간과 행간,
-크기 단계, 줄바꿈, 색, 간격, 에셋을 봅니다. `validate_design_audit_result`로 확인 결과를 기록합니다.
+`start_ui_design`으로 방향, 스타일의 모습과 느낌, 글꼴, 사진 계획, 문구 지침을 받고, 테마가 필요하면
+`compose_design_tokens`를 호출합니다. 페이지를 만든 뒤에는 휴대폰과 데스크톱 너비에서 화면을 보고,
+이상한 곳을 고치고, `audit_copy`를 한 번 실행합니다.
 
 리뷰만 요청하면 에이전트는 아무것도 고치지 않고 점검 결과만 보고합니다.
 

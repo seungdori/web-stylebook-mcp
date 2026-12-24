@@ -317,8 +317,9 @@ describe('#24 — the MCP schema and the compilers accept the same accentOverrid
     const response = await client.callTool({ name: 'compose_design_tokens', arguments: { primaryStyleId: 'runtime-signal', format: 'css-variables', colorMode: 'light', accentOverride: '00000033' } });
     const text = (response.content as Array<{ type: string; text?: string }>).find((part) => part.type === 'text')?.text ?? '';
     expect(text).toContain('⚠ Contrast warnings:');
-    expect(text).toContain('- accent (light) #00000033 is not opaque (alpha 20%)');
+    expect(text).toContain('- light: Primary button label — requires rendered contrast review');
     expect(text).toContain('--color-accent: #00000033;');
-    expect(text).toContain('--color-accentText: #000000;');
+    // The words of the mood, because a fifth of black on its pale ground is still pale.
+    expect(text).toMatch(/--color-text: (#[0-9a-f]{6});[\s\S]*--color-accentText: \1;/);
   });
 });

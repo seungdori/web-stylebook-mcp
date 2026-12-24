@@ -7,6 +7,7 @@ import { descendants, selectorPath, textContent, type DomElement } from './dom/h
 import type { PageModel } from './dom/page.js';
 import { urlsIn } from './dom/values.js';
 import { creditsStockSource } from './detect.js';
+import { styleGuide } from './guidance.js';
 
 /**
  * The "assets" group of audit_page_structure (2026-11-25 design-quality plan, 4.4 and 5.3): fonts the page declares
@@ -222,7 +223,7 @@ function imageUrls(element: DomElement): string[] {
   return out;
 }
 
-/** The style's authored families and the families of its pairings, lower-cased. */
+/** The style's authored families, the ones its look asks for and the families of its pairings, lower-cased. */
 function styleFamilies(repo: CatalogRepository, styleId: string): Set<string> {
   const typography = repo.visualContracts.authored(styleId).typography;
   const out = new Set<string>(typography.fonts.map((font) => lower(font.family)));
@@ -232,6 +233,8 @@ function styleFamilies(repo: CatalogRepository, styleId: string): Set<string> {
       if (font) out.add(lower(font.family));
     }
   }
+  const { type } = styleGuide(styleId).look;
+  for (const family of Object.keys(FONT_LICENSES)) if (type.includes(family)) out.add(lower(family));
   if ([...out].some((family) => PRETENDARD.test(family))) out.add('pretendard');
   return out;
 }

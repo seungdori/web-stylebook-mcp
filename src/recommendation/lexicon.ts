@@ -2,6 +2,8 @@ import type { CatalogStyle, ProductType } from '../types.js';
 import { DENSITY_LEVELS, TONES, TRUST_LEVELS, USAGE_FREQUENCIES } from '../types.js';
 import type { CatalogRepository } from '../catalog/repository.js';
 import type { UseCaseEvidence } from './types.js';
+import { withoutStorage } from './storage-verb.js';
+import { useCaseWords } from './use-case-terms.js';
 
 const FUNCTION_WORDS = new Set([
   'a', 'about', 'after', 'all', 'an', 'and', 'any', 'are', 'as', 'at', 'be', 'before', 'both', 'but', 'by', 'can', 'day', 'days',
@@ -50,6 +52,12 @@ export function contentKeys(text: string): string[] {
     if (!FACET_KEYS.has(key)) out.add(key);
   }
   return [...out];
+}
+
+/** The keys of a brief: its own words, and the catalog's words for the use cases it names in English, Korean or Japanese. */
+export function requestKeys(text: string): string[] {
+  const normal = text.normalize('NFKC').toLowerCase();
+  return [...new Set([...contentKeys(withoutStorage(normal)), ...contentKeys(useCaseWords(normal).join(' '))])];
 }
 
 export function distinctiveKeys(text: string): string[] {

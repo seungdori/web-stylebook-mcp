@@ -113,13 +113,11 @@ describe('audit L12 — all workflow prompts render a non-empty user message', (
     const text = (res.messages[0]?.content as { text?: string }).text ?? '';
     expect(text).not.toMatch(/the full brief skeleton/);
     for (const section of [
-      'intent', 'rejected directions', 'color ROLES', 'motion', 'UI-state coverage',
-      'accessibility', 'assumptions', 'verification checklist',
+      'intent', 'audience and tasks', 'mood and scene', 'type and color decisions', 'UI-state coverage',
+      'responsive', 'accessibility', 'assumptions',
     ]) {
       expect(text, section).toContain(section);
     }
-    expect(text).toMatch(/selected visual-design principles/);
-    expect(text).toMatch(/selected UX principles/);
   });
 
   it('the served manifest keeps the canonical CATALOG_DOMAINS order', async () => {
@@ -255,13 +253,12 @@ describe('UX-principle guidance is wired through server, skill, and agent fragme
 });
 
 describe('design-principle guidance is wired through server, skill, and agent fragments', () => {
-  it('on-init instructions name the planner, and the linked new-ui workflow frames it as craft guidance, not a fixed recipe', () => {
+  it('on-init instructions name the planner and link the new-ui workflow', () => {
     expect(SERVER_INSTRUCTIONS).toContain('get_design_principle_plan');
     expect(SERVER_INSTRUCTIONS).toContain(NEW_UI_WORKFLOW_URI);
-    expect(NEW_UI_TEXT).toMatch(/rather than a fixed recipe/i);
   });
 
-  it('the skill and both fragments name the planner and its placement/verification output', () => {
+  it('the skill and both fragments name the planner and frame it as craft guidance, not a fixed recipe', () => {
     for (const rel of [
       'skills/web-stylebook-design/SKILL.md',
       'skills/CLAUDE.md',
@@ -269,20 +266,7 @@ describe('design-principle guidance is wired through server, skill, and agent fr
     ]) {
       const content = read(rel);
       expect(content, rel).toContain('get_design_principle_plan');
-      expect(content, rel).toMatch(/placement/i);
-      expect(content, rel).toMatch(/webstylebook:\/\/design-principles/);
-    }
-  });
-
-  it('the design.md brief in every layer carries the selected principles, not just the tool call', () => {
-    for (const rel of [
-      'skills/web-stylebook-design/SKILL.md',
-      'skills/CLAUDE.md',
-      'skills/AGENTS.md',
-    ]) {
-      const content = read(rel);
-      expect(content, rel).toMatch(/selected (visual-)?design principles/i);
-      expect(content, rel).toMatch(/selected UX principles/i);
+      expect(content, rel).toMatch(/rather than a fixed\s+recipe/i);
     }
   });
 });
@@ -312,7 +296,7 @@ describe('the closing gate checks that principles were applied, not just selecte
     expect(JSON.stringify(entry)).toMatch(/never verified|검증하지 않음/);
   });
 
-  it('the conditional new-direction guide and both fragments route the self-audit through the structured principles checks', () => {
+  it('the new-direction guide and both fragments say how to answer a review with evidence', () => {
     for (const rel of [
       'skills/web-stylebook-design/references/new-direction.md',
       'skills/CLAUDE.md',
@@ -320,14 +304,12 @@ describe('the closing gate checks that principles were applied, not just selecte
     ]) {
       const content = read(rel);
       expect(content, rel).toContain('get_design_audit_plan');
-      expect(content, rel).toMatch(/`principles` group/);
       expect(content, rel).toContain('NOT_VERIFIED');
       expect(content, rel).toMatch(/evidence/i);
       expect(content, rel).toContain('search_design_references');
       expect(content, rel).toContain('get_design_reference');
       expect(content, rel).toMatch(/rights/i);
       expect(content, rel).toContain('validate_design_audit_result');
-      expect(content, rel).toMatch(/planHash/);
       expect(content, rel).toMatch(/valid.*contract|contract validity/i);
     }
   });
@@ -447,55 +429,32 @@ describe('the opening furniture-check is queryable, not only prose in the skill'
   });
 });
 
-describe('anti-formulaic-opening guidance targets generic furniture (not column count) across all three layers', () => {
+describe('a page starts from its product, not from a list of forbidden openings', () => {
   it('the bundled catalog carries the formulaic-opening anti-pattern + the furniture verification check', () => {
     const catalog = read('generated/catalog.v1.json');
     expect(catalog).toContain('formulaic-opening');
     expect(catalog).toContain('generic furniture');
     expect(catalog).toContain('bespoke product demonstration');
   });
-  it('the new-ui workflow linked from the on-init instructions targets generic furniture + requires structurally-distinct candidates', () => {
+  it('the new-ui workflow linked from the on-init instructions separates the look from the page', () => {
     expect(SERVER_INSTRUCTIONS).toContain(NEW_UI_WORKFLOW_URI);
-    expect(NEW_UI_TEXT).toMatch(/generic furniture/i);
-    expect(NEW_UI_TEXT).toMatch(/bespoke demonstration/i);
-    expect(NEW_UI_TEXT).toMatch(/differ in opening STRUCTURE/i);
+    expect(NEW_UI_TEXT).toMatch(/^A style is a look, not a layout/);
+    expect(NEW_UI_TEXT).toMatch(/Two products in one style should come out as two different pages/);
   });
-  it('the discoverable new-direction reference retains composition guidance without imposing it on fixes', () => {
+  it('the new-direction reference and both fragments say to build the opening around the product', () => {
     expect(read('skills/web-stylebook-design/SKILL.md')).toContain('(references/new-direction.md)');
-    const skill = read('skills/web-stylebook-design/references/new-direction.md');
-    expect(skill).toContain('the one thing, not a hero');
-    expect(skill).toContain('generic furniture');
-    expect(skill).toContain('bespoke demonstration of THIS product');
-    expect(skill).toMatch(/three structurally-different openings/i);
-    expect(skill).toMatch(/no running-text column/i);
-  });
-  it('the CLAUDE.md and AGENTS.md fragments mirror the furniture-check (seam does not launder a generic visual)', () => {
-    for (const rel of ['skills/CLAUDE.md', 'skills/AGENTS.md']) {
-      const frag = read(rel);
-      expect(frag, rel).toContain('No formulaic opening');
-      expect(frag, rel).toContain('generic furniture');
-      expect(frag, rel).toMatch(/furniture-check/i);
-      expect(frag, rel).toMatch(/seam.*does NOT launder|does NOT launder a generic visual/i);
+    for (const rel of ['skills/web-stylebook-design/references/new-direction.md', 'skills/CLAUDE.md', 'skills/AGENTS.md']) {
+      expect(read(rel), rel).toContain('Start from the one thing');
+      expect(read(rel), rel).toMatch(/after swapping one noun for a competitor's/);
     }
   });
 });
 
-describe('anti-AI-headline-cadence guidance is present and example-free', () => {
+describe('headline guidance is example-free', () => {
   it('the bundled catalog carries the ai-headline-cadence anti-pattern (described abstractly)', () => {
     const catalog = read('generated/catalog.v1.json');
     expect(catalog).toContain('ai-headline-cadence');
     expect(catalog).toContain('italicized in the accent color');
-  });
-  it('the new-ui workflow linked from the on-init instructions names the AI headline cadence + the paste-test', () => {
-    expect(SERVER_INSTRUCTIONS).toContain(NEW_UI_WORKFLOW_URI);
-    expect(NEW_UI_TEXT).toMatch(/AI headline cadence/i);
-    expect(NEW_UI_TEXT).toMatch(/paste-test/i);
-  });
-  it('the new-direction reference and both fragments retain headline guidance', () => {
-    expect(read('skills/web-stylebook-design/references/new-direction.md')).toMatch(/Kill the AI headline cadence/i);
-    for (const rel of ['skills/CLAUDE.md', 'skills/AGENTS.md']) {
-      expect(read(rel), rel).toMatch(/Kill the AI headline cadence/i);
-    }
   });
   it('the guidance describes the cliché abstractly — no baked example headline phrases', () => {
     const corpus = [

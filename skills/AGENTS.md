@@ -16,42 +16,38 @@ them, `schema <tool>` shows the arguments, and `read <uri>` opens a resource.
 
 ### New page or screen
 
-1. **`start_ui_design`** returns the direction (style, hero, section order, signature moves, bans),
-   the product's `mustHaves` with their zones, fonts with loading code, a photo plan, a copy brief and
-   the `next` calls with their arguments. The direction is scored evidence: keep it or pick another
-   with a reason (`recommend_design_direction` and `compare_design_directions` show more). Read
-   `webstylebook://styles/{id}` for the build steps of the moves. The style never removes a must-have,
-   and a first-screen must-have goes in the hero. Credit each stock photo as the photo plan says; with
-   no fitting photo, leave the slot out.
-2. **`compose_design_tokens`** when you write CSS or a theme, with the arguments from `next`. Obey its
-   contrast warnings.
-3. **Implement.** Cover the `get_ui_state_plan` states on each surface that loads data or takes input.
-   `get_design_principle_plan` gives placement, apply and verify guidance for the layout concerns, a
-   craft review rather than a fixed recipe; read `webstylebook://design-principles/{id}` only for the
-   entries it selects. `get_ux_principle_plan` gives contextual decision prompts, not universal laws.
-   Accessibility, safety, informed consent, and truthful feedback win. For a multi-screen product, write
-   `design.md` first: the decisions, the selected visual-design principles with the placement each
-   produced and its check, and the selected UX principles with their cautions.
-4. **`audit_page_structure`** on the rendered HTML and CSS with the same `styleId` and `productType`,
-   and **`audit_copy`** on the rendered HTML with the same `locale` and `productType`. Replace each
-   finding with the move or rewrite it names, then run both again. Then run the craft probe
-   (`webstylebook://craft/probe.js`) in the rendered page at a phone width and a wide one and pass what it
-   returns to **`audit_rendered_craft`** with the same `pageRole` and `locale`: it measures type pairing,
-   tracking and leading by size, size steps, line breaks, color, spacing and assets. Fix what it lists
-   and measure again.
-5. **`get_design_audit_plan`** with `includeGroups` holding the default groups plus `structure`, `copy`,
-   `assets` and `craft`, the same `styleId`, `productType` and `locale`, and the principle ids you used.
-   Inspect the actual rendered UI, source and interactions for every check, the `principles` group
-   included. Every PASS needs observed evidence; missing evidence is NOT_VERIFIED. Then call
-   **`validate_design_audit_result`** with the same plan query, its `planHash`, the targets you
-   inspected, evidence references, and the `evidence` and `results` the audit tools returned.
-   `valid` describes contract validity, never design quality.
+1. **`start_ui_design`** returns the direction, the chosen style's `look` (color, type, surface, shape,
+   space, motion, imagery and how to build it), six `moods` the style can have, each with two scenes and
+   a few colors, the product's `mustHaves` with their zones, fonts with loading code, a photo plan, a
+   copy brief and the `next` calls with their arguments. The direction is scored evidence: keep it or
+   pick another with a reason (`recommend_design_direction` and `compare_design_directions` show more).
+   A style is a look, not a layout: do not rebuild the style's page on the website. Take a mood, mix
+   two or make your own, write the scene that fills the screen when the page opens, in two or three
+   sentences and made of this product's own things, and build that first. Read
+   `webstylebook://styles/{id}` for exact values. A must-have holds whatever the style, and a
+   first-screen must-have has to be visible before scrolling. Credit each stock photo as the photo plan
+   says; with no fitting photo, leave the slot out.
+2. **`compose_design_tokens`** once the scene stands, with the arguments from `next`, the mood and the
+   colors the scene uses in `overrides.colors`. Obey its contrast warnings.
+3. **Look at the page and fix it.** Cover the `get_ui_state_plan` states on each surface that loads data or
+   takes input. Open the page at a phone and a desktop width, and fix what looks wrong, what a visitor
+   cannot read, find or do, and what does not work. Keep the idea the page is built on.
+4. **`audit_copy`** once on the rendered HTML with the same `locale` and `productType`, for template lines
+   and numbers without a source.
+
+That is the whole default. **When the user asks for a review**, call `get_design_audit_plan` with the
+groups that fit (`structure`, `copy`, `assets` and `craft` are answered by `audit_page_structure`,
+`audit_copy` and `audit_rendered_craft`), use `get_design_principle_plan` and `get_ux_principle_plan` with
+`phase: "validation"`, and submit real evidence to `validate_design_audit_result`. Missing evidence is
+NOT_VERIFIED, and `valid` describes contract validity, never design quality. UX principles are contextual
+decision prompts, not universal laws; design principles are a craft review rather than a fixed recipe.
+Accessibility, safety, informed consent, and truthful feedback win.
 
 For real-world examples, call `search_design_references` with a narrow query and `get_design_reference`
 for a few entries. Record attribution and rights; borrow structure and measured tokens, never
 screenshots, brand assets, copy, typefaces or visual identity. For an open-ended request, show 2-3
-directions that differ in opening structure and ask which fits before you build components; when the
-user already chose or asked you to just build, build.
+directions as distinct pages and ask which fits; when the user already chose or asked you to just
+build, build.
 
 ### Existing UI: improve, fix, redesign
 
@@ -66,24 +62,16 @@ your findings and exploration coverage. Keep working behavior and product identi
 before/after, changes with reasons and what was not verified. Review-only requests stay read-only.
 Commit, push, release and deployment need their own authorization.
 
-### Craft rules
+### Craft
 
-**No formulaic opening.** Two columns are fine; **generic furniture** is not: a copy stack beside a
-decorative panel (a stock photo, an abstract blob, generic app chrome, a card you could paste onto
-another product). Derive the opening from the product's most important object or action, and run
-the furniture-check: the visual passes only as a bespoke demonstration of THIS product's core
-mechanic, and a decorative seam bridging the columns does NOT launder a generic visual. Avoid the
-all-text centered stack and the giant word too. Apply the same check below the fold.
+**Start from the one thing.** Build the first screen around the product's most important object, action
+or feeling. If the opening would sit just as well on another product, look for what only this one can show.
 
-**Kill the AI headline cadence.** No evocative noun-phrase fragment with one word italicized in the
-accent color. The headline is specific to THIS product (paste-test: it could not sit on a competitor
-by swapping a noun), and its form and emphasis change per project.
+**Compose, don't recolor.** Tokens over an unchanged layout are a reskin. The style is a starting tone:
+compose what the brief needs.
 
-**Compose, don't recolor.** Tokens over an unchanged layout are a reskin. The style is a starting
-tone: compose the components the brief needs and land on reusable components.
-
-**Earn trust, don't fake it.** No invented metrics or compliance-jargon trust signals; back every
-claim with content the user can browse.
+**Write for this product.** If the headline still works after swapping one noun for a competitor's, say
+something more specific. No invented metrics; back every claim with content the user can browse.
 
 **Copy puts meaning before machinery.** Inspect the visible strings. The absence of internal jargon
 is not a pass. For every material claim, conclusion, or recommendation, ask what supports it, and

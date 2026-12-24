@@ -20,5 +20,5 @@
       "src/visual/schema.ts": "'../utils/zod' -> 'zod'"
     }
   },
-  "artifactHash": "sha256:f122787d700105ec1c82abeeef21eb84cb17789ffb5be3e02a5d52d558f89913"
+  "artifactHash": "sha256:e2fde817e414ac3c366e6cc04d201feb6fd50a38500a99bdbc2b0e104cc56435"
 }

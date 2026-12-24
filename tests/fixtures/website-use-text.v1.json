@@ -1,0 +1,979 @@
+{
+ "schema": "webstylebook.website-use-text.v1",
+ "source": "https://github.com/seungdori/web-stylebook",
+ "sourceRevision": "ee90b6d4a147fe584553f4b986f3b1b71cad4e47",
+ "phrases": {
+  "building archives": {
+   "ko": "건축 아카이브",
+   "ja": "建築アーカイブ"
+  },
+  "public registers": {
+   "ko": "공공 명부",
+   "ja": "公的な登録簿"
+  },
+  "timetables": {
+   "ko": "시간표",
+   "ja": "時刻表"
+  },
+  "publishers and books": {
+   "ko": "출판사와 도서",
+   "ja": "出版社・書籍"
+  },
+  "essays and long reads": {
+   "ko": "에세이와 긴 글",
+   "ja": "エッセイ・長文記事"
+  },
+  "author pages": {
+   "ko": "작가 페이지",
+   "ja": "著者ページ"
+  },
+  "pop-up shops": {
+   "ko": "팝업 스토어",
+   "ja": "ポップアップショップ"
+  },
+  "festivals and events": {
+   "ko": "축제와 행사",
+   "ja": "フェスティバル・イベント"
+  },
+  "product launches": {
+   "ko": "제품 출시",
+   "ja": "製品ローンチ"
+  },
+  "night markets and arcades": {
+   "ko": "야시장과 아케이드",
+   "ja": "ナイトマーケット・アーケード"
+  },
+  "queue and order screens": {
+   "ko": "대기 및 주문 화면",
+   "ja": "順番待ち・注文画面"
+  },
+  "game and event venues": {
+   "ko": "게임 및 이벤트 공간",
+   "ja": "ゲーム・イベント会場"
+  },
+  "museum exhibitions": {
+   "ko": "박물관 전시",
+   "ja": "美術館・博物館の展示"
+  },
+  "concert seasons": {
+   "ko": "공연 시즌",
+   "ja": "コンサートシーズン"
+  },
+  "film festivals": {
+   "ko": "영화제",
+   "ja": "映画祭"
+  },
+  "approval tools": {
+   "ko": "승인 도구",
+   "ja": "承認ツール"
+  },
+  "back-office queues": {
+   "ko": "백오피스 작업 대기열",
+   "ja": "バックオフィスの処理キュー"
+  },
+  "admin tools": {
+   "ko": "관리자 도구",
+   "ja": "管理ツール"
+  },
+  "developer platforms": {
+   "ko": "개발자 플랫폼",
+   "ja": "開発者向けプラットフォーム"
+  },
+  "API and SDK products": {
+   "ko": "API 및 SDK 제품",
+   "ja": "API・SDK製品"
+  },
+  "auth and payments services": {
+   "ko": "인증 및 결제 서비스",
+   "ja": "認証・決済サービス"
+  },
+  "observability": {
+   "ko": "옵저버빌리티",
+   "ja": "オブザーバビリティ"
+  },
+  "infra dashboards": {
+   "ko": "인프라 대시보드",
+   "ja": "インフラダッシュボード"
+  },
+  "technical docs": {
+   "ko": "기술 문서",
+   "ja": "技術ドキュメント"
+  },
+  "AI tools": {
+   "ko": "AI 도구",
+   "ja": "AIツール"
+  },
+  "creative portfolios": {
+   "ko": "크리에이티브 포트폴리오",
+   "ja": "クリエイティブポートフォリオ"
+  },
+  "premium launches": {
+   "ko": "프리미엄 제품 출시",
+   "ja": "プレミアムローンチ"
+  },
+  "live sports and esports": {
+   "ko": "실시간 스포츠 및 e스포츠",
+   "ja": "ライブスポーツ・eスポーツ"
+  },
+  "race and event trackers": {
+   "ko": "레이스 및 이벤트 트래커",
+   "ja": "レース・イベントトラッカー"
+  },
+  "broadcast companion pages": {
+   "ko": "방송 연계 페이지",
+   "ja": "放送連動ページ"
+  },
+  "optics and eyewear": {
+   "ko": "광학 기기와 안경",
+   "ja": "光学機器・アイウェア"
+  },
+  "premium product pages": {
+   "ko": "프리미엄 제품 페이지",
+   "ja": "プレミアム製品ページ"
+  },
+  "spatial product UI": {
+   "ko": "공간형 제품 UI",
+   "ja": "空間型プロダクトUI"
+  },
+  "CLI documentation": {
+   "ko": "CLI 문서",
+   "ja": "CLIドキュメント"
+  },
+  "databases and build tools": {
+   "ko": "데이터베이스 및 빌드 도구",
+   "ja": "データベース・ビルドツール"
+  },
+  "developer quickstarts": {
+   "ko": "개발자 퀵스타트",
+   "ja": "開発者向けクイックスタート"
+  },
+  "luxury commerce": {
+   "ko": "럭셔리 커머스",
+   "ja": "ラグジュアリーコマース"
+  },
+  "premium services": {
+   "ko": "프리미엄 서비스",
+   "ja": "プレミアムサービス"
+  },
+  "repair and appointment booking": {
+   "ko": "수리 및 방문 예약",
+   "ja": "修理・来店予約"
+  },
+  "launch and event days": {
+   "ko": "출시일과 행사 당일",
+   "ja": "ローンチ・イベント当日"
+  },
+  "mission replays": {
+   "ko": "임무 기록 다시 보기",
+   "ja": "ミッションの再現"
+  },
+  "satellite image comparisons": {
+   "ko": "위성 사진 비교",
+   "ja": "衛星画像の比較"
+  },
+  "consumer SaaS": {
+   "ko": "소비자용 SaaS",
+   "ja": "コンシューマー向けSaaS"
+  },
+  "productivity tools": {
+   "ko": "생산성 도구",
+   "ja": "生産性ツール"
+  },
+  "feature pages": {
+   "ko": "기능 소개 페이지",
+   "ja": "機能紹介ページ"
+  },
+  "wellness": {
+   "ko": "웰니스",
+   "ja": "ウェルネス"
+  },
+  "studios": {
+   "ko": "스튜디오",
+   "ja": "スタジオ"
+  },
+  "food and craft brands": {
+   "ko": "식품 및 공예 브랜드",
+   "ja": "食品・クラフトブランド"
+  },
+  "audio hardware": {
+   "ko": "오디오 하드웨어",
+   "ja": "オーディオ機器"
+  },
+  "camera gear": {
+   "ko": "카메라 장비",
+   "ja": "カメラ機材"
+  },
+  "precision products": {
+   "ko": "정밀 제품",
+   "ja": "精密製品"
+  },
+  "travel and tours": {
+   "ko": "여행 및 투어",
+   "ja": "旅行・ツアー"
+  },
+  "event booking": {
+   "ko": "행사 예약",
+   "ja": "イベント予約"
+  },
+  "night and outdoor brands": {
+   "ko": "야간 및 아웃도어 브랜드",
+   "ja": "ナイト・アウトドアブランド"
+  },
+  "galleries": {
+   "ko": "갤러리",
+   "ja": "ギャラリー"
+  },
+  "mindfulness": {
+   "ko": "마음챙김",
+   "ja": "マインドフルネス"
+  },
+  "small hospitality bookings": {
+   "ko": "소규모 숙소와 식당 예약",
+   "ja": "小規模な宿泊・飲食予約"
+  },
+  "docs": {
+   "ko": "문서",
+   "ja": "ドキュメント"
+  },
+  "archives": {
+   "ko": "아카이브",
+   "ja": "アーカイブ"
+  },
+  "minimal portfolios": {
+   "ko": "미니멀 포트폴리오",
+   "ja": "ミニマルなポートフォリオ"
+  },
+  "race series": {
+   "ko": "레이스 시리즈",
+   "ja": "レースシリーズ"
+  },
+  "club nights": {
+   "ko": "클럽 나이트",
+   "ja": "クラブナイト"
+  },
+  "print fairs": {
+   "ko": "인쇄물 페어",
+   "ja": "プリントフェア"
+  },
+  "events and conferences": {
+   "ko": "행사 및 컨퍼런스",
+   "ja": "イベント・カンファレンス"
+  },
+  "consumer apps": {
+   "ko": "소비자용 앱",
+   "ja": "コンシューマーアプリ"
+  },
+  "landing pages": {
+   "ko": "랜딩 페이지",
+   "ja": "ランディングページ"
+  },
+  "motion studios": {
+   "ko": "모션 스튜디오",
+   "ja": "モーションスタジオ"
+  },
+  "animation tools": {
+   "ko": "애니메이션 도구",
+   "ja": "アニメーションツール"
+  },
+  "education": {
+   "ko": "교육",
+   "ja": "教育"
+  },
+  "children products": {
+   "ko": "어린이용 제품",
+   "ja": "子ども向け製品"
+  },
+  "creator tools": {
+   "ko": "크리에이터 도구",
+   "ja": "クリエイター向けツール"
+  },
+  "settings panels": {
+   "ko": "설정 패널",
+   "ja": "設定パネル"
+  },
+  "time comparisons": {
+   "ko": "시차 비교",
+   "ja": "時差の比較"
+  },
+  "interactive instruments": {
+   "ko": "직접 조작하는 계기판",
+   "ja": "操作できる計器盤"
+  },
+  "product builders": {
+   "ko": "맞춤 제품 구성",
+   "ja": "商品のカスタマイズ"
+  },
+  "lifestyle products": {
+   "ko": "라이프스타일 제품",
+   "ja": "ライフスタイル製品"
+  },
+  "seasonal campaigns": {
+   "ko": "계절 캠페인",
+   "ja": "季節のキャンペーン"
+  },
+  "team handbooks": {
+   "ko": "팀 핸드북",
+   "ja": "チームハンドブック"
+  },
+  "knowledge bases": {
+   "ko": "지식 베이스",
+   "ja": "ナレッジベース"
+  },
+  "project checklists": {
+   "ko": "프로젝트 체크리스트",
+   "ja": "プロジェクトチェックリスト"
+  },
+  "arcade bars": {
+   "ko": "아케이드 바",
+   "ja": "アーケードバー"
+  },
+  "retro game shops": {
+   "ko": "레트로 게임 숍",
+   "ja": "レトロゲームショップ"
+  },
+  "chiptune nights": {
+   "ko": "칩튠 나이트",
+   "ja": "チップチューンナイト"
+  },
+  "retro docs": {
+   "ko": "레트로 문서",
+   "ja": "レトロ調ドキュメント"
+  },
+  "launchers": {
+   "ko": "런처",
+   "ja": "ランチャー"
+  },
+  "indie tools": {
+   "ko": "인디 도구",
+   "ja": "インディーツール"
+  },
+  "print studios": {
+   "ko": "인쇄 스튜디오",
+   "ja": "印刷スタジオ"
+  },
+  "zines and small press": {
+   "ko": "진(zine)과 독립 출판",
+   "ja": "ZINE・小規模出版"
+  },
+  "workshops": {
+   "ko": "워크숍",
+   "ja": "ワークショップ"
+  },
+  "craft brands": {
+   "ko": "공예 브랜드",
+   "ja": "クラフトブランド"
+  },
+  "story pages": {
+   "ko": "스토리 페이지",
+   "ja": "ストーリーページ"
+  },
+  "macOS apps": {
+   "ko": "macOS 앱",
+   "ja": "macOSアプリ"
+  },
+  "admin dashboards": {
+   "ko": "관리자 대시보드",
+   "ja": "管理ダッシュボード"
+  },
+  "creative tools": {
+   "ko": "크리에이티브 도구",
+   "ja": "クリエイティブツール"
+  },
+  "AI dashboards": {
+   "ko": "AI 대시보드",
+   "ja": "AIダッシュボード"
+  },
+  "event tech": {
+   "ko": "이벤트 테크",
+   "ja": "イベントテック"
+  },
+  "launch pages": {
+   "ko": "출시 안내 페이지",
+   "ja": "ローンチページ"
+  },
+  "premium SaaS": {
+   "ko": "프리미엄 SaaS",
+   "ja": "プレミアムSaaS"
+  },
+  "membership products": {
+   "ko": "멤버십 제품",
+   "ja": "メンバーシップ製品"
+  },
+  "finance": {
+   "ko": "금융",
+   "ja": "金融"
+  },
+  "field reports": {
+   "ko": "현장 보고서",
+   "ja": "現地レポート"
+  },
+  "visual essays": {
+   "ko": "비주얼 에세이",
+   "ja": "ビジュアルエッセイ"
+  },
+  "creative suites": {
+   "ko": "크리에이티브 스위트",
+   "ja": "クリエイティブスイート"
+  },
+  "premium dashboards": {
+   "ko": "프리미엄 대시보드",
+   "ja": "プレミアムダッシュボード"
+  },
+  "campaign pages": {
+   "ko": "캠페인 페이지",
+   "ja": "キャンペーンページ"
+  },
+  "events": {
+   "ko": "이벤트",
+   "ja": "イベント"
+  },
+  "creator drops": {
+   "ko": "크리에이터 한정 출시",
+   "ja": "クリエイターの限定リリース"
+  },
+  "game ops": {
+   "ko": "게임 운영",
+   "ja": "ゲーム運営"
+  },
+  "speculative launches": {
+   "ko": "실험적인 제품 출시",
+   "ja": "実験的なローンチ"
+  },
+  "automation toys": {
+   "ko": "자동화 토이 프로젝트",
+   "ja": "自動化系の小さなツール"
+  },
+  "editorial archives": {
+   "ko": "에디토리얼 아카이브",
+   "ja": "エディトリアルアーカイブ"
+  },
+  "music releases": {
+   "ko": "음반 발매",
+   "ja": "アルバム発売"
+  },
+  "music writing": {
+   "ko": "음악 칼럼",
+   "ja": "音楽ライティング"
+  },
+  "zines": {
+   "ko": "진(zine)",
+   "ja": "ZINE"
+  },
+  "AI companions": {
+   "ko": "AI 컴패니언",
+   "ja": "AIコンパニオン"
+  },
+  "creative onboarding": {
+   "ko": "크리에이티브 온보딩",
+   "ja": "クリエイティブなオンボーディング"
+  },
+  "retro launchers": {
+   "ko": "레트로 런처",
+   "ja": "レトロランチャー"
+  },
+  "developer toys": {
+   "ko": "개발자 토이 프로젝트",
+   "ja": "開発者向けの小さなツール"
+  },
+  "playful CLIs": {
+   "ko": "재치 있는 CLI 도구",
+   "ja": "遊び心のあるCLI"
+  },
+  "cinematic brand pages": {
+   "ko": "시네마틱 브랜드 페이지",
+   "ja": "シネマティックなブランドページ"
+  },
+  "archival institutions": {
+   "ko": "아카이브 기관",
+   "ja": "アーカイブ機関"
+  },
+  "music labels": {
+   "ko": "음반 레이블",
+   "ja": "音楽レーベル"
+  },
+  "audio equipment": {
+   "ko": "오디오 기기",
+   "ja": "オーディオ機器"
+  },
+  "airport and rail displays": {
+   "ko": "공항·철도 안내판",
+   "ja": "空港・鉄道の案内板"
+  },
+  "interactive route guides": {
+   "ko": "대화형 길 안내",
+   "ja": "対話型の経路案内"
+  },
+  "travel campaigns": {
+   "ko": "여행 캠페인",
+   "ja": "旅行キャンペーン"
+  },
+  "pages that need cinematic mechanical motion": {
+   "ko": "시네마틱한 기계적 모션이 필요한 페이지",
+   "ja": "シネマティックな機械的モーションが必要なページ"
+  },
+  "studio manifestos": {
+   "ko": "스튜디오의 디자인 철학을 소개하는 페이지",
+   "ja": "スタジオの理念を伝えるページ"
+  },
+  "architecture/industrial-design firms": {
+   "ko": "건축 및 산업 디자인 회사",
+   "ja": "建築・工業デザイン事務所"
+  },
+  "editorial about-pages that need to feel earned": {
+   "ko": "신뢰를 쌓아야 하는 에디토리얼 소개 페이지",
+   "ja": "信頼感が求められるエディトリアルな紹介ページ"
+  },
+  "soft goods shops": {
+   "ko": "의류와 패브릭 숍",
+   "ja": "アパレル・布製品のショップ"
+  },
+  "small makers": {
+   "ko": "소규모 제작자",
+   "ja": "小規模なつくり手"
+  },
+  "home and comfort brands": {
+   "ko": "홈 및 리빙 브랜드",
+   "ja": "ホーム・リビングブランド"
+  },
+  "design studios": {
+   "ko": "디자인 스튜디오",
+   "ja": "デザインスタジオ"
+  },
+  "agencies": {
+   "ko": "에이전시",
+   "ja": "エージェンシー"
+  },
+  "productized services": {
+   "ko": "패키지형 서비스",
+   "ja": "パッケージ型サービス"
+  },
+  "healthcare": {
+   "ko": "헬스케어",
+   "ja": "ヘルスケア"
+  },
+  "wellness apps": {
+   "ko": "웰니스 앱",
+   "ja": "ウェルネスアプリ"
+  },
+  "finance trust products": {
+   "ko": "신뢰가 중요한 금융 제품",
+   "ja": "信頼が重要な金融製品"
+  },
+  "gaming launches": {
+   "ko": "게임 출시",
+   "ja": "ゲームローンチ"
+  },
+  "flash commerce": {
+   "ko": "타임 세일 커머스",
+   "ja": "タイムセール型コマース"
+  },
+  "developer dashboards": {
+   "ko": "개발자 대시보드",
+   "ja": "開発者向けダッシュボード"
+  },
+  "high-energy campaigns": {
+   "ko": "강렬한 캠페인",
+   "ja": "エネルギッシュなキャンペーン"
+  },
+  "B2B operational dashboards": {
+   "ko": "B2B 운영 대시보드",
+   "ja": "B2B運用ダッシュボード"
+  },
+  "enterprise admin": {
+   "ko": "엔터프라이즈 관리자 도구",
+   "ja": "エンタープライズ管理ツール"
+  },
+  "financial reporting": {
+   "ko": "재무 보고",
+   "ja": "財務レポート"
+  },
+  "medical or legal products": {
+   "ko": "의료 및 법률 제품",
+   "ja": "医療・法律関連製品"
+  },
+  "healthcare apps": {
+   "ko": "헬스케어 앱",
+   "ja": "ヘルスケアアプリ"
+  },
+  "financial trust products": {
+   "ko": "신뢰가 중요한 금융 제품",
+   "ja": "信頼が重要な金融製品"
+  },
+  "editorial publications": {
+   "ko": "에디토리얼 출판물",
+   "ja": "エディトリアル出版物"
+  },
+  "security products": {
+   "ko": "보안 제품",
+   "ja": "セキュリティ製品"
+  },
+  "casual consumer apps": {
+   "ko": "캐주얼한 소비자용 앱",
+   "ja": "カジュアルなコンシューマーアプリ"
+  },
+  "playful onboarding": {
+   "ko": "재미 요소가 강한 온보딩",
+   "ja": "遊び心のあるオンボーディング"
+  },
+  "gaming UI": {
+   "ko": "게임 UI",
+   "ja": "ゲームUI"
+  },
+  "illustrative storytelling": {
+   "ko": "일러스트 중심 스토리텔링",
+   "ja": "イラスト中心のストーリーテリング"
+  },
+  "consumer marketing pages": {
+   "ko": "소비자 대상 마케팅 페이지",
+   "ja": "コンシューマー向けマーケティングページ"
+  },
+  "creator launches": {
+   "ko": "크리에이터 상품 출시",
+   "ja": "クリエイターの新作発表"
+  },
+  "campaign sites": {
+   "ko": "캠페인 사이트",
+   "ja": "キャンペーンサイト"
+  },
+  "gaming and entertainment": {
+   "ko": "게임 및 엔터테인먼트",
+   "ja": "ゲーム・エンターテインメント"
+  },
+  "playful consumer products": {
+   "ko": "재미 중심의 소비자 제품",
+   "ja": "遊び心のあるコンシューマー製品"
+  },
+  "lifestyle apps": {
+   "ko": "라이프스타일 앱",
+   "ja": "ライフスタイルアプリ"
+  },
+  "art portfolios": {
+   "ko": "아트 포트폴리오",
+   "ja": "アートポートフォリオ"
+  },
+  "consumer marketing": {
+   "ko": "소비자 대상 마케팅",
+   "ja": "コンシューマーマーケティング"
+  },
+  "storytelling pages": {
+   "ko": "스토리텔링 페이지",
+   "ja": "ストーリーテリングページ"
+  },
+  "children or education products": {
+   "ko": "어린이 및 교육 제품",
+   "ja": "子ども・教育向け製品"
+  },
+  "financial dashboards": {
+   "ko": "금융 대시보드",
+   "ja": "金融ダッシュボード"
+  },
+  "documentation sites": {
+   "ko": "문서 사이트",
+   "ja": "ドキュメントサイト"
+  },
+  "high-density data tools": {
+   "ko": "고밀도 데이터 도구",
+   "ja": "高密度データツール"
+  },
+  "enterprise B2B": {
+   "ko": "엔터프라이즈 B2B",
+   "ja": "エンタープライズB2B"
+  },
+  "legal or financial trust products": {
+   "ko": "신뢰가 중요한 금융 및 법률 제품",
+   "ja": "信頼が重要な金融・法律製品"
+  },
+  "editorial long-form": {
+   "ko": "에디토리얼 장문 콘텐츠",
+   "ja": "エディトリアルな長文コンテンツ"
+  },
+  "high-density admin tools": {
+   "ko": "고밀도 관리자 도구",
+   "ja": "高密度の管理ツール"
+  },
+  "editorial documentation": {
+   "ko": "에디토리얼 문서",
+   "ja": "エディトリアル型ドキュメント"
+  },
+  "wellness or craft brands": {
+   "ko": "웰니스 또는 공예 브랜드",
+   "ja": "ウェルネスまたはクラフトブランド"
+  },
+  "retro products": {
+   "ko": "레트로 제품",
+   "ja": "レトロ製品"
+  },
+  "marketing campaigns": {
+   "ko": "마케팅 캠페인",
+   "ja": "マーケティングキャンペーン"
+  },
+  "editorial pages": {
+   "ko": "에디토리얼 페이지",
+   "ja": "エディトリアルページ"
+  },
+  "wellness and lifestyle": {
+   "ko": "웰니스 및 라이프스타일",
+   "ja": "ウェルネス・ライフスタイル"
+  },
+  "developer tools": {
+   "ko": "개발자 도구",
+   "ja": "開発者ツール"
+  },
+  "operational dashboards": {
+   "ko": "운영 대시보드",
+   "ja": "運用ダッシュボード"
+  },
+  "marketing landing pages": {
+   "ko": "마케팅 랜딩 페이지",
+   "ja": "マーケティング用ランディングページ"
+  },
+  "consumer commerce": {
+   "ko": "소비자 대상 커머스",
+   "ja": "コンシューマーコマース"
+  },
+  "luxury brand sites": {
+   "ko": "럭셔리 브랜드 사이트",
+   "ja": "ラグジュアリーブランドサイト"
+  },
+  "security or dev tools": {
+   "ko": "보안 또는 개발 도구",
+   "ja": "セキュリティまたは開発ツール"
+  },
+  "gaming or tech launches": {
+   "ko": "게임 또는 테크 출시",
+   "ja": "ゲームまたはテックのローンチ"
+  },
+  "corporate enterprise dashboards": {
+   "ko": "기업용 대시보드",
+   "ja": "法人向けダッシュボード"
+  },
+  "high-density data UI": {
+   "ko": "고밀도 데이터 UI",
+   "ja": "高密度データUI"
+  },
+  "B2B SaaS dashboards": {
+   "ko": "B2B SaaS 대시보드",
+   "ja": "B2B SaaSダッシュボード"
+  },
+  "editorial content sites": {
+   "ko": "에디토리얼 콘텐츠 사이트",
+   "ja": "エディトリアルなコンテンツサイト"
+  },
+  "children and education": {
+   "ko": "어린이 및 교육",
+   "ja": "子ども・教育"
+  },
+  "admin and data dashboards": {
+   "ko": "관리자 및 데이터 대시보드",
+   "ja": "管理・データダッシュボード"
+  },
+  "dense data dashboards": {
+   "ko": "고밀도 데이터 대시보드",
+   "ja": "高密度データダッシュボード"
+  },
+  "feature-rich SaaS": {
+   "ko": "기능이 풍부한 SaaS",
+   "ja": "機能豊富なSaaS"
+  },
+  "gaming and playful apps": {
+   "ko": "게임 및 재미 중심 앱",
+   "ja": "ゲーム・遊び心のあるアプリ"
+  },
+  "data visualization tools": {
+   "ko": "데이터 시각화 도구",
+   "ja": "データ可視化ツール"
+  },
+  "B2B admin": {
+   "ko": "B2B 관리 도구",
+   "ja": "B2B管理ツール"
+  },
+  "finance dashboards": {
+   "ko": "금융 대시보드",
+   "ja": "金融ダッシュボード"
+  },
+  "premium luxury": {
+   "ko": "프리미엄 럭셔리",
+   "ja": "プレミアムラグジュアリー"
+  },
+  "craft or wellness brands": {
+   "ko": "공예 또는 웰니스 브랜드",
+   "ja": "クラフトまたはウェルネスブランド"
+  },
+  "accessibility-critical products": {
+   "ko": "접근성이 중요한 제품",
+   "ja": "アクセシビリティが重要な製品"
+  },
+  "long-form editorial": {
+   "ko": "장문 에디토리얼",
+   "ja": "長文のエディトリアル"
+  },
+  "content-heavy sites": {
+   "ko": "콘텐츠 중심 사이트",
+   "ja": "コンテンツ量の多いサイト"
+  },
+  "low-motion contexts": {
+   "ko": "모션을 줄인 환경",
+   "ja": "モーションを抑えた環境"
+  },
+  "professional B2B": {
+   "ko": "전문 B2B",
+   "ja": "プロフェッショナルB2B"
+  },
+  "finance or legal": {
+   "ko": "금융 또는 법률",
+   "ja": "金融または法律"
+  },
+  "high-density dashboards": {
+   "ko": "고밀도 대시보드",
+   "ja": "高密度ダッシュボード"
+  },
+  "gaming or security": {
+   "ko": "게임 또는 보안",
+   "ja": "ゲームまたはセキュリティ"
+  },
+  "high-energy launches": {
+   "ko": "강렬한 출시",
+   "ja": "エネルギッシュなローンチ"
+  },
+  "B2B SaaS": {
+   "ko": "B2B SaaS",
+   "ja": "B2B SaaS"
+  },
+  "professional services": {
+   "ko": "전문 서비스",
+   "ja": "プロフェッショナルサービス"
+  },
+  "modern enterprise SaaS": {
+   "ko": "모던 엔터프라이즈 SaaS",
+   "ja": "モダンなエンタープライズSaaS"
+  },
+  "finance or legal trust products": {
+   "ko": "신뢰가 중요한 금융 및 법률 제품",
+   "ja": "信頼が重要な金融・法律製品"
+  },
+  "wellness and lifestyle apps": {
+   "ko": "웰니스 및 라이프스타일 앱",
+   "ja": "ウェルネス・ライフスタイルアプリ"
+  },
+  "finance applications": {
+   "ko": "금융 앱",
+   "ja": "金融アプリケーション"
+  },
+  "enterprise SaaS": {
+   "ko": "엔터프라이즈 SaaS",
+   "ja": "エンタープライズSaaS"
+  },
+  "high-density data": {
+   "ko": "고밀도 데이터",
+   "ja": "高密度データ"
+  },
+  "print-style editorial": {
+   "ko": "인쇄물 스타일 에디토리얼",
+   "ja": "印刷物風のエディトリアル"
+  },
+  "retro or nostalgic products": {
+   "ko": "레트로 또는 향수를 자극하는 제품",
+   "ja": "レトロ・ノスタルジックな製品"
+  },
+  "craft or lifestyle brands": {
+   "ko": "공예 또는 라이프스타일 브랜드",
+   "ja": "クラフトまたはライフスタイルブランド"
+  },
+  "playful consumer apps": {
+   "ko": "재미 중심의 소비자용 앱",
+   "ja": "遊び心のあるコンシューマーアプリ"
+  },
+  "craft and wellness": {
+   "ko": "공예 및 웰니스",
+   "ja": "クラフト・ウェルネス"
+  },
+  "B2B trust products": {
+   "ko": "신뢰가 중요한 B2B 제품",
+   "ja": "信頼が重要なB2B製品"
+  },
+  "finance or legal products": {
+   "ko": "금융 또는 법률 제품",
+   "ja": "金融・法律関連製品"
+  },
+  "gaming": {
+   "ko": "게임",
+   "ja": "ゲーム"
+  },
+  "enterprise B2B trust products": {
+   "ko": "신뢰가 중요한 엔터프라이즈 B2B 제품",
+   "ja": "信頼が重要なエンタープライズB2B製品"
+  },
+  "modern SaaS landing pages": {
+   "ko": "모던 SaaS 랜딩 페이지",
+   "ja": "モダンなSaaSランディングページ"
+  },
+  "e-commerce": {
+   "ko": "이커머스",
+   "ja": "Eコマース"
+  },
+  "pastel consumer apps": {
+   "ko": "파스텔 톤 소비자용 앱",
+   "ja": "パステル調のコンシューマーアプリ"
+  },
+  "casual gaming": {
+   "ko": "캐주얼 게임",
+   "ja": "カジュアルゲーム"
+  },
+  "lifestyle commerce": {
+   "ko": "라이프스타일 커머스",
+   "ja": "ライフスタイルコマース"
+  },
+  "wellness brands": {
+   "ko": "웰니스 브랜드",
+   "ja": "ウェルネスブランド"
+  },
+  "consumer entertainment": {
+   "ko": "소비자용 엔터테인먼트",
+   "ja": "コンシューマー向けエンタメ"
+  },
+  "consumer SaaS landing": {
+   "ko": "소비자용 SaaS 랜딩 페이지",
+   "ja": "コンシューマー向けSaaSランディング"
+  },
+  "lifestyle/wellness": {
+   "ko": "라이프스타일 / 웰니스",
+   "ja": "ライフスタイル / ウェルネス"
+  },
+  "operations dashboards": {
+   "ko": "운영 대시보드",
+   "ja": "運用ダッシュボード"
+  },
+  "enterprise admin dashboards": {
+   "ko": "엔터프라이즈 관리자 대시보드",
+   "ja": "エンタープライズ管理ダッシュボード"
+  },
+  "real-time games": {
+   "ko": "실시간 게임",
+   "ja": "リアルタイムゲーム"
+  },
+  "cyber / hacker identities": {
+   "ko": "사이버 / 해커 콘셉트 브랜드",
+   "ja": "サイバー / ハッカー風のブランド"
+  },
+  "fast small-screen consumer apps": {
+   "ko": "작은 화면에서 빠르게 쓰는 소비자용 앱",
+   "ja": "小画面で素早く使えるコンシューマーアプリ"
+  },
+  "pricing-heavy marketing pages": {
+   "ko": "가격 정보 중심 마케팅 페이지",
+   "ja": "価格情報中心のマーケティングページ"
+  },
+  "financial products needing sober trust": {
+   "ko": "차분한 신뢰가 필요한 금융 제품",
+   "ja": "落ち着いた信頼感が必要な金融製品"
+  },
+  "long-form documentation": {
+   "ko": "장문 문서",
+   "ja": "長文ドキュメント"
+  },
+  "luxury monochrome brands": {
+   "ko": "럭셔리 모노크롬 브랜드",
+   "ja": "ラグジュアリーなモノクロームブランド"
+  }
+ }
+}

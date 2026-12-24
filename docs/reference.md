@@ -19,7 +19,7 @@ No API key. No model call. No network. No project filesystem access. **Determini
 | **UX evidence** | "Hick's Law says…" as a conversation-ender | Evidence-labeled prompts (`strong` / `contextual` / `contested`) you can't restate as law |
 | **UI states** | Happy path only; empty / error / loading bolted on later | Required / recommended / domain states up front, per surface |
 | **Tokens** | Hand-picked hexes, contrast rarely checked | Role-based tokens with WCAG contrast warnings |
-| **Structure** | Tokens recolor the default hero + logos + 3 cards template | A layout archetype and signature moves per direction, and an audit that flags the template in the built page |
+| **Look** | Tokens recolor the default hero + logos + 3 cards template | 48 looks with six moods each, a layout that comes from your product, and an audit that finds the template in a built page |
 | **Audit** | "Looks good" from a summary | Surface-aware checks with stable ids, severity, required evidence, and explicit unverified states |
 | **Result** | Findings without a changed UI | Actual implementation, matched comparison and an evidence-linked report |
 
@@ -120,7 +120,7 @@ Each target needs visual, behavior, preservation and affected-accessibility chec
 preservation alone is insufficient. Visual and preservation checks must reference both outcome
 captures. Invalid comparison conditions or unloaded fonts prevent dependent checks from passing;
 one screenshot cannot represent different routes, conditions or source snapshots. After upgrading
-validation rules, retrieve a fresh plan and use its `workflow.planHash` (`validationVersion: 3`).
+validation rules, retrieve a fresh plan and use its `workflow.planHash` (`validationVersion: 4`).
 
 Three optional fields say what the evidence can claim. `checks[].method` records who observed a
 check and how (`static`, `browser`, `agent-review`, `participant`, `analytics`): a behavior or
@@ -189,9 +189,11 @@ and [research record](./research/design-foundations.md) (in Korean). The machine
 }
 ```
 
-Notice what it does: the candidates get separate scores (0.87, 0.86, 0.79), and `ranking` says why #1 beat #2 — here by one cent, because `runtime-signal` shares dark and tech traits with the avoided `cyberpunk-glitch`. A lead that small is still reported as a lead, and the agent weighs it against the product context. When the top two really do score alike, `ranking.tied` says so instead of inventing a winner. Rejected styles come with reason codes, and pairings are suggestions rather than a mandate. The server provides evidence; the agent decides.
+Notice what it does: the candidates get separate scores (0.87, 0.86, 0.79), and `ranking` says why #1 beat #2 — here by one cent, because `runtime-signal` shares dark and tech traits with the avoided `cyberpunk-glitch`. A lead that small is still reported as a lead, and the agent weighs it against the product context. When the top two really do score alike, `ranking.tied` says so instead of inventing a winner. Tied styles with little motion, low upkeep, a quiet tone and a light mode come first, in an order that depends on the brief, so the same brief always gets the same answer; `guidance` names the inputs that would separate them. Rejected styles come with reason codes, and pairings are suggestions rather than a mandate. The server provides evidence; the agent decides.
 
-Tell it what the page does with `pageRole` (for example `marketing-landing`, `dashboard`, `settings`, `docs`, `product-detail`). A landing page for an `operational-saas` product is read once by a buyer, so without a stated `density` or `usageFrequency` the page role sets them instead of the product type, and the product fit also counts the job the page does (`campaign` for a landing page). When `pageRole` is omitted, it is inferred from page names in the description, such as "landing page", "랜딩 페이지" or "ランディングページ".
+Tell it what the page does with `pageRole` (for example `marketing-landing`, `dashboard`, `settings`, `docs`, `product-detail`). A landing page for an `operational-saas` product is read once by a buyer, so without a stated `density` or `usageFrequency` the page role sets them instead of the product type, and the product fit also counts the job the page does (`campaign` for a landing page). When `pageRole` is omitted, it is inferred from page names in the description, such as "landing page", "랜딩 페이지" or "ランディングページ". A business's own site ("Dental clinic website") reads as `marketing-landing`, but without a `productType` it is not judged as a campaign.
+
+Write `constraints` in English, Korean or Japanese, one requirement per item: "dark mode, no gradients" as one item is not ranked, because the server cannot tell what the part it does not know says about dark mode. A color mode ("dark mode required", "다크 모드 필수", "ダークモード対応") lowers the styles that have neither a mood nor a website version that light or dark, without rejecting them. Nearly every style has both. Reduced motion and high contrast reject the styles that cannot meet them; keyboard-first and no decoration lower the score. Every other constraint, or part of one, is listed in `resolvedContext.missingInformation`, for the agent to apply while building, except one that only says something is optional. A color mode in `productDescription` counts when the text clearly asks for it ("with a dark theme", "dark mode required"); otherwise `missingInformation` says that it was not used.
 
 Then turn the chosen direction into real tokens:
 
@@ -199,82 +201,68 @@ Then turn the chosen direction into real tokens:
 // → compose_design_tokens({ primaryStyleId: "quiet-utility", format: "css-variables" })
 // 0 WCAG contrast warnings
 :root {
-  --color-canvas: #ffffff;
-  --color-text:   #1f2328;
-  --color-accent: #526371;
-  --color-border: #cecfd0;
+  --color-canvas: #edf0dc;
+  --color-text:   #1f2c20;
+  --color-accent: #a12a1e;
+  --color-border: #c0c5b3;
   /* … role-based color, type, spacing, radius, motion, density */
 }
 ```
 
 Two calls, and the agent chose a direction, saw what was rejected and why, and got tokens that pass WCAG, without generating a line of code.
 
-The contrast checks are computed from the token values, not measured on a rendered page. `accentOverride` takes 3-, 6-, or 8-digit hex with or without `#` and returns it with `#`. A translucent 8-digit accent keeps its alpha and is checked as painted on the returned `canvas`; on any other backdrop, the warnings say it needs a rendered contrast review. Confirm final contrast where the page renders.
+The contrast checks are computed from the token values, not measured on a rendered page. `accentOverride` takes 3-, 6-, or 8-digit hex with or without `#` and returns it with `#`. A translucent 8-digit accent keeps its alpha, and the warnings say that it needs a contrast review on the rendered page. Confirm final contrast where the page renders.
 
-## Structure, not just tokens
+## A look, not a layout
 
-Tokens only recolor a page, so every candidate also carries `structure`: a layout archetype (hero composition, grid rhythm, section order, density, and how the type scale is used), two or three signature moves with the job each one does, and the patterns the page must not ship. `webstylebook://styles/{id}` adds each move's build steps and each ban's detection criteria, and `compose_design_tokens` points back to it (style id, resource URI, and move ids) and prints the hero and moves in its text output. Where an archetype breaks from the style's specimen page, its `basis` is `authored` and `departure` says why.
+A style says how things appear, never what goes where. Every candidate from `recommend_design_direction` carries `look`: the style in one line, the names of its moods, and the resource that holds the rest. `webstylebook://styles/{id}` has the full look: color, type, surface, shape, space, motion, imagery, and the CSS techniques that build it. A style has no list of things to avoid: what does not suit a page shows when you look at it. Every style also has `moods`: six feelings it can have, each with its materials, light, pictures, two scenes and a few colors. A scene is one thing you could see when the page opens, such as one huge word repeated until it turns into a pattern. `start_ui_design` puts a mood and a scene picked for the brief first, so that different products do not all start from the same one. The agent takes a mood, mixes two or makes its own, writes the scene for this product and builds it first. It then passes the mood to `compose_design_tokens` as `mood`, with the colors of the draft in `overrides.colors`; the tool matches the rest. `mood: "original"` returns the website's colors. The website shows each style on one example page; the server does not describe that page's opening, section order or scroll effects, so three products in one style do not come out as the same page.
 
-After building, pass the page's HTML and CSS to `audit_page_structure`. This is its real output for a page an agent built from the default SaaS template ([`generic-saas-tailwind.html`](https://github.com/seungdori/web-stylebook-mcp/blob/master/tests/fixtures/page-structure/generic-saas-tailwind.html)), checked against `quiet-utility`:
+The layout comes from the scene. On a screen people work in or a page people read, the work or the text is the scene, and the mood lives in its colors, type, lines and states (`layout.rule` in `start_ui_design`). `compose_design_tokens` returns the CSS techniques next to the tokens (`techniques`), and `DESIGN.md` holds the whole look.
+
+After building, look at the page at a phone and a desktop width, fix what looks wrong, and run `audit_copy` once. That is the whole check for a new page. The audits below are for when you ask for a review.
+
+For a review, pass the page's HTML and CSS to `audit_page_structure`. This is its real output for a page an agent built from the default SaaS template ([`generic-saas-tailwind.html`](https://github.com/seungdori/web-stylebook-mcp/blob/master/tests/fixtures/page-structure/generic-saas-tailwind.html)):
 
 ```jsonc
 // → audit_page_structure({ html, styleId: "quiet-utility" })
 // ← structure audit (trimmed)
 {
-  "summary": { "clean": false, "findings": 9, "major": 7, "minor": 2, "notVerified": 1, "checked": 13, "claims": { "shape-observation": 0, "style-fidelity": 9, "required-element": 0 } },
+  "summary": {"clean": false, "findings": 7, "major": 6, "minor": 1, "notVerified": 0, "checked": 9, "claims": {"shape-observation": 7, "required-element": 0}},
   "findings": [
     {
       "patternId": "logo-strip",
       "name": "Logo strip",
+      "claim": "shape-observation",
       "severity": "major",
       "locations": ["section#customers > div.mx-auto"],
-      "observed": { "logos": 5, "marquee": false, "muted": true },
-      "replaceWith": {
-        "instruction": "Remove it unless you have permission and a reason to name real customers; show proof a visitor can inspect instead (a real result, artifact, or named case) with this style's proof move.",
-        "moves": [
-          { "id": "quiet-utility-itinerary-rail", "name": "Itinerary on a coloured rail" }
-        ]
-      }
+      "observed": {"logos": 5, "marquee": false, "muted": true},
+      "fix": "Change it only if it gets in the way of the task. Remove it unless you have permission and a reason to name real customers; show proof a visitor can inspect instead (a real result, artifact, or named case)."
     },
     {
       "patternId": "generic-saas-skeleton",
-      "observed": { "sections": "opening → proof → features → testimonials → cta", "templateSections": 5 },
-      "replaceWith": {
-        "archetype": "sectionOrder"
-      }
+      "claim": "shape-observation",
+      "observed": {"sections": "opening → proof → features → testimonials → cta", "templateSections": 5},
+      "fix": "Change it only if it gets in the way of the task. Order the page by what this product's visitor asks next, and drop template sections that have no product-specific content."
     }
-    // 7 more: centered-stack-hero, trusted-by-band, icon-feature-grid, testimonial-carousel, closing-cta-banner, quiet-utility/shadow-blur, quiet-utility/corner-radius
-  ],
-  "replacements": {
-    "moves": {
-      "quiet-utility-itinerary-rail": { "name": "Itinerary on a coloured rail", "purpose": "Proof: the answer is the journey itself, leg by leg with times, and each line keeps one colour and number on the map, the rail and the timetable.", "build": "Lay each leg on a 48px / 26px / 1fr grid with a 12px gap: …" }
-    },
-    "sectionOrder": [
-      "Top bar: section tabs, the product mark and the departure-time select",
-      "Map: the schematic, with the line legend, a From/To picker and zoom controls in small ruled boxes on its edges",
-      "Control column: the task title, A and B station fields with a swap button, and Fastest / Fewest changes tabs",
-      "Result: a time-to-time recap with duration, stops and changes, then the itinerary leg by leg and a slate 'See next trains' action",
-      "Timetable: the platform panel with origin, line, direction and platform, five selectable departure rows and a muted footer note"
-    ]
-  }
+    // 5 more: centered-stack-hero, trusted-by-band, icon-feature-grid, testimonial-carousel, closing-cta-banner
+  ]
 }
 ```
 
-Each finding names where the pattern is, what was observed, and what to put there instead: the chosen style's signature moves for the same job (proof, in the logo strip's case), its hero composition, or its section order. A finding names the moves and the part of the archetype; their purpose, build steps, hero and section order are in `replacements`, once each, because several findings share them. Rebuild, run the audit again, then add `"structure"` to `get_design_audit_plan.includeGroups` and pass the returned `evidence` and `results` to `validate_design_audit_result`. Audit each viewport with its own `targetId`: the evidence ids include it, so the runs validate together. The checks are deterministic heuristics over the submitted HTML and CSS, not a browser render, so `clean` means every check ran and found none of these patterns, not that the design passed. Per-style guidance (archetypes and moves) is written in English, like the catalog's own `layout` and `typography` fields; pattern names and instructions follow `locale`.
+Each finding names where the pattern is, what was observed, and what to do about it (`fix`). The audit does not hand out a replacement layout: what belongs there depends on the product. Fix what gets in the way, run the audit again, then add `"structure"` to `get_design_audit_plan.includeGroups` and pass the returned `evidence` and `results` to `validate_design_audit_result`. Audit each viewport with its own `targetId`: the evidence ids include it, so the runs validate together. The checks are deterministic heuristics over the submitted HTML and CSS, not a browser render, so `clean` means every check ran and found none of these patterns, not that the design passed. The looks are written in English; pattern names and instructions follow `locale`.
 
 Every finding and check carries a `claim`, and `summary.claims` counts findings per claim, because a shape is not by itself a task defect:
 
 | `claim` | When | Result when found |
 |---|---|---|
-| `style-fidelity` | a global pattern or style ban checked against the `styleId` you chose | FIX_NOW (major) or RISK (minor): the page departs from the chosen direction |
-| `shape-observation` | a global pattern checked without `styleId` | NOT_VERIFIED with `cant-tell` evidence: the shape is there, but whether it gets in the way of the task is not checked. Judge it against the task (three cards that lead to different tasks are fine), then submit PASS, RISK, or FIX_NOW with `manual` evidence. A shape that is not there is NOT_APPLICABLE |
-| `required-element` | a must-have for `productType` | FIX_NOW when missing or off the first screen |
+| `shape-observation` | a generic page pattern, with or without `styleId` | NOT_VERIFIED with `cant-tell` evidence: the shape is there, but whether it gets in the way of the task is not checked. Judge it against the task (three cards that lead to different tasks are fine), then submit PASS, RISK, or FIX_NOW with `manual` evidence. A shape that is not there is NOT_APPLICABLE |
+| `required-element` | a must-have for `productType` | FIX_NOW when missing; see below for one that is off the first screen |
 
-`severity` is the severity once the claim is confirmed. A `stock-photo-hero` whose page names the photo's stock site ("Photo by … on Unsplash", or a link to the site) is a `shape-observation` even with a `styleId`: judge whether the photo shows the product's own place, material or use; with a `styleId`, record a PASS as `dom` evidence that `supersedes` the tool's item with your reason. Without the credit it stays `style-fidelity`, and placeholder services are never credited.
+`severity` is the severity once the claim is confirmed. For a `stock-photo-hero`, judge whether the photo shows the product's own place, material or use; the finding says whether the page names the photo's stock site ("Photo by … on Unsplash", or a link to the site). Placeholder services are never credited.
 
 ### Must-haves a style can't remove
 
-A direction must not cost the page its function. In an earlier showcase run ([#7](https://github.com/seungdori/web-stylebook-mcp/issues/7)), the luxury skincare page built with the MCP kept a single buy button above the fold, while the control page showed sizes, a per-night price, add to bag, and delivery and guarantee details. So `recommend_design_direction` also returns `mustHaves`: the elements the resolved product type requires and the zone each one must sit in. A style restyles them but never removes them or moves them out of their zone, and they come before the archetype's limits on the opening ("one action, one short line"): every first-screen item goes in the hero. Each candidate's `structure.mustHaves` names that style's signature moves that do the same job, for example the proof move that can carry delivery and guarantee details.
+A direction must not cost the page its function. In an earlier showcase run ([#7](https://github.com/seungdori/web-stylebook-mcp/issues/7)), the luxury skincare page built with the MCP kept a single buy button above the fold, while the control page showed sizes, a per-night price, add to bag, and delivery and guarantee details. So `recommend_design_direction` also returns `mustHaves`: the elements the resolved product type requires and the zone each one must sit in. A style restyles them but never removes them or moves them out of their zone, and they come before any taste for a sparse opening: every first-screen item has to be visible before scrolling.
 
 | Product type | Page | First screen | Anywhere on the page |
 |---|---|---|---|
@@ -331,22 +319,10 @@ Pass the same `productType` to `audit_page_structure`, and it reports which must
       "scope": "must-have",
       "severity": "major",
       "observed": { "status": "misplaced", "zone": "first-screen", "found": 1, "inZone": 0 },
-      "replaceWith": {
-        "instruction": "Move it onto the first screen; the audit found it only further down the page, while Add to cart is on the first screen, so people can act before they see it. Show the price with its currency next to the product name; when sizes differ in price, show the price of the selected size.",
-        "moves": [
-          { "id": "noir-price-list-into-booking", "name": "Ruled price list that books the chosen service" }
-        ],
-        "archetype": "hero"
-      }
+      "fix": "Move it onto the first screen; the audit found it only further down the page, while Add to cart is on the first screen, so people can act before they see it. Show the price with its currency next to the product name; when sizes differ in price, show the price of the selected size."
     }
     // 2 more: must-have/variant-choice, must-have/purchase-assurance
-  ],
-  "replacements": {
-    "moves": {
-      "noir-price-list-into-booking": { "name": "Ruled price list that books the chosen service", "purpose": "Lets a visitor compare work, time and price, then carry one service straight into a real free slot without retyping it.", "build": "A role=\"table\" list under a 1px ivory rule with rows on …" }
-    },
-    "hero": "A full-bleed macro photograph of the movement, 100vw wide and …"
-  }
+  ]
 }
 ```
 
@@ -545,10 +521,9 @@ alwaysApply: true
 Before writing HTML, CSS, JSX or other UI code for a new page or screen, call `start_ui_design`
 (web-stylebook MCP server) once with the product context and `pageRole`. If tools are listed by
 name only, load it first. For dashboards and charts, use it with your chart skill. Call
-`compose_design_tokens` when you write CSS or a theme. After building, run `audit_page_structure`
-and `audit_copy` on the rendered page, then `audit_rendered_craft` with the craft probe's measurements
-(`webstylebook://craft/probe.js`), fix what they find, then call `get_design_audit_plan` and
-`validate_design_audit_result`.
+`compose_design_tokens` when you write CSS or a theme. After building, look at the page at a phone and
+a desktop width, fix what looks wrong and run `audit_copy` once. Run the other audits only when I ask
+for a review.
 ```
 
 ## Tools
@@ -557,26 +532,26 @@ and `audit_copy` on the rendered page, then `audit_rendered_craft` with the craf
 |------|--------------|-----------------|
 | **`get_design_improvement_plan`** | Selected foundations plus the capture → decide → implement → verify → report workflow, target context and workflow hash | The host edits the actual UI; context-free calls are discovery only |
 | **`validate_design_improvement_result`** | Completion state, missing-work actions, normalized outcomes and a before/after report from actual change/capture/check references | Checks submitted evidence coverage and consistency, not artifact contents or independently measured design quality |
-| **`start_ui_design`** | The first call for a new page: the top three directions, the chosen style's hero, section order, signature moves and bans, the page's must-haves, the authored fonts and two pairings with loading code, a photo plan, a copy brief and the next calls with their arguments, in at most 16 KiB | It plans photos and copy; it searches and writes nothing, and the direction is still evidence, not a verdict |
-| **`recommend_design_direction`** | Scored style candidates with reason codes, a `ranking` that says why #1 beat #2 (or reports a tie), **rejected** styles with *why*, secondary pairings, confidence, each candidate's page `structure`, and the product type's `mustHaves` with the zone each must sit in | The model makes the final pick — this is the evidence provider |
+| **`start_ui_design`** | The first call for a new page: the top three directions, the chosen style's look and moods, a line on where the layout comes from, the page's must-haves, the authored fonts and up to two pairings with loading code, a photo plan, a copy brief and the next calls with their arguments, in at most 16 KiB | It plans photos and copy; it searches and writes nothing, and the direction is still evidence, not a verdict |
+| **`recommend_design_direction`** | Scored style candidates with reason codes, a `ranking` that says why #1 beat #2 (or reports a tie), **rejected** styles with *why*, secondary pairings, confidence, each candidate's `look`, and the product type's `mustHaves` with the zone each must sit in | The model makes the final pick — this is the evidence provider |
 | **`compare_design_directions`** | 2–4 directions compared across product-fit, repeated-use, density, trust, distinctiveness, accessibility-risk, motion, maintenance | No single winner is declared |
 | **`search_design_references`** | Bounded search across real-world references by text, category, and tags, with concise localized observations | Returns attributed research summaries, not copied screenshots or brand assets |
 | **`get_design_reference`** | One complete localized reference with palette/layout/interaction/motion observations, normalized tokens, source revision, attribution, and rights notice | Original-site copy, typefaces, screenshots, and visual identity remain with their owners |
 | **`get_design_principle_plan`** | A focused placement, application, and verification plan selected by visual concerns, surface, phase, or principle ids — with source references where available | Craft prompts are testable guidance, not empirical laws or a fixed recipe |
 | **`get_ux_principle_plan`** | A focused apply-and-verify plan selected by observed symptoms, outcomes, surface, phase, or principle ids — with questions, cautions, confidence, references, and `inspect` (how to look for each law on a real page) | Principles are contextual prompts, not universal laws or a substitute for research |
 | **`get_ui_state_plan`** | Required / recommended / domain UI states for a surface (data-table, form, checkout, chat, developer-console) — triggers, must-show, must-not, a11y, motion | Covers the states agents forget: empty, error, loading, edge |
-| **`compose_design_tokens`** | Role-based tokens as `json` / `css-variables` / `tailwind` / `typescript`, or a whole `DESIGN.md` file (`design-md`); opt into the shared visual contract to preserve authored style values and editor changes | Contract mode uses authored color modes and applies only explicitly accepted contrast repairs |
+| **`compose_design_tokens`** | Role-based tokens as `json` / `css-variables` / `tailwind` / `typescript` with the CSS techniques that build the look, or a whole `DESIGN.md` file (`design-md`); opt into the shared visual contract to preserve authored style values and editor changes | Contract mode uses authored color modes and applies only explicitly accepted contrast repairs |
 | **`get_design_audit_plan`** | Localized, surface-aware checks with stable ids, severity, applicability, required evidence, remediation, user-facing content checks, selected principle checks, and UI-state coverage | The tool plans the audit but never pretends it inspected your project; missing evidence is `NOT_VERIFIED`, not `PASS` |
 | **`validate_design_audit_result`** | Contract validation for the plan query, target matrix, durable evidence references, and one verdict per check/target, with normalized verdicts and stable hashes | It verifies coverage and evidence consistency, not visual quality; `valid: true` is never an overall design pass |
 | **`audit_copy`** | Template lines and unsourced claims in the visible text of a page (or plain copy), each with its selector or line, the matched text and the fix; with `productType`, the voice's register and sentence length; evidence and results for the `copy` group, in at most 16 KiB | Pattern matching, not a reading: a template line is an observation until you judge it, and a clean result does not mean the copy is good |
 | **`audit_rendered_craft`** | Type pairing, tracking and leading by size, size steps, line breaks, color restraint, spacing, icons, images and figures measured on the rendered page by the craft probe: findings per viewport, fixes, differences from reference pages, and evidence and results for the `craft` group, in at most 16 KiB | The host runs the probe and the server judges its JSON; a PASS means a value sits inside its band, not that the page is beautiful |
 | **`audit_rendered_ux`** | UX-law candidates measured on the rendered page by the craft probe (probe 2): targets under 24×24 px without clear space (WCAG 2.5.8), decisions with many options, competing filled actions in the first view, unnamed or placeholder-only fields, long ungrouped forms, text fields for email, phone or URL, missing autocomplete, and untied or generic errors — each with its symptom, laws, a priority hint and the action that confirms it | Candidates, not verdicts: the agent confirms each on the page; states after submit, keyboard and timing need the walkthrough |
-| **`audit_page_structure`** | Banned generic and style-specific patterns found in the HTML and CSS you pass in, each with its location, observed values, and the chosen style's replacement moves; with `productType`, the must-haves the page is missing or keeps off the first screen; plus evidence and results for the `structure` audit group | Declared-style heuristics, not a browser; a clean result is not a design pass |
+| **`audit_page_structure`** | Generic page patterns found in the HTML and CSS you pass in, each with its location, observed values and fix; with `productType`, the must-haves the page is missing or keeps off the first screen; plus evidence and results for the `structure` audit group | Declared-style heuristics, not a browser; a clean result is not a design pass |
 | **`compare_page_revisions`** | Before/after comparison of a redesign: which links, form fields and labels, field options, form buttons, handlers, test hooks, script selectors, headings, figures, landmarks, visible words, and product must-haves it kept, reworded, or dropped, with `acknowledged` for intended removals; plus evidence and results for a `revisionPreservation` audit plan | Static markup, not a browser; it does not run your scripts or record screenshots |
 
 **Catalog:** 520 real-world design references · 48 styles · 37 interface design principles · 29 UX principles · 51 structured audit checks · 37 components · 5 surfaces · 57 UI-state recipes · 29 motion profiles · 14 product archetypes.
 
-**Structure:** 48 layout archetypes · 144 signature moves · 9 banned generic patterns · 184 style-specific bans from 19 detectors · 21 must-haves across 14 product types.
+**Looks and page audit:** 48 looks · 288 moods · 9 generic page patterns · 21 must-haves across 14 product types.
 
 The reference library is an adapted, high-completeness subset of [OpenDesign](https://opendesign.cc), whose structured specifications are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Web Stylebook excludes upstream screenshots and brand assets. Original sites, brands, copy, typefaces, and visual identities remain the property of their respective owners; inspect each detail's attribution and rights notice before use.
 
@@ -597,15 +572,15 @@ Opt into the shared contract when the selected style or web-editor adjustments m
 }
 ```
 
-Read `webstylebook://manifest` for `visualContract.contractSchema` and the bundled library's `visualContract.contentHash`. Read `webstylebook://styles/brutalist-grid` for the selected native contract and its `visualContract.revision`. Pass those values as `contract.schema`, `contract.contentHash`, and `contract.revision` to pin the source; a mismatch returns `INVALID_INPUT`. Omitting `colorMode` uses the style's authored native mode. Requesting `light`, `dark`, or `both` succeeds only when the required modes are authored.
+Read `webstylebook://manifest` for `visualContract.contractSchema` and the bundled library's `visualContract.contentHash`. Read `webstylebook://styles/brutalist-grid` for the selected native contract and its `visualContract.revision`. Pass those values as `contract.schema`, `contract.contentHash`, and `contract.revision` to pin the source; a mismatch returns `INVALID_INPUT`. `colorMode` picks a mood that is light or dark: without `mood`, the first one on such a ground. A mood on the other kind of ground, and the second set of `both`, trade ground and words. A ground you give in `overrides.colors.canvas` settles the mode itself. Only `mood: "original"` is limited to the modes the website has.
 
-`overrides` accepts semantic colors, typography roles, spacing, density, and font metadata. Use these explicit values for selections taken from another style; `secondaryStyleId` remains the legacy accent overlay and is rejected in contract mode. Unknown fields and conflicting `density` / `accentOverride` aliases are rejected. Supply `contract` whenever using `overrides` or `acceptedRepairs`.
+`overrides` accepts semantic colors, typography roles, spacing, density, and font metadata. Use these explicit values for selections taken from another style; `secondaryStyleId` only brings that style's accent as the secondary color, and `mood: "original"` with a contract rejects it. Unknown fields and conflicting `density` / `accentOverride` aliases are rejected. `contract` is optional. Without it you get the values in the format you asked for and `fonts`, the list of fonts to load; `json` also returns the unpinned `visualContract`.
 
-The result includes the selected `visualContract`, source identity in `contract`, and `repairProposals`. Repairs stay unapplied until their exact proposal objects are sent back in `acceptedRepairs`; stale proposals are rejected. Apply accepted repairs with a single `light` or `dark` request; `both` requests return separate mode proposals. Keep `visualContract` alongside exported CSS: it carries component color pairs, font loading and license metadata, usage rules, provenance, and accepted repairs. Theme output also includes `roleStyles` and a complete `metadata` companion. Font loading and rendered appearance still require checks in the consuming app. The shared runtime includes seven portable MIT sources, including `fontSources.ts` metadata for Korean/Japanese heavy display fallbacks, but no browser font loader or font binaries.
+With `contract`, the result includes the selected `visualContract`, source identity in `contract`, and `repairProposals`. Repairs stay unapplied until their exact proposal objects are sent back in `acceptedRepairs`; stale proposals are rejected. Apply accepted repairs with a single `light` or `dark` request; `both` requests return separate mode proposals. Keep `visualContract` alongside exported CSS: it carries component color pairs, font loading and license metadata, usage rules, provenance, and accepted repairs. Theme output also includes `roleStyles` and a complete `metadata` companion. Font loading and rendered appearance still require checks in the consuming app. The shared runtime includes seven portable MIT sources, including `fontSources.ts` metadata for Korean/Japanese heavy display fallbacks, but no browser font loader or font binaries.
 
 ## Export a DESIGN.md
 
-`compose_design_tokens` with `format: "design-md"` returns the chosen direction as a [DESIGN.md](https://github.com/google-labs-code/design.md) file (spec version `alpha`), so other agents and tools can read it. The server never writes the file: save `content` as `DESIGN.md` in the project.
+`compose_design_tokens` with `format: "design-md"` returns the chosen direction as a [DESIGN.md](https://github.com/google-labs-code/design.md) file (spec version `alpha`), so other agents and tools can read it. The server never writes the file: save `content` as `DESIGN.md` in the project. `locale` sets the language of the headings, notes and rules; the look itself is in English.
 
 ```json
 {
@@ -618,10 +593,10 @@ The result includes the selected `visualContract`, source identity in `contract`
 ```
 
 - `designMd.tokenPlacement`: `front-matter` (default) puts every token in one YAML block at the top. `interleaved` keeps only `name` and `description` there and puts each token group in a YAML block inside its section.
-- `includeProse`, `includeDoDont`, and `includeStructure` (all `true` by default) control the prose, the Do's and Don'ts built from the style's bans and the banned page patterns, and the page structure in Layout. `productType` adds that product type's must-haves to Layout.
+- `includeProse`, `includeDoDont`, and `includeStructure` (all `true` by default) control the prose, the Do's and Don'ts built from the generic page patterns, and the style's look in Overview. `productType` adds that product type's must-haves to Layout.
 - Colors use DESIGN.md names: `primary` is the text color, `surface` the page background, then `accent`, `on-accent`, `surface-container`, `outline`, and so on. The Colors prose names the `compose_design_tokens` role behind each one. Color values are hex; translucent colors become 8-digit hex. Components reference tokens, for example `{colors.action-primary}`. Dimensions are px, em, or rem only, and fluid type keeps its maximum size.
 - The result also has `sections`, `omitted` (sections left out, each with a reason), `lossy` (values DESIGN.md has no key for, such as a second color mode, status colors, motion, and shadows), `specVersion`, and `sourceHash`. The same input returns the same bytes.
-- `webstylebook://design-md/{id}` serves the same file for one style from its pinned visual contract. Optional query parameters: `locale`, `mode`, `placement`.
+- `webstylebook://design-md/{id}` serves the same file for one style from its pinned visual contract. Optional query parameters: `locale`, `mode`, `placement`. The file is in the style's first mood.
 
 Every style, in both placements, all three locales, and with or without a contract, passes `npx @google/design.md lint` (0.4.0) with no errors. Its only warnings are text/background pairs below 4.5:1, which `compose_design_tokens` also reports.
 
@@ -674,7 +649,7 @@ Ready-made MCP prompts for common workflows:
 `build-page` · `improve-ui` · `design-product` · `design-screen` · `complete-ui-states` · `redesign-with-style` · `audit-design-direction` · `audit-design-principles` · `audit-ux-principles`
 
 `build-page` takes `product`, `pageRole` and `locale` and walks one new page from `start_ui_design`
-through `audit_page_structure`, `audit_copy` and `audit_rendered_craft` to `validate_design_audit_result`.
+to a look at the result and one `audit_copy`.
 
 `improve-ui` starts the implementation/comparison workflow for existing interfaces. It asks only for
 missing information that blocks execution, not routine reapproval. `audit-design-direction` is an
@@ -765,8 +740,8 @@ states (`stateCoverage`), and viewport ranges with the targets that have verifie
 what is missing as warnings; `coverage.state` is `full` only when both are. A plan that names only
 `global` reports the basis `submitted-targets-only`. These viewport, phase, and scope rules live in the
 validator and do not feed `planHash`; `supersedes` and `scopeExclusions` are optional, and the result
-hash includes `scopeExclusions` only when given. With `includeGroups` containing `structure` and a
-`styleId`, the plan adds one automated check per banned pattern (without `styleId`, an assisted `shape-observation` check that needs `manual` evidence of the task judgment), and `productType` adds one per must-have;
+hash includes `scopeExclusions` only when given. With `includeGroups` containing `structure`,
+the plan adds one check per generic page pattern, which needs `manual` evidence of the task judgment when the pattern is there, and `productType` adds one per must-have;
 `audit_page_structure` returns evidence and results for those check ids that the validator accepts as they are. The opt-in `copy` group adds one check per copy pattern of the plan's `locale` (with `productType`, also the voice checks), answered by `audit_copy`; the opt-in `assets` group adds the font and image checks (`assets-font-choice` only with `styleId`), answered by `assets.evidence` and `assets.results` of `audit_page_structure`. The opt-in `craft` group adds the 15 craft checks, answered by `audit_rendered_craft`; `craft-decoration-purpose` and `craft-reference-match` need screenshot and manual evidence. With `revisionPreservation: true`, the plan holds only the `redesign-kept-*` checks that `compare_page_revisions` answers. The result carries content-addressed plan,
 evidence-bundle, and normalized-result hashes for comparable rechecks. The tool never opens the
 artifact references and never turns contract validity into a design-quality score.
@@ -834,7 +809,7 @@ The server reads from a catalog snapshot bundled in the package. Nothing is sent
 - **Transport:** stdio (Model Context Protocol)
 - **Clients:** Codex CLI / IDE extension, Claude Code, Claude Desktop, Cursor, Windsurf, and any MCP-compatible client
 
-Tool inputs are unchanged apart from new optional values, and `structure` is an added output field. Plans requested without `includeGroups` keep their checks and hash, because `structure` is opt-in. Calls without `contract` keep the same token shape and light-mode default. Since 0.11.1 (0.11.0 was tagged but never published), those calls emit the pinned style's authored shadows instead of the generic soft shadow, and editorial or monospace-led styles emit authored font families instead of the style-family fonts. Color, type scale, line-height, spacing, radius, motion, and omitted density stay on the previous legacy path. An explicit `density` still takes precedence over a family's row and gutter, and CSS / theme output retains line-height tokens. Pass `contract` for the full authored specification. The shared contract is additive; no new tool is required.
+Tool inputs are unchanged apart from new optional values. A style's guidance is in `look`; up to 0.26 it was `structure`, which also carried a page layout. Plans requested without `includeGroups` keep their checks and hash, because the `structure` group is opt-in. Calls without `contract` use the same authored type, spacing, borders, radii, shadows and motion as calls with it, in the colors of the style's first mood. Pass `contract` for the full authored specification. The shared contract is additive; no new tool is required.
 
 ## Development
 

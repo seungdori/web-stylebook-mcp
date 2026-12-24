@@ -229,7 +229,8 @@ export function evaluateDesignImprovement(input: ImprovementResultInput, repo: C
       const fixes = (finding.changeIds ?? []).map((id) => changes.get(id))
         .filter((change) => change?.status === 'implemented' && change.targetIds.includes(finding.targetId) && change.files.length && change.diffRef);
       if (!fixes.length) issue('FINDING_FIX_MISSING', 'contract', `Finding ${finding.id} is marked fixed without an implemented change for its target.`, 'Link the implemented change that fixes it, or mark the finding deferred or kept with a reason.', finding.targetId);
-      const rechecks = (finding.recheckIds ?? []).map((id) => checkById.get(id)).filter((check) => check?.targetId === finding.targetId && check.verdict === 'pass');
+      // A build that passes shows nothing about the page, so it never repeats the observation.
+      const rechecks = (finding.recheckIds ?? []).map((id) => checkById.get(id)).filter((check) => check?.targetId === finding.targetId && check.kind !== 'build' && check.verdict === 'pass');
       if (!rechecks.length) issue('FINDING_RECHECK_MISSING', 'incomplete', `Finding ${finding.id} has no passing re-check on the after capture.`, 'Repeat the observation that found it on the edited page, record it as a check, and list that check in recheckIds.', finding.targetId);
     }
     if ((finding.outcome === 'kept' || finding.outcome === 'deferred') && !finding.reason) {

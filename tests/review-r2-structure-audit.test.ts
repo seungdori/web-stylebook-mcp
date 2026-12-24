@@ -58,39 +58,6 @@ describe('defect: a sibling element next to the content wrapper hides the page s
   });
 });
 
-describe('defect: style bans that misread common markup', () => {
-  const buttons = page('<section><h2>Plans</h2><p>Pick the plan that fits your locations.</p><button class="btn">Choose Team</button><button class="btn">Choose Pro</button></section>');
-
-  it('platform-core: a transparent border reserved for hover states is not a faint visible border', () => {
-    expect(status(audit(buttons, ['.btn{border:1px solid transparent;padding:8px 12px}'], 'platform-core'), 'platform-core/faint-borders')).not.toBe('found');
-  });
-
-  it('platform-core: a Bootstrap-style variable border that resolves to transparent is not a faint visible border', () => {
-    const css = ':root{--bs-btn-border-color:transparent} .btn{--bs-btn-border-width:1px;border:var(--bs-btn-border-width) solid var(--bs-btn-border-color)}';
-    expect(status(audit(buttons, [css], 'platform-core'), 'platform-core/faint-borders')).not.toBe('found');
-  });
-
-  const faq = (rowClass: string) => page(`<section><h2>Questions</h2>${['Can I cancel?', 'Do you store card data?', 'Is there a free plan?']
-    .map((question) => `<div class="${rowClass}"><h3>${question}</h3><p>Yes. You can do this from the billing page at any time without calling us.</p></div>`).join('')}</section>`);
-
-  it.each(['soft-pastel', 'claymorphism'])('%s: FAQ rows separated by a bottom rule are not sharp-cornered cards', (styleId) => {
-    expect(status(audit(faq('qa'), ['.qa{border-bottom:1px solid #e5e7eb;padding:16px 0}'], styleId), `${styleId}/corner-radius`)).not.toBe('found');
-    expect(status(audit(faq('border-b py-4'), [], styleId), `${styleId}/corner-radius`)).not.toBe('found');
-  });
-
-  it.each(['soft-pastel', 'claymorphism'])('%s: a visually hidden skip link is not a dark page section', (styleId) => {
-    const html = `<body style="background:#fef7f0"><main><a class="skip" href="#c">Skip to content</a><section id="c"><h1>Plan a party</h1><p>Invite guests and split costs.</p><img src="/p.png" width="800" alt="Party board"></section>${closingSection}</main></body>`;
-    const css = '.skip{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);background:#111;color:#fff}';
-    expect(status(audit(html, [css], styleId), `${styleId}/canvas`)).not.toBe('found');
-  });
-
-  it('brutalist-grid: a pill from compiled Tailwind v4 CSS (radius calc(infinity * 1px)) is still a rounded pill', () => {
-    const html = page('<section><h2>Plans</h2><a href="/buy" class="rounded-full px-4">Choose the team plan</a><p>Paid yearly, cancel any time.</p></section>');
-    expect(status(audit(html, [], 'brutalist-grid'), 'brutalist-grid/corner-radius')).toBe('found');
-    expect(status(audit(html, ['@layer utilities{.rounded-full{border-radius:calc(infinity * 1px)}}'], 'brutalist-grid'), 'brutalist-grid/corner-radius')).toBe('found');
-  });
-});
-
 describe('defect: global detectors on common markup', () => {
   const review = (n: number) => `<article class="review"><div>★★★★☆</div><h3>Solid kettle</h3><p>Boils fast and the handle stays cool, though the lid sticks a little after a month (${n}).</p><p>Verified buyer</p></article>`;
 

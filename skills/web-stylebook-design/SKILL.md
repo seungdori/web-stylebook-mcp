@@ -1,6 +1,6 @@
 ---
 name: web-stylebook-design
-description: Build any page or screen, including dashboards, docs and settings, and improve existing web UIs with researched design judgment, real source edits, verification, and an honest report. A new page starts with start_ui_design, then compose_design_tokens if needed, the build, audit_page_structure, audit_copy and audit_rendered_craft, and validate_design_audit_result. Use before writing HTML, CSS or JSX for a page, screen, or component; when asked to improve, fix, polish, or redesign one; or when a UI looks generic or AI-made. Also covers explicitly requested design reviews. Works with the Web Stylebook MCP server or, without it, its offline CLI.
+description: Build any page or screen, including dashboards, docs and settings, and improve existing web UIs with researched design judgment, real source edits, verification, and an honest report. A new page starts with start_ui_design, then the build, compose_design_tokens, a look at the page at a phone and a desktop width, and one audit_copy. Use before writing HTML, CSS or JSX for a page, screen, or component; when asked to improve, fix, polish, or redesign one; or when a UI looks generic or AI-made. Also covers explicitly requested design reviews. Works with the Web Stylebook MCP server or, without it, its offline CLI.
 ---
 
 # Build or improve the UI, verify it, then report
@@ -125,10 +125,12 @@ this skill names a tool or a `webstylebook://` resource, `call` or `read` reache
 
 ## Use the knowledge without turning it into a template
 
-Use `get_design_principle_plan` for placement, apply, verify and caution guidance rather than a
-fixed recipe. Read `webstylebook://design-principles/{id}` only when selected details are needed.
-Record the selected visual-design principles and selected UX principles with the placement
-decisions and observed checks they produced. Use `get_ux_principle_plan` for contextual decision prompts, not universal laws.
+The principle tools are for improving a page or reviewing one; a new page does not need them by default.
+In a review, call them with `phase: "validation"`, to check the page and not to decide it. Use
+`get_design_principle_plan` for placement, apply, verify and caution guidance rather than a fixed
+recipe, and read `webstylebook://design-principles/{id}` only when selected details are needed. Use
+`get_ux_principle_plan` for contextual decision prompts, not universal laws. Record the selected
+visual-design principles and selected UX principles with the observed checks they produced.
 Accessibility, safety, informed consent, and truthful feedback take priority. `get_ui_state_plan`
 helps with affected loading, empty, error and recovery states. Sources support bounded concepts;
 remedies are authored contextual guidance and examples are illustrative, not observed results.
@@ -184,18 +186,18 @@ under another key). If tools are listed by name only, load it first: ToolSearch 
 `start_ui_design` finds it under any of these names. For dashboards and charts, use it with a chart
 skill.
 
-1. `start_ui_design` with the product context and `pageRole`: the direction, page structure,
-   must-haves, fonts, photo plan, copy brief and the next calls with their arguments.
-2. `compose_design_tokens` when you write CSS or a theme.
-3. Build, covering the `get_ui_state_plan` states of each surface that loads data or takes input.
-4. `audit_page_structure` on the rendered HTML and CSS and `audit_copy` on the rendered HTML; fix
-   every finding and run both again. Run the craft probe (`webstylebook://craft/probe.js`) in the
-   rendered page at a phone width and a wide one, pass the results to `audit_rendered_craft`, fix what
-   it lists and measure again.
-5. `get_design_audit_plan` with the `structure`, `copy`, `assets` and `craft` groups added, then
-   `validate_design_audit_result` with the real evidence.
+1. `start_ui_design` with the product context and `pageRole`: the direction, its look and moods, must-haves,
+   fonts, photo plan, copy brief and the next calls with their arguments. A style never says what goes where.
+2. Write the scene that fills the screen when the page opens, made of this product's own things, and build
+   the page from it, covering the `get_ui_state_plan` states of each surface that loads data or takes input.
+3. `compose_design_tokens` once the scene stands, with its colors, to match the rest.
+4. Look at the page at a phone and a desktop width and fix what looks wrong or does not work.
+5. `audit_copy` once on the rendered HTML, for template lines and numbers without a source.
 
-Read [the new-direction workflow](references/new-direction.md) for the full steps, the composition
-rules and when to show candidate directions. Honor an already chosen direction and existing
+The other audits (`get_design_audit_plan`, `audit_page_structure`, `audit_rendered_craft`, the principle
+plans and `validate_design_audit_result`) are for when the user asks for a review.
+
+Read [the new-direction workflow](references/new-direction.md) for the full steps, the review
+and when to show candidate directions. Honor an already chosen direction and existing
 authorization. Do not import that mode's composition or candidate approval steps into routine
 improvements of an existing UI.

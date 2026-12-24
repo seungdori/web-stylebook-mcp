@@ -26,7 +26,7 @@
     "文字ではない色の組み合わせ(フォーカス、操作要素の境界、区切り線): Componentsで説明しました。",
     "フォントのスタイルシートの出典とライセンス: このファイルにありません。compose_design_tokensのvisualContract.typography.fontsを参照してください。"
   ],
-  "sourceHash": "sha256:79c09782367a0a788240dad90d8db1b8f2bdcbc744f63d2c4cd8b7b2753929ef",
+  "sourceHash": "sha256:14b38bf4d91daf14e33546815dc931309e14253f2aa95958d910cf472e951bea",
   "primaryStyleId": "mono-type",
   "colorMode": "both",
   "warnings": [
@@ -36,15 +36,5 @@
     "Values resolve from the pinned website contract, locale adjustments, then validated overrides; no palette-position or family inference is used.",
     "visualContract is the complete companion for component color pairs, font provenance, responsive roles, usage, field origins and accepted repairs. tokens contains compatibility aliases.",
     "Contrast repair proposals are inert until supplied in acceptedRepairs. Identity accents remain unchanged. Font files are not bundled or loaded by MCP: load each external family in visualContract.typography.fonts from its stylesheetUrl (start_ui_design gives the <link> tags), or the page shows a fallback face."
-  ],
-  "structure": {
-    "schema": "webstylebook.structure.v1",
-    "styleId": "mono-type",
-    "resourceUri": "webstylebook://styles/mono-type",
-    "signatureMoves": [
-      "mono-character-ramp-silhouette",
-      "mono-scroll-lens",
-      "mono-typeset-own-characters"
-    ]
-  }
+  ]
 }

@@ -21,7 +21,7 @@
     "Status colors (positive, caution, critical, info): not in this file.",
     "Motion (320ms, cubic-bezier(0.4, 0, 0.2, 1)): DESIGN.md has no motion key; not in this file."
   ],
-  "sourceHash": "sha256:8caf4bec0cb971f056cddaa7cb8e9ffd439baab79e400e05891a56780a8f9cdc",
+  "sourceHash": "sha256:4ef2c244743faccebe95002eebd37e449cf69d43b7914e6ea20fe4c065134495",
   "primaryStyleId": "editorial-silence",
   "colorMode": "light",
   "warnings": [],
@@ -29,15 +29,5 @@
     "Accent on canvas passes for large fills/icons/borders (>=3:1); if you use the accent as TEXT, verify >=4.5:1 first.",
     "Status colors are accessible defaults, not brand-derived — confirm they fit the product.",
     "Typography fonts are editorial-silence's authored faces from the pinned visual contract, not editorial token defaults."
-  ],
-  "structure": {
-    "schema": "webstylebook.structure.v1",
-    "styleId": "editorial-silence",
-    "resourceUri": "webstylebook://styles/editorial-silence",
-    "signatureMoves": [
-      "silence-cover-book-spread",
-      "silence-turnable-chapter-sample",
-      "silence-edition-ledger-rows"
-    ]
-  }
+  ]
 }

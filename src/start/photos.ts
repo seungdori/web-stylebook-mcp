@@ -15,7 +15,7 @@ import type { PageRole } from '../recommendation/page-roles.js';
  *   brands shown, or use a photo as a trademark; identifiable people may not appear in a bad light.
  * - Pexels API documentation, guidelines: show a prominent link to Pexels and credit photographers when possible.
  */
-export type PhotoSlotId = 'context' | 'scene' | 'hero' | 'detail' | 'scale' | 'dishes' | 'room' | 'work' | 'portrait';
+export type PhotoSlotId = 'context' | 'scene' | 'hero' | 'detail' | 'scale' | 'offer' | 'room' | 'work' | 'portrait';
 
 export interface PhotoSlot {
   slot: PhotoSlotId;
@@ -45,25 +45,25 @@ export const PHOTO_PLANS: Readonly<Record<PageRole, PhotoPlan>> = {
   'marketing-landing': {
     use: true,
     reason: {
-      en: 'One photo of the real scene the product works in can give context; the opening still shows the product itself.',
-      ko: '제품이 쓰이는 실제 장면 사진 한 장은 맥락을 줍니다. 첫 화면은 그래도 제품 자체를 보여 줍니다.',
-      ja: '製品が使われる実際の場面の写真 1 枚は文脈を伝えます。最初の画面には製品そのものを見せます。',
+      en: 'If the layout has a place for a photo, one of the real scene the product works in gives context.',
+      ko: '레이아웃에 사진 자리가 있으면 제품이 쓰이는 실제 장면으로 맥락을 주세요.',
+      ja: 'レイアウトに写真の場所があれば、製品が使われる実際の場面で文脈を伝えてください。',
     },
     slots: [{
       slot: 'context', orientation: 'landscape', minWidth: 1600, own: false,
-      subject: { en: 'The place or material the product deals with, mid-task: a meeting room during a discussion, a site, a workbench.', ko: '제품이 다루는 장소나 재료가 일하는 중인 모습: 논의 중인 회의실, 현장, 작업대.', ja: '製品が扱う場所や素材の作業中の様子: 議論中の会議室、現場、作業台。' },
+      subject: { en: 'The place, material or activity this product is about, caught in the middle of it.', ko: '이 제품이 다루는 장소, 재료, 활동이 한창인 모습.', ja: 'この製品が扱う場所・素材・活動の、まさにその最中の様子。' },
       avoid: NO_PEOPLE_AT_LAPTOPS,
-      query: { unsplash: '{place or material} in use, natural light', pexels: '{place or material} at work' },
-      crop: 'object-fit: cover; object-position: 50% 50%',
+      query: { unsplash: '{place, material or activity} natural light', pexels: '{place, material or activity}' },
+      crop: 'object-fit: cover',
       alt: { en: '<who or what> <doing what> <where>', ko: '<누가 또는 무엇이> <어디에서> <무엇을 하는지>', ja: '<誰が・何が> <どこで> <何をしているか>' },
     }],
   },
   'app-promo': {
     use: true,
     reason: {
-      en: 'A photo of the moment the app is used shows when it fits into a day; the screens themselves show what it does.',
-      ko: '앱을 쓰는 순간의 사진은 하루 중 언제 쓰는지 보여 줍니다. 무엇을 하는지는 앱 화면이 보여 줍니다.',
-      ja: 'アプリを使う瞬間の写真は、一日のどこで使うかを伝えます。何をするかはアプリの画面が伝えます。',
+      en: 'If the layout has a place for a photo, the moment the app is used shows when it fits into a day; show what it does on real app screens, large, at least once.',
+      ko: '레이아웃에 사진 자리가 있으면 앱을 쓰는 순간을 보여 주세요. 하루 중 언제 쓰는지 알 수 있습니다. 무엇을 하는지는 실제 앱 화면으로 한 번 이상 크게 보여 주세요.',
+      ja: 'レイアウトに写真の場所があれば、アプリを使う瞬間を見せてください。一日のどこで使うかが伝わります。何をするかは、実際のアプリ画面で一度は大きく見せてください。',
     },
     slots: [{
       slot: 'scene', orientation: 'portrait', minWidth: 1200, own: false,
@@ -78,14 +78,14 @@ export const PHOTO_PLANS: Readonly<Record<PageRole, PhotoPlan>> = {
     use: true,
     reason: {
       en: 'People decide on a physical product from its photos: the product in use, its material, and its size.',
-      ko: '실물 제품은 사진을 보고 고릅니다. 쓰는 모습, 소재, 크기가 필요합니다.',
+      ko: '실물 제품은 쓰는 모습, 소재, 크기를 사진으로 보고 고릅니다.',
       ja: '実物の製品は写真を見て選ばれます。使っている様子、素材、大きさが必要です。',
     },
     slots: [
       {
         slot: 'hero', orientation: 'landscape', minWidth: 1600, own: true,
         subject: { en: 'The product in use in its real setting, in daylight.', ko: '실제 쓰는 장소에서 쓰는 중인 제품, 자연광.', ja: '実際の場所で使われている製品、自然光。' },
-        avoid: { en: 'A white-background cutout as the only image, and renders presented as photos.', ko: '흰 배경 누끼 한 장만 두는 것, 렌더링을 사진처럼 보이게 하는 것.', ja: '白背景の切り抜き 1 枚だけにすること、レンダリングを写真のように見せること。' },
+        avoid: { en: 'A white-background cutout as the only image, and renders presented as photos.', ko: '흰 배경 누끼 한 장만 두기, 렌더링을 사진처럼 보이게 하기.', ja: '白背景の切り抜き 1 枚だけにすること、レンダリングを写真のように見せること。' },
         query: { unsplash: '{product} in use {room}', pexels: '{product} {room}' },
         crop: 'object-fit: cover; object-position: 50% 55%',
         alt: { en: '<product> <doing what> <where>', ko: '<제품>이 <어디에서> <무엇을 하는지>', ja: '<製品>が<どこで><何をしているか>' },
@@ -95,15 +95,15 @@ export const PHOTO_PLANS: Readonly<Record<PageRole, PhotoPlan>> = {
         subject: { en: 'A close-up of the material, joint or control people ask about.', ko: '사람들이 묻는 소재, 이음새, 조작부의 근접 사진.', ja: 'よく質問される素材・継ぎ目・操作部の接写。' },
         avoid: { en: 'Close-ups so tight that the part cannot be recognised.', ko: '어느 부분인지 알아볼 수 없을 만큼 가까운 사진.', ja: 'どの部分かわからないほど寄った写真。' },
         query: { unsplash: '{material} texture close up', pexels: '{material} close up' },
-        crop: 'object-fit: cover; object-position: 50% 50%',
+        crop: 'object-fit: cover',
         alt: { en: 'Close-up of the <part> in <material>', ko: '<소재>로 된 <부분>의 근접 사진', ja: '<素材>の<部分>の接写' },
       },
       {
         slot: 'scale', orientation: 'square', minWidth: 1000, own: true,
-        subject: { en: 'The product in a hand or beside an everyday object, so its size reads at once.', ko: '손에 들었거나 익숙한 물건 옆에 둔 제품. 크기를 바로 알 수 있습니다.', ja: '手に持つか身近な物の横に置いた製品。大きさがすぐにわかります。' },
-        avoid: { en: 'Scale shown only as a number with no visual reference.', ko: '시각적 기준 없이 숫자로만 크기를 보여 주는 것.', ja: '目で見る基準がなく、数字だけで大きさを示すこと。' },
+        subject: { en: 'The product in a hand or beside an everyday object, so its size reads at once.', ko: '손에 들거나 익숙한 물건 옆에 두어 크기가 보이는 제품.', ja: '手に持つか身近な物の横に置いた製品。大きさがすぐにわかります。' },
+        avoid: { en: 'Scale shown only as a number with no visual reference.', ko: '비교할 물건 없이 숫자로만 크기를 보여 주기.', ja: '目で見る基準がなく、数字だけで大きさを示すこと。' },
         query: { unsplash: '{product} in hand', pexels: 'holding {product}' },
-        crop: 'object-fit: cover; object-position: 50% 50%',
+        crop: 'object-fit: cover',
         alt: { en: '<product> in a hand, about <size>', ko: '손에 든 <제품>, 약 <크기>', ja: '手に持った<製品>、約<大きさ>' },
       },
     ],
@@ -163,26 +163,26 @@ export const PHOTO_PLANS: Readonly<Record<PageRole, PhotoPlan>> = {
   'restaurant-local': {
     use: true,
     reason: {
-      en: 'Food and the room are what people decide on; show the place as it is.',
-      ko: '사람들은 음식과 공간을 보고 정합니다. 가게를 있는 그대로 보여 주세요.',
-      ja: '人は料理と空間を見て決めます。お店をありのままに見せてください。',
+      en: 'People decide on a place by what they will get there and by the room; show both as they are.',
+      ko: '사람들은 그곳에서 무엇을 받는지와 공간을 보고 정합니다. 둘 다 있는 그대로 보여 주세요.',
+      ja: '人は、そこで何が得られるかと空間を見て決めます。どちらもありのままに見せてください。',
     },
     slots: [
       {
-        slot: 'dishes', orientation: 'landscape', minWidth: 1600, own: true,
-        subject: { en: 'The dishes on the menu, on the tables of the room, in its real light.', ko: '메뉴에 있는 음식을 가게 테이블 위에, 실제 조명 아래에서 찍은 사진.', ja: 'メニューにある料理を、お店のテーブルの上で、実際の照明の下で撮った写真。' },
-        avoid: { en: 'White-background cutouts and dishes the place does not serve.', ko: '흰 배경 누끼, 가게에서 팔지 않는 음식.', ja: '白背景の切り抜き、お店で出していない料理。' },
-        query: { unsplash: '{cuisine} dinner table warm light', pexels: '{cuisine} food table' },
+        slot: 'offer', orientation: 'landscape', minWidth: 1600, own: true,
+        subject: { en: 'What people come for, made or done on the spot, in the real light of the place: the dish, the class, the cut, the repair.', ko: '사람들이 찾는 바로 그것을 그곳의 실제 빛에서 찍은 사진: 음식, 수업, 시술, 수리처럼 그 자리에서 하는 일.', ja: '人が求めて来るものを、その場所の実際の光で撮った写真。料理・教室・施術・修理など、その場で行われること。' },
+        avoid: { en: 'Things the place does not offer, and white-background cutouts.', ko: '그곳에서 하지 않는 일, 흰 배경 누끼.', ja: 'そこで提供していないもの、白背景の切り抜き。' },
+        query: { unsplash: '{what the place offers} natural light', pexels: '{what the place offers}' },
         crop: 'object-fit: cover; object-position: 50% 60%',
-        alt: { en: '<dish> on <table>, <light>', ko: '<음식>, <테이블> 위, <조명>', ja: '<料理>、<テーブル>の上、<照明>' },
+        alt: { en: '<what> at <name>, <light>', ko: '<이름>의 <무엇>, <조명>', ja: '<店名>の<何>、<照明>' },
       },
       {
         slot: 'room', orientation: 'landscape', minWidth: 1600, own: true,
-        subject: { en: 'The room with its seats and counter, so people know what to expect.', ko: '좌석과 카운터가 보이는 가게 안. 무엇을 기대할지 알 수 있습니다.', ja: '席とカウンターが見える店内。何が待っているかわかります。' },
-        avoid: { en: 'Close-up faces of guests, and rooms from other restaurants.', ko: '손님 얼굴 근접 사진, 다른 가게의 공간.', ja: '客の顔の接写、ほかのお店の空間。' },
-        query: { unsplash: '{cuisine} restaurant interior', pexels: 'small restaurant interior' },
-        crop: 'object-fit: cover; object-position: 50% 50%',
-        alt: { en: 'Inside <name>: <seats>, <counter>', ko: '<가게 이름> 안: <좌석>, <카운터>', ja: '<店名>の店内: <席>、<カウンター>' },
+        subject: { en: 'The room as a visitor finds it, so people know what to expect.', ko: '방문자가 보게 될 공간. 무엇을 기대할지 알 수 있습니다.', ja: '訪れた人が目にする空間。何が待っているかわかります。' },
+        avoid: { en: 'Close-up faces of guests, and rooms of other places.', ko: '손님 얼굴 근접 사진, 다른 곳의 공간.', ja: '客の顔の接写、ほかの場所の空間。' },
+        query: { unsplash: '{kind of place} interior', pexels: '{kind of place} interior' },
+        crop: 'object-fit: cover',
+        alt: { en: 'Inside <name>: <what is in the room>', ko: '<이름> 안: <공간에 있는 것>', ja: '<店名>の中: <空間にあるもの>' },
       },
     ],
   },
@@ -206,9 +206,14 @@ export const PHOTO_RULES = {
     ja: 'unsplash.com か pexels.com で写真を選んでダウンロードしてください。API で取得すると、クレジット、ホットリンク、トラッキングの義務が加わります。',
   },
   credit: {
-    en: 'Credit each stock photo as "Photo by {name} on {Source}", linking the photographer and the photo, in a figcaption or the footer credits. The licences ask it only through the APIs. An uncredited stock hero is a defect; a credited one, an observation.',
-    ko: '스톡 사진마다 "Photo by {name} on {Source}"로 출처를 적고 사진가와 사진에 링크를 거세요. figcaption이나 푸터 크레딧에 둡니다. 라이선스는 API로 받을 때만 이를 요구합니다. 출처가 없는 스톡 히어로는 결함이고, 출처가 있으면 관찰 항목입니다.',
-    ja: 'ストック写真ごとに「Photo by {name} on {Source}」とクレジットを入れ、撮影者と写真にリンクしてください。figcaption かフッターのクレジットに置きます。ライセンスがこれを求めるのは API 経由のときだけです。クレジットのないストック写真のヒーローは欠陥で、クレジットがあれば観察項目です。',
+    en: 'Credit each stock photo as "Photo by {name} on {Source}", linking the photographer and the photo, in a figcaption or the footer credits. The page audit lists a missing credit as a risk.',
+    ko: '스톡 사진마다 "Photo by {name} on {Source}"로 출처를 적고 사진가와 사진에 링크를 거세요. figcaption이나 푸터 크레딧에 둡니다. 출처가 빠지면 페이지 감사가 위험 항목(RISK)으로 알립니다.',
+    ja: 'ストック写真ごとに「Photo by {name} on {Source}」とクレジットを入れ、撮影者と写真にリンクしてください。figcaption かフッターのクレジットに置きます。クレジットがないと、ページ監査がリスク(RISK)として報告します。',
+  },
+  creditWhy: {
+    en: 'The licences ask for a credit only when the photo comes through the APIs. This server reports a missing credit as a risk either way, and leaves it to you to judge whether a stock photo that opens the page shows this product.',
+    ko: '라이선스는 API로 받을 때만 출처 표기를 요구합니다. 이 서버는 어느 쪽이든 출처가 빠지면 위험 항목으로 알립니다. 첫 화면의 스톡 사진이 이 제품을 보여 주는지는 직접 판단하세요.',
+    ja: 'ライセンスがクレジットを求めるのは API 経由のときだけです。このサーバーは、どちらの場合もクレジットの欠落をリスクとして報告します。冒頭のストック写真がこの製品を示しているかは、自分で判断してください。',
   },
   dont: {
     en: 'Do not imply that people or brands shown endorse the product, use a photo as a logo, or show identifiable people in a bad light.',
@@ -225,7 +230,7 @@ export const PHOTO_RULES = {
     ko: '맞는 사진이 없으면 그 자리를 빼고 제품 화면이나 글자로 채우세요. 회색 상자는 쓰지 마세요.',
     ja: '合う写真がなければその枠を外し、製品の画面か文字で組んでください。灰色の箱は使わないでください。',
   },
-} satisfies { termsChecked: string; licenses: Record<'unsplash' | 'pexels', string> } & Record<'pick' | 'credit' | 'dont' | 'markup' | 'fallback', LocalizedText>;
+} satisfies { termsChecked: string; licenses: Record<'unsplash' | 'pexels', string> } & Record<'pick' | 'credit' | 'creditWhy' | 'dont' | 'markup' | 'fallback', LocalizedText>;
 
 /** Every photo rule in one language: the resource behind each photo plan's rulesUri. */
 export function photoRules(locale: Lang) {

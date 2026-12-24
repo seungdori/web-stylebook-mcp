@@ -37,6 +37,21 @@ describe('on-init server instructions', () => {
     for (const kind of ['dashboard', 'docs', 'settings']) expect(first, kind).toContain(kind);
   });
 
+  it('end a new page with a look at it and one copy check, and keep the measured audits for a review', async () => {
+    const review = SERVER_INSTRUCTIONS.indexOf('Only when the user asks for a review');
+    expect(SERVER_INSTRUCTIONS.indexOf('audit_copy')).toBeLessThan(review);
+    const workflow = JSON.parse(((await client.readResource({ uri: NEW_UI_WORKFLOW_URI })).contents[0] as { text: string }).text) as { steps: string[]; whenAskedForAReview: string[] };
+    expect(workflow.steps.at(-2)).toMatch(/^look at the page at a phone and a desktop width/);
+    expect(workflow.steps.at(-1)).toMatch(/^audit_copy once/);
+    const { tools } = await client.listTools();
+    for (const name of ['get_design_audit_plan', 'validate_design_audit_result', 'audit_page_structure', 'audit_rendered_craft', 'get_design_principle_plan', 'get_ux_principle_plan']) {
+      expect(SERVER_INSTRUCTIONS.indexOf(name), name).toBeGreaterThan(review);
+      expect(workflow.steps.join(' '), name).not.toContain(name);
+      expect(workflow.whenAskedForAReview, name).toContain(name);
+      if (name !== 'validate_design_audit_result') expect(firstSentence(tools.find((tool) => tool.name === name)!.description!), name).toMatch(/when the user asks for a review/);
+    }
+  });
+
   it('send the existing-UI flow to one sentence and its workflow resource', () => {
     const sentences = SERVER_INSTRUCTIONS.split(/(?<=\.)\s/).filter((sentence) => sentence.includes('get_design_improvement_plan'));
     expect(sentences).toHaveLength(1);

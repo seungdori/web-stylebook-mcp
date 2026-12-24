@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Delivery</title>
+<style>body{font:16px/1.5 system-ui;margin:24px}input[type=text],input[type=email]{height:44px;width:280px;font:inherit}button{height:44px}label{display:block;margin:8px 0}.error{color:#b00020}</style></head>
+<body><main><h1>Delivery</h1>
+<form id="order">
+<label><div class="row"><span>Order note</span><input id="note" name="note" type="text"></div></label>
+<div class="field"><label for="qty">Quantity</label><input id="qty" name="qty" type="text" aria-invalid="true" aria-describedby="qty-help"><p id="qty-help">Whole boxes only.</p><p class="error">Enter a number from 1 to 9.</p></div>
+<div class="field"><label for="ref">Reference</label><input id="ref" name="ref" type="text" aria-invalid="true" aria-describedby="ref-help ref-error"><p id="ref-help">On your invoice.</p><p id="ref-error" class="error">Use the 8 digits on your invoice.</p></div>
+<div class="field"><label for="po">Purchase order</label><input id="po" name="po" type="text" aria-invalid="true" aria-describedby="po-text"><p id="po-text">Enter the 6 digits, for example 204518.</p></div>
+<button>Save</button></form>
+<form class="poll"><fieldset><legend>Morning</legend><label><input type="radio" name="slot"> 8 to 10</label><label><input type="radio" name="slot"> 10 to 12</label><label><input type="radio" name="slot"> Any</label></fieldset></form>
+<form class="poll"><fieldset><legend>Afternoon</legend><label><input type="radio" name="slot"> 1 to 3</label><label><input type="radio" name="slot"> 3 to 5</label><label><input type="radio" name="slot"> Any</label></fieldset></form>
+<form class="poll"><fieldset><legend>Evening</legend><label><input type="radio" name="slot"> 5 to 7</label><label><input type="radio" name="slot"> 7 to 9</label><label><input type="radio" name="slot"> Any</label></fieldset></form>
+<form id="invite"><p role="alert" class="error">Fix the field below.</p><label for="em">Email</label><input id="em" name="email" type="email" autocomplete="email" aria-invalid="true" aria-describedby="em-error"><p id="em-error" class="error">Add the part after the @.</p><button>Invite</button></form>
+<form id="code"><div class="field"><label for="c">Room</label><input id="c" name="room" type="text" aria-invalid="true" aria-describedby="c-error"><span class="error-icon">!</span><p id="c-error" class="error-text">Rooms run from 101 to 480.</p></div><button>Open</button></form>
+<form id="join"><p role="alert" class="error">Fix the field below.</p><label for="jn">Team</label><input id="jn" name="team" type="text" aria-invalid="true" aria-describedby="jn-m"><p id="jn-m">Use 3 to 20 letters.</p><button>Join</button></form>
+<form id="seat"><div class="field"><label for="s">Seat</label><input id="s" name="seat" type="text" aria-invalid="true" aria-describedby="s-m"><span class="error-icon">!</span><p id="s-m">Seats run from A1 to F30.</p></div><button>Hold</button></form>
+<fieldset><legend>Size</legend><label><input type="radio"> Small</label><label><input type="radio"> Medium</label><label><input type="radio"> Large</label></fieldset>
+</main></body></html>

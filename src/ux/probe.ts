@@ -57,10 +57,12 @@ export function uxMeasure(doc: any, win: any) {
     const lin = (v: number) => { const x = v / 255; return x <= 0.04045 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); };
     return 0.2126 * lin(rgb[0]!) + 0.7152 * lin(rgb[1]!) + 0.0722 * lin(rgb[2]!);
   };
-  // A label that wraps its control also holds the control's text (a select's options); keep only the label's own words.
-  const labelText = (label: any, control: any) => Array.from(label.childNodes).map((node: any) => (
+  // A label that wraps its control also holds the control's text (a select's options); keep only the label's own words,
+  // including those beside the control in a wrapper element.
+  const labelText = (label: any, control: any): string => Array.from(label.childNodes).map((node: any) => (
     node.nodeType === 3 ? node.textContent
-      : node.nodeType === 1 && node !== control && !node.contains(control) && !/^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(node.tagName) ? textOf(node) : ''
+      : node.nodeType !== 1 || /^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(node.tagName) || node === control ? ''
+        : node.contains(control) ? labelText(node, control) : textOf(node)
   )).join(' ').replace(/\s+/g, ' ').trim();
   const byIds = (ids: string | null) => (ids || '').split(/\s+/).filter(Boolean).map((id) => doc.getElementById(id)).filter(Boolean);
   // A group's own name: never its options' text.
@@ -117,12 +119,15 @@ export function uxMeasure(doc: any, win: any) {
   // 2. Choices: options offered for one decision.
   const choices: any[] = [];
   const radios = targets.filter((t) => t.tag === 'input' && t.el.type === 'radio');
-  const radioGroups = new Map<string, any[]>();
+  // Keyed by the form element itself: repeated forms share a selector and often the radio name.
+  const radioGroups = new Map<any, Map<any, any[]>>();
   for (const t of radios) {
-    const key = `${t.el.form ? selectorOf(t.el.form) : ''}|${t.el.name || selectorOf(t.el.parentElement)}`;
-    radioGroups.set(key, [...(radioGroups.get(key) || []), t.el]);
+    const inForm = radioGroups.get(t.el.form) || new Map<any, any[]>();
+    const key = t.el.name || t.el.closest('fieldset, [role=radiogroup], form') || null;
+    inForm.set(key, [...(inForm.get(key) || []), t.el]);
+    radioGroups.set(t.el.form, inForm);
   }
-  for (const els of radioGroups.values()) {
+  for (const els of [...radioGroups.values()].flatMap((inForm) => [...inForm.values()])) {
     const fieldset = els[0].closest('fieldset, [role=radiogroup]');
     choices.push({ kind: 'radio', sel: selectorOf(fieldset || els[0].parentElement), count: els.length, label: short((fieldset && groupName(fieldset)) || els[0].name || '', 60) });
   }
@@ -235,6 +240,26 @@ export function uxMeasure(doc: any, win: any) {
       username: names.some((hint) => /(^|[^a-z])(user|login)/.test(hint)) || (el.getAttribute('autocomplete') || '').trim().toLowerCase() === 'username',
     };
   };
+  // Elements marked up as errors by role or by class/id name.
+  const alerts = Array.from(doc.querySelectorAll('[role=alert], [aria-live=assertive]')) as any[];
+  const ERROR_TOKEN = /(^|[-_])(error|errors|invalid)([-_]|$)/i;
+  const errorNamed = (Array.from(doc.querySelectorAll('[class*=error], [class*=invalid], [id*=error]')) as any[]).filter((el) => {
+    if (el.childElementCount > 3 || /^(BUTTON|A|INPUT|SELECT|TEXTAREA|OPTION)$/.test(el.tagName) || el.getAttribute('role') === 'button') return false;
+    const tokens = [...(typeof el.className === 'string' ? el.className.split(/\s+/) : []), el.id || ''];
+    return tokens.some((token) => token && !/[:[\]]/.test(token) && ERROR_TOKEN.test(token));
+  });
+  // Whether an error shows beside a field, in the largest container that holds no other field, while the field links
+  // only to other text such as its help.
+  const errorUnlinked = (el: any, linked: any[]) => {
+    // A summary above the field's label is about the form, and an icon explains nothing.
+    const start = (el.labels && el.labels[0]) || el;
+    const marked = [...alerts, ...errorNamed].filter((error) => !error.contains(el) && visible(error) && /[\p{L}]{2}/u.test(textOf(error))
+      && start.compareDocumentPosition(error) & 4);
+    if (linked.some((d) => marked.some((error) => d.contains(error) || error.contains(d)))) return false;
+    let box = el;
+    while (box.parentElement && box !== el.form && box.parentElement !== body && !fields.some((other) => other !== el && box.parentElement.contains(other))) box = box.parentElement;
+    return marked.some((error) => box.contains(error));
+  };
   const forms = [...byForm.entries()].slice(0, 8).map(([form, els]) => {
     const unlabeled: any[] = [], placeholderOnly: any[] = [], typeMismatch: any[] = [], noAutocomplete: any[] = [], invalidUnexplained: string[] = [];
     for (const el of els) {
@@ -253,7 +278,7 @@ export function uxMeasure(doc: any, win: any) {
       if (field && !field.owned && (!autocomplete || autocomplete === 'off' || autocomplete === 'on')) noAutocomplete.push({ sel, field: kind });
       if (el.getAttribute('aria-invalid') === 'true') {
         const described = [...byIds(el.getAttribute('aria-describedby')), ...byIds(el.getAttribute('aria-errormessage'))].filter((d: any) => visible(d) && textOf(d));
-        if (!described.length) invalidUnexplained.push(sel);
+        if (!described.length || errorUnlinked(el, described)) invalidUnexplained.push(sel);
       }
     }
     const groups = form ? (Array.from(form.querySelectorAll('fieldset, [role=group], h2, h3, h4')) as any[]).filter(visible).length : 0;
@@ -273,15 +298,9 @@ export function uxMeasure(doc: any, win: any) {
   if (byForm.size > 8) LIMITS.push(`forms: measured 8 of ${byForm.size}`);
 
   // 5. Visible error messages and status regions.
-  const errorEls = new Set<any>();
-  for (const el of Array.from(doc.querySelectorAll('[role=alert], [aria-live=assertive]')) as any[]) errorEls.add(el);
+  const errorEls = new Set<any>(alerts);
   for (const el of fields) for (const d of [...byIds(el.getAttribute('aria-errormessage')), ...(el.getAttribute('aria-invalid') === 'true' ? byIds(el.getAttribute('aria-describedby')) : [])]) errorEls.add(d);
-  const ERROR_TOKEN = /(^|[-_])(error|errors|invalid)([-_]|$)/i;
-  for (const el of Array.from(doc.querySelectorAll('[class*=error], [class*=invalid], [id*=error]')) as any[]) {
-    if (el.childElementCount > 3 || /^(BUTTON|A|INPUT|SELECT|TEXTAREA|OPTION)$/.test(el.tagName) || el.getAttribute('role') === 'button') continue;
-    const tokens = [...(typeof el.className === 'string' ? el.className.split(/\s+/) : []), el.id || ''];
-    if (tokens.some((token) => token && !/[:[\]]/.test(token) && ERROR_TOKEN.test(token))) errorEls.add(el);
-  }
+  for (const el of errorNamed) errorEls.add(el);
   const seen = new Set<string>();
   const errors: any[] = [];
   for (const el of errorEls) {

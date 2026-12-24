@@ -3,17 +3,33 @@
  * of ordinary, well-built pages (pages/*.html) taken with scripts/craft-measure.mjs in headless Chrome at the widths in
  * their names (billing-390 is pages/signup.html). Tests marked "FP" guard false positives the review found.
  */
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { CatalogRepository } from '../src/catalog/repository.js';
 import type { CraftMeasurement } from '../src/craft/types.js';
 import { planDesignImprovement } from '../src/foundations/planner.js';
 import { validateDesignImprovementResult } from '../src/improvement/evaluator.js';
 import type { ImprovementResultInput } from '../src/improvement/schema.js';
+import { zCraftMeasurement } from '../src/craft/schema.js';
 import { auditRenderedUx } from '../src/ux/audit.js';
 
 const m = (name: string): CraftMeasurement => JSON.parse(readFileSync(new URL(`./fixtures/ux-review/${name}.json`, import.meta.url), 'utf8'));
 const ids = (name: string) => auditRenderedUx({ measurements: [m(name)] }).signals.map((s) => s.id);
+
+describe('the tool input schema', () => {
+  it('accepts every measurement the probe wrote', () => {
+    for (const file of readdirSync(new URL('./fixtures/ux-review/', import.meta.url)).filter((name) => name.endsWith('.json'))) {
+      const parsed = zCraftMeasurement.safeParse(m(file.replace('.json', '')));
+      expect(parsed.success ? [] : parsed.error.issues, file).toEqual([]);
+    }
+  });
+
+  it('REGRESSION: a Website field without autocomplete (pages/profile.html) does not reject the measurement', () => {
+    const form = m('profile-390').ux!.forms[0]!;
+    expect(form.noAutocomplete.map((n) => n.field)).toEqual(['name', 'url']);
+    expect(ids('profile-390')).toContain('autocomplete');
+  });
+});
 
 describe('audit_rendered_ux on ordinary pages', () => {
   it('a standard login form raises nothing', () => {
@@ -121,6 +137,35 @@ describe('audit_rendered_ux on ordinary pages', () => {
   });
 });
 
+describe('labels, errors and repeated forms (pages/labels-errors.html)', () => {
+  const ux = m('labels-errors-390').ux!;
+  const order = ux.forms.find((f) => f.sel === '#order')!;
+
+  it('REGRESSION: label words in a wrapper beside the input still name the field', () => {
+    expect(order.unlabeled).toEqual([]);
+    expect(ids('labels-errors-390')).not.toContain('field-names');
+  });
+
+  it('REGRESSION: linked help text does not hide an error that sits beside the field unlinked', () => {
+    // #ref links its error as well as its help; #po words the error inside the text it links.
+    expect(order.invalidUnexplained).toEqual(['#qty']);
+    // #invite and #join have a form summary, #code and #seat an icon, besides the error each field links. The last two
+    // link an error that no class or id marks as one.
+    for (const sel of ['#invite', '#code', '#join', '#seat']) expect(ux.forms.find((f) => f.sel === sel)!.invalidUnexplained, sel).toEqual([]);
+    expect(ids('labels-errors-390')).toContain('error-link');
+  });
+
+  it('REGRESSION: three forms with the same class and radio name are three questions; unnamed radios are one per fieldset', () => {
+    expect(ux.choices.filter((c) => c.kind === 'radio').map((c) => [c.label, c.count])).toEqual([['Morning', 3], ['Afternoon', 3], ['Evening', 3], ['Size', 3]]);
+    expect(ids('labels-errors-390')).not.toContain('choice-count');
+  });
+});
+
+it('REGRESSION: a capture without UX measurements is refused, not dropped from the result', () => {
+  const { ux: _ux, ...old } = { ...m('login-390'), probeVersion: '1' };
+  expect(() => auditRenderedUx({ measurements: [old as CraftMeasurement, m('docs-1440')] })).toThrow(/390px/);
+});
+
 const repo = CatalogRepository.load();
 const example = JSON.parse(readFileSync(new URL('../skills/web-stylebook-design/references/example-result.json', import.meta.url), 'utf8')) as Omit<ImprovementResultInput, 'expectedPlanHash'>;
 const plan = planDesignImprovement(example.plan, repo);
@@ -146,6 +191,15 @@ describe('validate_design_improvement_result findings rules', () => {
     }] as Sub['checks'];
     const codes = validate(sub).issues.map((i) => i.code);
     expect(codes).toContain('FINDING_RECHECK_MISSING');
+  });
+
+  it('REGRESSION: a passing build is not a re-check of a finding', () => {
+    const sub = patchFinding({ recheckIds: ['build'] });
+    sub.checks = [...sub.checks, {
+      id: 'build', targetId: 'contact-mobile', kind: 'build', verdict: 'pass', method: 'static',
+      summary: 'The build passed.', captureIds: ['contact-mobile-after'], evidenceRefs: ['/build.log'],
+    }] as Sub['checks'];
+    expect(validate(sub).issues.map((i) => i.code)).toContain('FINDING_RECHECK_MISSING');
   });
 
   it('a P1 finding deferred with a concrete blocker still keeps the run needs-work (design), though the next action says reporting the blocker is enough', () => {

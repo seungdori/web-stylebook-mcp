@@ -3,7 +3,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { createWebStylebookServer } from '../src/server.js';
 import { CatalogRepository } from '../src/catalog/repository.js';
-import { structureGuide } from '../src/structure/guidance.js';
+import { styleGuide } from '../src/structure/guidance.js';
 import { composeDesignTokens, TokenError, type ComposeDesignTokensInput } from '../src/tokens/compile.js';
 import { DESIGN_MD_SECTIONS } from '../src/tokens/design-md.js';
 import { LANGS } from '../src/types.js';
@@ -88,7 +88,7 @@ function expectSpecShape(content: string, sections: readonly string[]) {
 const GOLDENS: Array<[string, Omit<ComposeDesignTokensInput, 'format'>]> = [
   ['editorial-silence.legacy.en', { primaryStyleId: 'editorial-silence', designMd: { productType: 'content-editorial' } }],
   ['brutalist-grid.interleaved.ko', { primaryStyleId: 'brutalist-grid', contract, locale: 'ko', designMd: { tokenPlacement: 'interleaved', productType: 'developer-tool' } }],
-  // mono-type is the only style with two authored modes since web-stylebook a8515dd.
+  // mono-type is the only style with two modes on the website since web-stylebook a8515dd.
   ['mono-type.both.ja', { primaryStyleId: 'mono-type', contract, colorMode: 'both', locale: 'ja' }],
   ['fusion-editorial-terminal.dark.en', { primaryStyleId: 'fusion-editorial-terminal', contract, colorMode: 'dark', designMd: { productType: 'portfolio' } }],
   ['quiet-utility+brutalist-grid.legacy.en', { primaryStyleId: 'quiet-utility', secondaryStyleId: 'brutalist-grid', designMd: { productType: 'operational-saas' } }],
@@ -191,27 +191,27 @@ describe('DESIGN.md format', () => {
 
   it('honors includeProse, includeDoDont, includeStructure, and productType', () => {
     const bare = designMd({ primaryStyleId: 'editorial-silence', designMd: { includeProse: false } });
-    expect(bare.sections).toEqual(['Layout', "Do's and Don'ts"]);
-    expect(bare.omitted.map((entry) => entry.section)).toEqual(['Overview', 'Colors', 'Typography', 'Elevation & Depth', 'Shapes', 'Components']);
+    expect(bare.sections).toEqual(['Overview', "Do's and Don'ts"]);
+    expect(bare.omitted.map((entry) => entry.section)).toEqual(['Colors', 'Typography', 'Layout', 'Elevation & Depth', 'Shapes', 'Components']);
     expectSpecShape(bare.content, bare.sections);
 
     const noRules = designMd({ primaryStyleId: 'editorial-silence', designMd: { includeDoDont: false } });
     expect(noRules.omitted).toContainEqual({ section: "Do's and Don'ts", reason: 'includeDoDont is false.' });
 
     const noStructure = designMd({ primaryStyleId: 'editorial-silence', designMd: { includeStructure: false, productType: 'commerce' } });
-    expect(noStructure.content).not.toContain('### Page structure');
+    expect(noStructure.content).not.toContain('### Look');
     expect(noStructure.content).not.toContain('Must-haves');
 
     const commerce = designMd({ primaryStyleId: 'editorial-silence', designMd: { productType: 'commerce' } });
-    expect(commerce.content).toContain('### Page structure');
+    expect(commerce.content).toContain('### Look');
     for (const name of ['Price', 'Variant choice', 'Add to cart']) expect(commerce.content).toContain(`**${name}**`);
     expect(designMd({ primaryStyleId: 'editorial-silence', designMd: { productType: 'other' } }).content).toContain('No must-haves are defined for productType "other".');
   });
 
-  it("builds Do's and Don'ts from the style's bans and the global patterns it does not allow", () => {
+  it("builds Do's and Don'ts from the generic page patterns the style does not allow, with no rule about the look", () => {
     const result = designMd({ primaryStyleId: 'brutalist-grid' });
     const rules = result.content.split("## Do's and Don'ts\n\n")[1]!.trim().split('\n');
-    expect(rules.filter((line) => line.startsWith('- Do: ')).map((line) => /style rule ([\w-]+)/.exec(line)?.[1])).toEqual(structureGuide('brutalist-grid').bans.map((ban) => ban.rule));
+    expect(result.content).not.toContain('style rule');
     expect(rules.filter((line) => line.startsWith("- Don't: "))).toHaveLength(9);
   });
 
@@ -264,8 +264,11 @@ describe('DESIGN.md over MCP', () => {
     const res = await client.readResource({ uri: 'webstylebook://design-md/editorial-silence?locale=ko&placement=interleaved' });
     const entry = res.contents[0] as { mimeType: string; text: string };
     expect(entry.mimeType).toBe('text/markdown');
-    expect(entry.text).toBe(designMd({ primaryStyleId: 'editorial-silence', contract, locale: 'ko', designMd: { tokenPlacement: 'interleaved' } }).content);
-    const bad = await client.readResource({ uri: 'webstylebook://design-md/editorial-silence?mode=dark' });
+    const tool = async (args: Record<string, unknown>) => ((await client.callTool({ name: 'compose_design_tokens', arguments: { primaryStyleId: 'editorial-silence', format: 'design-md', contract, ...args } })).structuredContent as { content: string }).content;
+    expect(entry.text).toBe(await tool({ locale: 'ko', designMd: { tokenPlacement: 'interleaved' } }));
+    const dark = await client.readResource({ uri: 'webstylebook://design-md/editorial-silence?mode=dark' });
+    expect((dark.contents[0] as { text: string }).text).toBe(await tool({ colorMode: 'dark' }));
+    const bad = await client.readResource({ uri: 'webstylebook://design-md/editorial-silence?mode=sepia' });
     expect(JSON.parse((bad.contents[0] as { text: string }).text).error.code).toBe('INVALID_INPUT');
     const manifest = JSON.parse(((await client.readResource({ uri: 'webstylebook://manifest' })).contents[0] as { text: string }).text);
     expect(manifest.resourceUriTemplates).toContain('webstylebook://design-md/{id}');

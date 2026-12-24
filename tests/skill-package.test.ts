@@ -20,8 +20,8 @@ function frontmatter(md: string): Record<string, string> {
 }
 
 const BLOCKS = ['skills/CLAUDE.md', 'skills/AGENTS.md'] as const;
-/** The new-page order every client surface gives: entry tool, tokens if needed, the build, the audits, validation. */
-const FLOW = ['start_ui_design', 'compose_design_tokens', 'audit_page_structure', 'audit_copy', 'audit_rendered_craft', 'validate_design_audit_result'];
+/** The new-page order every client surface gives: entry tool, tokens, one copy check. The measured audits wait for a review. */
+const FLOW = ['start_ui_design', 'compose_design_tokens', 'audit_copy'];
 const section = (text: string, from: string, to?: string) => {
   const start = text.indexOf(from);
   expect(start, from).toBeGreaterThanOrEqual(0);

@@ -1,166 +1,87 @@
 import type { CatalogRepository } from '../catalog/repository.js';
 import { LANGS, type CatalogStyle, type LocalizedText } from '../types.js';
 import type { MustHaveDef, ProductMustHaveDef } from './must-haves.js';
+import { contrastRatio } from '../tokens/contrast.js';
 import { contentWords, jaccard, shingles } from './similarity.js';
-import {
-  GLOBAL_PATTERN_IDS, GUIDE_BASES, STRUCTURE_JOBS, STYLE_RULE_IDS,
-  type StyleBanDef, type StructureGuideDef,
-} from './types.js';
+import { GLOBAL_PATTERN_IDS, layoutWords, namedParts, type StyleGuideDef, type StyleLook } from './types.js';
 
-/** Above these overlaps two styles' guidance counts as copy-paste. */
+/** Above these overlaps two styles' looks count as copy-paste. */
 export const DUPLICATE_LIMITS = {
   guidePhrase: 0.12,
   guideVocabulary: 0.6,
   fieldPhrase: 0.3,
-  // Type-scale prose shares its technical words (rem, tracking, uppercase, tabular), so only a near-copy passes this.
+  // Short fields share their technical words (rem, tracking, uppercase, tabular), so only a near-copy passes this.
   fieldVocabulary: 0.8,
-  movePhrase: 0.3,
 } as const;
 
-const MOVE_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+/** start_ui_design sends the look twice, as text and as data, within its 16 KiB budget. */
+export const LOOK_MAX_CHARS = 2400;
 
-export function guideText(guide: StructureGuideDef): string {
-  return [
-    guide.hero, guide.grid, ...guide.sectionOrder, guide.density, guide.typeScale,
-    ...guide.moves.map((move) => `${move.name}. ${move.build} ${move.purpose}`),
-  ].join(' ');
+const LOOK_LINES = ['essence', 'color', 'type', 'surface', 'shape', 'space', 'motion', 'imagery'] as const;
+
+/** Every string of the look, one entry per line of guidance. */
+export function lookText(look: StyleLook): string[] {
+  return [...LOOK_LINES.map((key) => look[key]), ...look.techniques];
+}
+
+/** Every string of the guide that reaches a caller. */
+function servedText(guide: StyleGuideDef): string {
+  return [...lookText(guide.look), ...Object.values(guide.allow ?? {}), ...guide.moods.map(({ name, feel, scenes }) => `${name}. ${feel} ${scenes.join(' ')}`)].join(' ');
+}
+
+/** The placement words in the text a caller gets. */
+export function placementWords(guide: StyleGuideDef): string[] {
+  return layoutWords(servedText(guide));
+}
+
+/** The example's parts that the guide still names. */
+export function carriedParts(guide: StyleGuideDef): string[] {
+  return namedParts(guide.example.parts, servedText(guide));
+}
+
+function lookErrors(look: StyleLook): string[] {
+  const errors: string[] = [];
+  for (const key of LOOK_LINES) if ((look[key] ?? '').trim().length < 20) errors.push(`look.${key} is missing or too thin`);
+  if (look.techniques.length < 3 || look.techniques.length > 5) errors.push('the look needs 3-5 techniques');
+  if (look.techniques.some((line) => line.trim().length < 30 || !/\d/.test(line))) errors.push('a technique needs values to build from');
+  const size = lookText(look).join(' ').length;
+  if (size > LOOK_MAX_CHARS) errors.push(`the look has ${size} characters; the limit is ${LOOK_MAX_CHARS}`);
+  return errors;
+}
+
+function moodErrors({ moods, variables = {} }: StyleGuideDef): string[] {
+  const errors: string[] = [];
+  if (moods.length < 5) errors.push('a style needs at least 5 moods, so that pages in it can feel different');
+  for (const key of ['id', 'name'] as const) if (new Set(moods.map((mood) => mood[key].toLowerCase())).size !== moods.length) errors.push(`two moods share a ${key}`);
+  for (const { id, feel, scenes, colors, vars = {} } of moods) {
+    if (feel.trim().length < 60) errors.push(`mood '${id}' does not say how it feels`);
+    if (scenes.length !== 2 || scenes.some((scene) => scene.trim().length < 60)) errors.push(`mood '${id}' needs two scenes that can be seen`);
+    if (contrastRatio(colors.words, colors.ground)! < 7) errors.push(`mood '${id}': the words are hard to read on the ground`);
+    if (colors.mark && contrastRatio(colors.mark, colors.ground)! < 4.5) errors.push(`mood '${id}': the mark is hard to see on the ground`);
+    if (Object.keys(vars).sort().join() !== Object.keys(variables).sort().join()) errors.push(`mood '${id}' does not give the style's CSS variables`);
+  }
+  return errors;
 }
 
 function nameTokens(style: CatalogStyle | undefined, id: string): string[] {
   return [...id.split('-'), ...(style?.name.en.toLowerCase().match(/[a-z0-9]+/g) ?? [])];
 }
 
-function inRange(value: unknown, min: number, max: number): boolean {
-  return typeof value === 'number' && Number.isFinite(value) && value >= min && value <= max;
-}
-
-function paramErrors(ban: StyleBanDef): string[] {
-  const p = ban.params as unknown as Record<string, unknown>;
-  const errors: string[] = [];
-  const need = (ok: boolean, message: string) => { if (!ok) errors.push(message); };
-  switch (ban.rule) {
-    case 'corner-radius':
-      need((p.max === undefined) !== (p.min === undefined), 'needs exactly one of max or min');
-      need(p.max === undefined || inRange(p.max, 0, 64), 'max must be 0-64');
-      need(p.min === undefined || inRange(p.min, 1, 64), 'min must be 1-64');
-      need(p.allowCircles === undefined || (typeof p.allowCircles === 'boolean' && p.max !== undefined), 'allowCircles is a boolean that only applies with max');
-      break;
-    case 'shadow-blur': need(inRange(p.maxBlurPx, 0, 64), 'maxBlurPx must be 0-64'); break;
-    case 'hard-shadow': need(inRange(p.minOffsetPx, 1, 32), 'minOffsetPx must be 1-32'); break;
-    case 'shadow-layers': need(inRange(p.maxLayers, 1, 6), 'maxLayers must be 1-6'); break;
-    case 'gradient-fill': need(['any', 'cards', 'text'].includes(String(p.scope)), 'scope must be any, cards or text'); break;
-    case 'backdrop-blur': need(inRange(p.maxBlurPx, 0, 64), 'maxBlurPx must be 0-64'); break;
-    case 'glow':
-      need(inRange(p.maxElements, 0, 20), 'maxElements must be 0-20');
-      need(p.target === 'any' || p.target === 'text', 'target must be any or text');
-      break;
-    case 'centered-copy': need(inRange(p.minWords, 4, 60), 'minWords must be 4-60'); break;
-    case 'unguarded-motion': need(typeof p.includeFinite === 'boolean', 'includeFinite must be boolean'); break;
-    case 'eased-motion': need(inRange(p.maxDurationMs, 0, 1000), 'maxDurationMs must be 0-1000'); break;
-    case 'accent-hues':
-      need((p.max === undefined) !== (p.min === undefined), 'needs exactly one of max or min');
-      need(p.max === undefined || inRange(p.max, 0, 6), 'max must be 0-6');
-      need(p.min === undefined || inRange(p.min, 1, 6), 'min must be 1-6');
-      need(inRange(p.minSaturation, 0.2, 1), 'minSaturation must be 0.2-1');
-      break;
-    case 'canvas': need(['pure-white', 'light', 'dark', 'tinted'].includes(String(p.forbid)), 'forbid is not a known canvas tone'); break;
-    case 'text-on-effect':
-      need(p.surface === 'gradient' || p.surface === 'glass', 'surface must be gradient or glass');
-      need(inRange(p.minWords, 4, 80), 'minWords must be 4-80');
-      break;
-    case 'nested-surfaces': need(p.kind === 'card' || p.kind === 'glass', 'kind must be card or glass'); break;
-    case 'icon-tiles': need(inRange(p.maxTiles, 0, 12), 'maxTiles must be 0-12'); break;
-    case 'faint-borders': need(inRange(p.minAlpha, 0.05, 1), 'minAlpha must be 0.05-1'); break;
-    case 'typeface': {
-      const forbid = (p.forbid as unknown[] | undefined) ?? [];
-      const families = (p.forbidFamilies as unknown[] | undefined) ?? [];
-      need(p.role === 'display' || p.role === 'body', 'role must be display or body');
-      need(p.require !== undefined || forbid.length + families.length > 0, 'needs require, forbid or forbidFamilies');
-      need(forbid.every((kind) => ['monospace', 'serif', 'sans'].includes(String(kind))), 'forbid has an unknown face class');
-      need(p.require === undefined || ['monospace', 'serif', 'sans'].includes(String(p.require)), 'require has an unknown face class');
-      break;
-    }
-    case 'imagery': {
-      const forbid = (p.forbid as unknown[] | undefined) ?? [];
-      need(forbid.length > 0 && forbid.every((kind) => ['illustration', 'photo', 'emoji'].includes(String(kind))), 'forbid must list illustration, photo or emoji');
-      break;
-    }
-    case 'crowded-grid': need(inRange(p.maxColumns, 1, 12), 'maxColumns must be 1-12'); break;
-  }
-  return errors;
-}
-
-function pathValue(root: unknown, path: string): unknown {
-  let node = root;
-  for (const key of path.split('.')) {
-    if (!node || typeof node !== 'object') return undefined;
-    node = (node as Record<string, unknown>)[key];
-  }
-  return node;
-}
-
-function sourceError(ban: StyleBanDef, style: CatalogStyle): string | null {
-  const source = ban.source;
-  if (source.kind === 'constraint') {
-    return style.constraints.includes(source.text) ? null : `cites constraint "${source.text}", which the catalog entry does not have`;
-  }
-  if (source.kind === 'visual-contract') {
-    const actual = pathValue(style.visualContract, source.path);
-    return actual === source.value ? null : `cites visualContract.${source.path} = ${JSON.stringify(source.value)}, but the catalog has ${JSON.stringify(actual)}`;
-  }
-  return source.note.trim().length >= 12 ? null : 'specimen source needs a note';
-}
-
-/** Problems in authored structure guidance; an empty list means every catalog style is covered and grounded. */
-export function validateStructureGuides(guides: readonly StructureGuideDef[], repo: CatalogRepository, requireAll = true): string[] {
+/** Problems in the authored looks; an empty list means every catalog style is covered and grounded. */
+export function validateStyleGuides(guides: readonly StyleGuideDef[], repo: CatalogRepository, requireAll = true): string[] {
   const errors: string[] = [];
   const seenStyles = new Set<string>();
-  const moveIds = new Map<string, string>();
-  const moveNames = new Map<string, string>();
   for (const guide of guides) {
-    const at = `structure ${guide.styleId}`;
+    const at = `style ${guide.styleId}`;
     const style = repo.getStyle(guide.styleId);
     if (!style) errors.push(`${at}: unknown catalog style`);
     if (seenStyles.has(guide.styleId)) errors.push(`${at}: duplicate guide`);
     seenStyles.add(guide.styleId);
-    for (const [field, value] of [['hero', guide.hero], ['grid', guide.grid], ['density', guide.density], ['typeScale', guide.typeScale]] as const) {
-      if (value.trim().length < 40) errors.push(`${at}: ${field} is missing or too thin`);
-    }
-    if (guide.sectionOrder.length < 3 || guide.sectionOrder.length > 7) errors.push(`${at}: sectionOrder needs 3-7 steps`);
-    if (guide.sectionOrder.some((step) => step.trim().length < 12)) errors.push(`${at}: a sectionOrder step is too thin`);
-    if (!GUIDE_BASES.includes(guide.basis)) errors.push(`${at}: unknown basis ${guide.basis}`);
-    if (guide.departure !== undefined && (guide.basis !== 'authored' || guide.departure.trim().length < 40)) {
-      errors.push(`${at}: a departure note needs an authored basis and a reason`);
-    }
-    if (guide.moves.length < 2 || guide.moves.length > 3) errors.push(`${at}: needs 2-3 signature moves`);
-    for (const move of guide.moves) {
-      if (!MOVE_ID.test(move.id)) errors.push(`${at}: move id '${move.id}' is not kebab-case`);
-      const owner = moveIds.get(move.id);
-      if (owner) errors.push(`${at}: move id '${move.id}' is also used by ${owner}`);
-      moveIds.set(move.id, guide.styleId);
-      const name = move.name.trim().toLowerCase();
-      const nameOwner = moveNames.get(name);
-      if (nameOwner) errors.push(`${at}: move name '${move.name}' is also used by ${nameOwner}`);
-      moveNames.set(name, guide.styleId);
-      if (move.name.trim().length < 4 || move.build.trim().length < 60 || move.purpose.trim().length < 25) {
-        errors.push(`${at}: move '${move.id}' needs a name, a buildable description and a purpose`);
-      }
-      if (!move.jobs.length || move.jobs.some((job) => !STRUCTURE_JOBS.includes(job))) errors.push(`${at}: move '${move.id}' has no valid jobs`);
-      if (!GUIDE_BASES.includes(move.basis)) errors.push(`${at}: move '${move.id}' has unknown basis`);
-    }
-    if (!guide.bans.length || guide.bans.length > 4) errors.push(`${at}: needs 1-4 style bans`);
-    const banRules = new Set<string>();
-    for (const ban of guide.bans) {
-      if (!STYLE_RULE_IDS.includes(ban.rule)) { errors.push(`${at}: unknown rule ${ban.rule}`); continue; }
-      if (banRules.has(ban.rule)) errors.push(`${at}: rule ${ban.rule} is banned twice; each rule gets one audit check per style`);
-      banRules.add(ban.rule);
-      for (const message of paramErrors(ban)) errors.push(`${at}: ban ${ban.rule} ${message}`);
-      if (ban.why.trim().length < 20) errors.push(`${at}: ban ${ban.rule} needs a why`);
-      if (style) {
-        const problem = sourceError(ban, style);
-        if (problem) errors.push(`${at}: ban ${ban.rule} ${problem}`);
-      }
-    }
+    if (guide.example.subject.trim().length < 12 || guide.example.parts.length < 4) errors.push(`${at}: the example needs its subject and at least 4 parts`);
+    for (const part of carriedParts(guide)) errors.push(`${at}: the guide names '${part}', which belongs to the website's own page`);
+    const placement = placementWords(guide);
+    if (placement.length) errors.push(`${at}: the guide places things on a page (${placement.join(', ')}); a style says how things appear, not where they go`);
+    for (const message of [...lookErrors(guide.look), ...moodErrors(guide)]) errors.push(`${at}: ${message}`);
     for (const [pattern, reason] of Object.entries(guide.allow ?? {})) {
       if (!(GLOBAL_PATTERN_IDS as readonly string[]).includes(pattern)) errors.push(`${at}: allow names unknown pattern ${pattern}`);
       if (!reason || reason.trim().length < 20) errors.push(`${at}: allow ${pattern} needs a reason`);
@@ -168,10 +89,10 @@ export function validateStructureGuides(guides: readonly StructureGuideDef[], re
   }
   if (requireAll) {
     for (const style of repo.allStyles()) {
-      if (!seenStyles.has(style.id)) errors.push(`structure ${style.id}: catalog style has no structure guide`);
+      if (!seenStyles.has(style.id)) errors.push(`style ${style.id}: catalog style has no look`);
     }
   }
-  errors.push(...duplicateGuidance(guides, repo));
+  errors.push(...duplicateLooks(guides, repo));
   return errors;
 }
 
@@ -186,8 +107,7 @@ interface Prepared {
 interface GuideWords {
   names: string[];
   all: Prepared;
-  fields: Record<'hero' | 'grid' | 'density' | 'typeScale' | 'sectionOrder', Prepared>;
-  moves: Array<{ id: string; text: Prepared }>;
+  fields: Record<(typeof LOOK_LINES)[number] | 'techniques', Prepared>;
 }
 
 function prepare(text: string, names: ReadonlySet<string>): Prepared {
@@ -197,20 +117,15 @@ function prepare(text: string, names: ReadonlySet<string>): Prepared {
   return { words, wordSet: new Set(words), trigrams: shingles(words, 3), counts };
 }
 
-function wordsOf(guide: StructureGuideDef, repo: CatalogRepository): GuideWords {
+function wordsOf(guide: StyleGuideDef, repo: CatalogRepository): GuideWords {
+  const { look } = guide;
   const names = nameTokens(repo.getStyle(guide.styleId), guide.styleId);
   const own = new Set(names);
+  const lines = Object.fromEntries(LOOK_LINES.map((key) => [key, prepare(look[key], own)])) as Record<(typeof LOOK_LINES)[number], Prepared>;
   return {
     names,
-    all: prepare(guideText(guide), own),
-    fields: {
-      hero: prepare(guide.hero, own),
-      grid: prepare(guide.grid, own),
-      density: prepare(guide.density, own),
-      typeScale: prepare(guide.typeScale, own),
-      sectionOrder: prepare(guide.sectionOrder.join(' '), own),
-    },
-    moves: guide.moves.map((move) => ({ id: move.id, text: prepare(`${move.name} ${move.build}`, own) })),
+    all: prepare(lookText(look).join(' '), own),
+    fields: { ...lines, techniques: prepare(look.techniques.join(' '), own) },
   };
 }
 
@@ -232,8 +147,8 @@ function cosineWithout(a: Prepared, b: Prepared, ignore: ReadonlySet<string>): n
   return na && nb ? dot / Math.sqrt(na * nb) : 0;
 }
 
-/** Pairs of styles whose guidance, or any single field or move, is near-identical. */
-export function duplicateGuidance(guides: readonly StructureGuideDef[], repo: CatalogRepository): string[] {
+/** Pairs of styles whose look, or any single line of it, is near-identical. */
+export function duplicateLooks(guides: readonly StyleGuideDef[], repo: CatalogRepository): string[] {
   const errors: string[] = [];
   const words = guides.map((guide) => wordsOf(guide, repo));
   const overlap = (x: Prepared, y: Prepared, xNames: readonly string[], yNames: readonly string[]) =>
@@ -245,20 +160,14 @@ export function duplicateGuidance(guides: readonly StructureGuideDef[], repo: Ca
       const pair = `${guides[i]!.styleId} / ${guides[j]!.styleId}`;
       const whole = overlap(a.all, b.all, a.names, b.names);
       const vocabulary = cosineWithout(a.all, b.all, new Set([...a.names, ...b.names]));
-      if (whole > DUPLICATE_LIMITS.guidePhrase) errors.push(`structure ${pair}: guidance shares ${whole.toFixed(2)} of its phrasing`);
-      if (vocabulary > DUPLICATE_LIMITS.guideVocabulary) errors.push(`structure ${pair}: guidance vocabulary overlaps ${vocabulary.toFixed(2)}`);
+      if (whole > DUPLICATE_LIMITS.guidePhrase) errors.push(`style ${pair}: the look shares ${whole.toFixed(2)} of its phrasing`);
+      if (vocabulary > DUPLICATE_LIMITS.guideVocabulary) errors.push(`style ${pair}: the look's vocabulary overlaps ${vocabulary.toFixed(2)}`);
       const names = new Set([...a.names, ...b.names]);
-      for (const field of ['hero', 'grid', 'density', 'typeScale', 'sectionOrder'] as const) {
+      for (const field of Object.keys(a.fields) as Array<keyof GuideWords['fields']>) {
         const shared = overlap(a.fields[field], b.fields[field], a.names, b.names);
-        if (shared > DUPLICATE_LIMITS.fieldPhrase) errors.push(`structure ${pair}: ${field} shares ${shared.toFixed(2)} of its phrasing`);
+        if (shared > DUPLICATE_LIMITS.fieldPhrase) errors.push(`style ${pair}: ${field} shares ${shared.toFixed(2)} of its phrasing`);
         const reused = cosineWithout(a.fields[field], b.fields[field], names);
-        if (reused > DUPLICATE_LIMITS.fieldVocabulary) errors.push(`structure ${pair}: ${field} vocabulary overlaps ${reused.toFixed(2)}`);
-      }
-      for (const moveA of a.moves) {
-        for (const moveB of b.moves) {
-          const shared = overlap(moveA.text, moveB.text, a.names, b.names);
-          if (shared > DUPLICATE_LIMITS.movePhrase) errors.push(`structure ${pair}: moves ${moveA.id} and ${moveB.id} share ${shared.toFixed(2)} of their phrasing`);
-        }
+        if (reused > DUPLICATE_LIMITS.fieldVocabulary) errors.push(`style ${pair}: ${field} vocabulary overlaps ${reused.toFixed(2)}`);
       }
     }
   }

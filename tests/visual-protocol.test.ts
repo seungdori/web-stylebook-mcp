@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { createWebStylebookServer } from '../src/server.js';
+import { groundMode } from '../src/structure/guidance.js';
 
 let client: Client;
 let manifest: Record<string, any>;
@@ -30,11 +31,12 @@ function contractIdentity() {
   };
 }
 
+/** The website's own colours, which a call without a mood does not get. */
 async function compose(input: Record<string, unknown> = {}) {
   return client.callTool({
     name: 'compose_design_tokens',
     arguments: {
-      primaryStyleId: 'brutalist-grid', format: 'json', contract: contractIdentity(), ...input,
+      primaryStyleId: 'brutalist-grid', format: 'json', contract: contractIdentity(), mood: 'original', ...input,
     },
   });
 }
@@ -57,8 +59,8 @@ describe('canonical visual contract over MCP', () => {
     expect(manifest.visualContract.contentHash).toMatch(/^sha256:[a-f0-9]{64}$/);
     expect(nativeStyle.visualContract.schema).toBe(manifest.visualContract.contractSchema);
     expect(nativeStyle.visualContract.styleId).toBe('brutalist-grid');
-    expect(nativeStyle.visualContract.colors.text).toBe('#11110f');
-    expect(nativeStyle.visualContract.colors.accent).toBe('#e13217');
+    // The style's moods bring the colours, so the resource shows no single set.
+    expect(nativeStyle.visualContract.colors).toBeUndefined();
     expect(nativeStyle.visualContract.modes).toBeUndefined();
     expect(nativeStyle.visualContract.styles).toBeUndefined();
   });
@@ -67,7 +69,8 @@ describe('canonical visual contract over MCP', () => {
     const result = await compose();
     expect(result.isError).not.toBe(true);
     const data = result.structuredContent as any;
-    expect(data.visualContract).toEqual(nativeStyle.visualContract);
+    expect(data.visualContract).toMatchObject(nativeStyle.visualContract);
+    expect(data.visualContract.colors).toMatchObject({ text: '#11110f', accent: '#e13217' });
     expect(data.contract.contentHash).toBe(manifest.visualContract.contentHash);
     expect(data.colorMode).toBe(nativeStyle.visualContract.mode);
     expect(result.content).toEqual(expect.arrayContaining([
@@ -86,7 +89,7 @@ describe('canonical visual contract over MCP', () => {
     expect(data.visualContract.typography.roles.body.lineHeight).toBe(1.75);
     expect(data.rendered).toContain('#242424');
     expect(data.rendered).toContain('1.75');
-    expect(data.visualContract.colors.accent).toBe(nativeStyle.visualContract.colors.accent);
+    expect(data.visualContract.colors.accent).toBe('#e13217');
   });
 
   it('delivers edited font metadata and accepted repairs in the CSS text companion', async () => {
@@ -138,7 +141,7 @@ describe('canonical visual contract over MCP', () => {
     expect(data.id).toBe('brutalist-grid');
     expect(data.visualContract.contentLocale).toBe('ko');
     const result = await compose({ locale: 'ko' });
-    expect((result.structuredContent as any).visualContract).toEqual(data.visualContract);
+    expect((result.structuredContent as any).visualContract).toMatchObject(data.visualContract);
   });
 
   it.each([
@@ -172,22 +175,24 @@ describe('canonical visual contract over MCP', () => {
     expect(result.isError).toBe(true);
   });
 
-  it('requires contract opt-in when explicit web-editor values are supplied', async () => {
+  it('takes explicit values without a contract', async () => {
     const result = await client.callTool({
       name: 'compose_design_tokens',
       arguments: { primaryStyleId: 'brutalist-grid', format: 'json', overrides: { colors: { text: '#242424' } } },
     });
-    expect(result.isError).toBe(true);
-    expect((result.structuredContent as any).error.code).toBe('INVALID_INPUT');
+    expect(result.isError).not.toBe(true);
+    expect((result.structuredContent as any).visualContract.colors.text).toBe('#242424');
   });
 
   it.each([
     { density: 'compact', overrides: { density: 'comfortable' } },
     { accentOverride: '#000000', overrides: { colors: { accent: '#ffffff' } } },
   ])('rejects conflicting aliases and explicit overrides %j', async (input) => {
-    const result = await compose(input);
-    expect(result.isError).toBe(true);
-    expect((result.structuredContent as any).error.code).toBe('INVALID_INPUT');
+    for (const mood of ['original', undefined]) {
+      const result = await compose({ ...input, mood });
+      expect(result.isError, mood).toBe(true);
+      expect((result.structuredContent as any).error.code).toBe('INVALID_INPUT');
+    }
   });
 
   it('returns a clear resource error for unsupported query values', async () => {
@@ -197,15 +202,17 @@ describe('canonical visual contract over MCP', () => {
     expect(data.error.message).toContain('locale');
   });
 
-  it('keeps the existing invocation available without opting into a contract', async () => {
+  it('gives a call without a contract or a mood a mood of the brightness it asks for', async () => {
     const result = await client.callTool({
       name: 'compose_design_tokens',
       arguments: { primaryStyleId: 'runtime-signal', format: 'css-variables', colorMode: 'dark' },
     });
     expect(result.isError).not.toBe(true);
     expect((result.structuredContent as any).rendered).toContain('--color-canvas');
-    expect((result.structuredContent as any).visualContract).toBeUndefined();
-    expect(fallbackText(result)).not.toContain('Visual contract companion (JSON)');
-    expect(fallbackText(result)).not.toContain('Visual contract metadata (JSON)');
+    const canvas = /--color-canvas: (#[0-9a-f]{6})/.exec((result.structuredContent as any).rendered)![1]!;
+    expect(groundMode(canvas)).toBe('dark');
+    // The full contract comes only when it is asked for; this answer has the values and the fonts to load.
+    expect(result.structuredContent).not.toHaveProperty('visualContract');
+    expect((result.structuredContent as any).fonts.length).toBeGreaterThan(0);
   });
 });

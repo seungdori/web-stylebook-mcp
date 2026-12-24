@@ -1,9 +1,10 @@
+import { groundMode, styleGuideView, styleMoods } from '../structure/guidance.js';
 import type { DesignTokens, DesignTokenColor, Lang } from '../types.js';
 import type { CatalogRepository } from '../catalog/repository.js';
-import { composeContractTokens } from './visual.js';
-import type { ResolvedVisualContract, VisualContract, VisualOverrides, VisualRepair } from '../visual-canonical/types.js';
+import { composeContractTokens, type ServeContract } from './visual.js';
+import { ORIGINAL_MOOD, lookVariables, moodOf, withLookVariables } from './moods.js';
+import type { FontMetadata, ResolvedVisualContract, VisualContract, VisualOverrides, VisualRepair } from '../visual-canonical/types.js';
 import { parseHex, luminanceOf, contrastRatio, checkContrast, compositeOver, normalizeHexColor, type Rgb } from './contrast.js';
-import { hasStructureGuide, structureReference, type StructureReference } from '../structure/guidance.js';
 import { tokenSetToDesignMd, type DesignMd, type DesignMdOptions } from './design-md.js';
 import { serializeVisualJson } from '../visual-canonical/export.js';
 
@@ -18,11 +19,17 @@ export interface ComposeDesignTokensInput {
   density?: 'comfortable' | 'compact';
   colorMode?: 'light' | 'dark' | 'both';
   locale?: Lang;
-  /** Opt in to the full pinned specification. Omission keeps the legacy token shape. */
+  /** Opt in to the full pinned specification. The MCP tool picks a mood when a call names neither. */
   contract?: { schema: string; contentHash?: string; revision?: string };
   overrides?: VisualOverrides;
   acceptedRepairs?: VisualRepair[];
+  /** One of the style's moods, or 'original' for the website's own colors. Resolved by withMood. */
+  mood?: string;
+  /** What withMood resolved: every color of each mode asked for, the call's own among them. */
+  modeColors?: ModeColors;
 }
+
+export type ModeColors = Partial<Record<'light' | 'dark', VisualOverrides['colors']>>;
 
 export interface TokenSetResult {
   primaryStyleId: string;
@@ -36,12 +43,14 @@ export interface TokenSetResult {
   notes: string[];
   contract?: { schema: string; contractSchema: string; catalogVersion: string; contentHash: string; styleCount: number; provenance: { source: string; license: 'MIT' } };
   visualContract?: ResolvedVisualContract | { light: ResolvedVisualContract; dark: ResolvedVisualContract };
+  /** The families the page must load, for a call that did not name a contract. */
+  fonts?: FontMetadata[];
   repairProposals?: VisualRepair[] | { light: VisualRepair[]; dark: VisualRepair[] };
 }
 
 export interface ComposeDesignTokensResult extends TokenSetResult {
-  /** Where the primary style's page structure lives; tokens set the surface but do not compose the page. */
-  structure?: StructureReference;
+  /** How to build the primary style's surfaces, lettering and movement in CSS: what tokens cannot carry. */
+  techniques: string[];
 }
 
 export interface DesignMdTokensResult extends DesignMd {
@@ -50,7 +59,6 @@ export interface DesignMdTokensResult extends DesignMd {
   colorMode: 'light' | 'dark' | 'both';
   warnings: string[];
   notes: string[];
-  structure?: StructureReference;
 }
 
 export class TokenError extends Error {}
@@ -62,7 +70,7 @@ function toHex(rgb: Rgb): string {
 function mix(a: Rgb, b: Rgb, t: number): string {
   return toHex({ r: a.r + (b.r - a.r) * t, g: a.g + (b.g - a.g) * t, b: a.b + (b.b - a.b) * t });
 }
-function blend(a: string, b: string, t: number): string {
+export function blend(a: string, b: string, t: number): string {
   const ra = parseHex(a); const rb = parseHex(b);
   if (!ra || !rb) return a;
   return mix(ra, rb, t);
@@ -286,12 +294,11 @@ function warningsFor(t: DesignTokens, mode: string, accentOverridden: boolean): 
   return { warnings, notes };
 }
 
-export function composeDesignTokens(input: ComposeDesignTokensInput & { format: 'design-md' }, repo: CatalogRepository): DesignMdTokensResult;
-export function composeDesignTokens(input: ComposeDesignTokensInput & { format: TokenFormat }, repo: CatalogRepository): ComposeDesignTokensResult;
-export function composeDesignTokens(input: ComposeDesignTokensInput, repo: CatalogRepository): ComposeDesignTokensResult | DesignMdTokensResult;
-export function composeDesignTokens(input: ComposeDesignTokensInput, repo: CatalogRepository): ComposeDesignTokensResult | DesignMdTokensResult {
+export function composeDesignTokens(input: ComposeDesignTokensInput & { format: 'design-md' }, repo: CatalogRepository, serve?: ServeContract): DesignMdTokensResult;
+export function composeDesignTokens(input: ComposeDesignTokensInput & { format: TokenFormat }, repo: CatalogRepository, serve?: ServeContract): ComposeDesignTokensResult;
+export function composeDesignTokens(input: ComposeDesignTokensInput, repo: CatalogRepository, serve?: ServeContract): ComposeDesignTokensResult | DesignMdTokensResult;
+export function composeDesignTokens(input: ComposeDesignTokensInput, repo: CatalogRepository, serve?: ServeContract): ComposeDesignTokensResult | DesignMdTokensResult {
   if (input.designMd !== undefined && input.format !== 'design-md') throw new TokenError('designMd applies only to format "design-md"');
-  const structure = hasStructureGuide(input.primaryStyleId) ? { structure: structureReference(input.primaryStyleId) } : {};
   if (input.format === 'design-md') {
     const set = composeTokenSet({ ...input, format: 'json' }, repo);
     return {
@@ -301,14 +308,29 @@ export function composeDesignTokens(input: ComposeDesignTokensInput, repo: Catal
       colorMode: set.colorMode,
       warnings: set.warnings,
       notes: set.notes,
-      ...structure,
     };
   }
-  return { ...composeTokenSet({ ...input, format: input.format }, repo), ...structure };
+  const set = composeTokenSet({ ...input, format: input.format }, repo, serve);
+  return { ...set, techniques: styleGuideView(set.primaryStyleId).look.techniques };
 }
 
-function composeTokenSet(input: ComposeDesignTokensInput & { format: TokenFormat }, repo: CatalogRepository): TokenSetResult {
-  if (input.contract !== undefined) return composeContractTokens(input, repo);
+function composeTokenSet(input: ComposeDesignTokensInput & { format: TokenFormat }, repo: CatalogRepository, serve: ServeContract = (contract) => contract): TokenSetResult {
+  if (input.mood === undefined) return tokenSet(input, repo, serve);
+  const mood = moodOf(input);
+  const set = tokenSet(input, repo, mood ? (contract) => withLookVariables(serve(contract)) : serve);
+  const variables = lookVariables(input).map(([name, value]) => `${name}: ${value}`);
+  const native = mood && groundMode(input.overrides?.colors?.canvas ?? mood.colors.ground);
+  const traded = (['light', 'dark'] as const).find((mode) => mode !== native && input.modeColors?.[mode]);
+  const others = [...styleMoods(input.primaryStyleId).map(({ id }) => id), ORIGINAL_MOOD].filter((id) => id !== input.mood);
+  return { ...set, notes: [
+    ...set.notes,
+    `Colors: mood ${input.mood}, with any you gave on top. ${traded ? `The ${traded} set trades its ground and words. ` : ''}Change them freely; other moods: ${others.join(', ')}.`,
+    ...(variables.length ? [`The look also uses these CSS variables; define them on the page: ${variables.join('; ')}.`] : []),
+  ] };
+}
+
+function tokenSet(input: ComposeDesignTokensInput & { format: TokenFormat }, repo: CatalogRepository, serve?: ServeContract): TokenSetResult {
+  if (input.contract !== undefined) return composeContractTokens(input, repo, serve);
   if (input.overrides !== undefined || input.acceptedRepairs !== undefined) throw new TokenError('overrides and acceptedRepairs require contract.schema = webstylebook.visual.v1');
   const style = repo.getStyle(input.primaryStyleId);
   if (!style) throw new TokenError(`unknown style '${input.primaryStyleId}'`);
@@ -374,9 +396,9 @@ function composeTokenSet(input: ComposeDesignTokensInput & { format: TokenFormat
     const fontsNoSans = fontStack.replace(/sans-serif/g, ' ');
     const hasSerif = /\bserif\b|fraunces|georgia|sectra|tiempos|source serif|playfair|lora/.test(fontsNoSans);
     if (wantsSerif && !hasSerif) {
-      allNotes.add(`Typography: ${style.id}'s intended type ("${style.typography}") suggests a serif face, but these are sans family-defaults — override display/body font to match the style.`);
+      allNotes.add(`Typography: ${style.id} is set in a serif face, but these are sans family defaults. Pass contract to get the style's own faces, or override display and body.`);
     } else {
-      allNotes.add(`Typography fonts are ${style.styleFamilyId ?? 'default'}-family starting points, not derived from the style's own typography ("${style.typography}") — reconcile if needed.`);
+      allNotes.add(`Typography fonts are ${style.styleFamilyId ?? 'default'}-family starting points, not the style's own faces. Pass contract to get those.`);
     }
   }
 

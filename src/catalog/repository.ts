@@ -11,7 +11,7 @@ import { VisualContractRepository, type VisualContractSelection } from './visual
 import { GENERATED_DIR, readGenerated } from './generated.js';
 
 export interface StyleSummary {
-  id: string; kind: 'style' | 'fusion'; name: string; summary: string;
+  id: string; kind: 'style' | 'fusion'; name: string;
   tags: string[]; bestFor: string[]; notIdealFor: string[]; resourceUri: string;
 }
 export interface MotionSummary {
@@ -171,7 +171,7 @@ export class CatalogRepository {
 
   listStyles(locale: Lang = 'en'): StyleSummary[] {
     return this.data.styles.map((s) => ({
-      id: s.id, kind: s.kind, name: text(s.name, locale), summary: text(s.summary, locale),
+      id: s.id, kind: s.kind, name: text(s.name, locale),
       tags: s.tags, bestFor: s.bestFor, notIdealFor: s.notIdealFor,
       resourceUri: `webstylebook://styles/${s.id}`,
     }));

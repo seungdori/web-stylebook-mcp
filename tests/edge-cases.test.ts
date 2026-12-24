@@ -354,34 +354,34 @@ describe('round 6 — compare safety axes + token typography', () => {
   it('token output notes a serif/sans typography mismatch only when real (r6)', () => {
     // A sans-led contract whose prose asks for a serif gets family defaults, so the note must fire.
     const miss = composeDesignTokens({ primaryStyleId: 'swiss-poster', format: 'json' }, repoWithSerifProse());
-    expect(miss.notes.some((n) => n.includes('suggests a serif'))).toBe(true);
+    expect(miss.notes.some((n) => n.includes('is set in a serif face'))).toBe(true);
     expect(miss.notes.some((n) => n.toLowerCase().includes('typography'))).toBe(true);
     // midnight-noir leads with a serif display, so the default output uses its authored faces instead of a note.
     const serif = composeDesignTokens({ primaryStyleId: 'midnight-noir', format: 'json' }, repo);
     expect(tokenFileText(serif)).toContain('Bodoni Moda');
-    expect(serif.notes.some((n) => n.includes('suggests a serif'))).toBe(false);
+    expect(serif.notes.some((n) => n.includes('is set in a serif face'))).toBe(false);
     expect(serif.notes.some((n) => n.includes('authored faces'))).toBe(true);
     // fusion-holo-glass names a serif first ("Instrument Serif", Inter, sans-serif): the stack ends in sans, the face is a serif.
     const named = composeDesignTokens({ primaryStyleId: 'fusion-holo-glass', format: 'json' }, repo);
     expect(tokenFileText(named)).toContain('Instrument Serif');
-    expect(named.notes.some((n) => n.includes('suggests a serif'))).toBe(false);
+    expect(named.notes.some((n) => n.includes('is set in a serif face'))).toBe(false);
     // risograph-print is monospace-led, so the default output uses the authored faces.
     const authored = composeDesignTokens({ primaryStyleId: 'risograph-print', format: 'json' }, repo);
     expect(tokenFileText(authored)).toContain('Shrikhand');
-    expect(authored.notes.some((n) => n.includes('suggests a serif'))).toBe(false);
+    expect(authored.notes.some((n) => n.includes('is set in a serif face'))).toBe(false);
     expect(authored.notes.some((n) => n.includes('authored faces'))).toBe(true);
     // fusion-grain-mono: authored mono faces, no family-serif mismatch note
     const ok = composeDesignTokens({ primaryStyleId: 'fusion-grain-mono', format: 'json' }, repo);
-    expect(ok.notes.some((n) => n.includes('suggests a serif'))).toBe(false);
+    expect(ok.notes.some((n) => n.includes('is set in a serif face'))).toBe(false);
   });
 
   it('serif-note polarity is correct, incl. negated typography (r7 regression)', () => {
-    const fires = (id: string) => composeDesignTokens({ primaryStyleId: id, format: 'json' }, repo).notes.some((n) => n.includes('suggests a serif'));
+    const fires = (id: string) => composeDesignTokens({ primaryStyleId: id, format: 'json' }, repo).notes.some((n) => n.includes('is set in a serif face'));
     // negated serif mentions with an intervening adjective must NOT fire the serif note
     expect(fires('fusion-soft-inflate')).toBe(false); // "No classical serif..."
     expect(fires('fusion-quiet-manifesto')).toBe(false); // "...no serif anywhere"
     // genuine sans-family-wants-serif must fire
-    expect(composeDesignTokens({ primaryStyleId: 'swiss-poster', format: 'json' }, repoWithSerifProse()).notes.some((n) => n.includes('suggests a serif'))).toBe(true);
+    expect(composeDesignTokens({ primaryStyleId: 'swiss-poster', format: 'json' }, repoWithSerifProse()).notes.some((n) => n.includes('is set in a serif face'))).toBe(true);
     // NO style whose typography NEGATES serif may fire the serif note (global guard)
     for (const s of repo.allStyles()) {
       const typo = s.typography.toLowerCase();

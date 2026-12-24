@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { UX_PERSONAL_FIELDS } from './types.js';
 
 /** Input bounds for measurement.ux: the probe's own caps with headroom, so a hand-edited one cannot grow without limit. */
 const num = z.number().finite();
@@ -18,7 +19,7 @@ export const zUxMeasurement = z.object({
     unlabeled: z.array(z.object({ sel, type: z.string().max(40) })).max(8),
     placeholderOnly: z.array(z.object({ sel, placeholder: label })).max(8),
     typeMismatch: z.array(z.object({ sel, expected: z.enum(['email', 'tel', 'url']) })).max(8),
-    noAutocomplete: z.array(z.object({ sel, field: z.enum(['name', 'email', 'tel', 'address', 'postal']) })).max(8),
+    noAutocomplete: z.array(z.object({ sel, field: z.enum(UX_PERSONAL_FIELDS) })).max(8),
     invalidUnexplained: z.array(sel).max(8),
   })).max(10),
   errors: z.array(z.object({ sel, text: label })).max(10),

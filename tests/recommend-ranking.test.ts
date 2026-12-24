@@ -141,7 +141,7 @@ describe('ties are reported, never broken silently', () => {
     expect(r.candidates[0]!.score).toBe(r.candidates[1]!.score);
     expect(r.ranking).toMatchObject({ winner: 'quiet-utility', runnerUp: 'quiet-utility-twin', gap: 0, tied: true, reasonCodes: ['TIED'] });
     expect(r.ranking!.explanation).toMatch(/tie at/);
-    expect(r.ranking!.explanation).toMatch(/not a preference; they are listed by unrounded score, then style id/);
+    expect(r.ranking!.explanation).toMatch(/not a preference; they are listed by unrounded score, then the one that commits less/);
     expect(r.guidance).toMatch(/tied at the top/);
   });
 

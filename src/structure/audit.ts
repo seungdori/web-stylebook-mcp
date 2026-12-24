@@ -7,19 +7,16 @@ import { structureCheckId, structureChecks, type StructureCheckDef, type Structu
 import { detectGlobalPatterns, sectionOf, type DetectionStatus, type Observation } from './detect.js';
 import { selectorPath } from './dom/html.js';
 import { buildPage, type PageModel } from './dom/page.js';
-import { parseColor, type Rgba } from './dom/values.js';
-import { structureGuide, structureRulesetHash, styleBanId } from './guidance.js';
-import { GLOBAL_PATTERNS, styleRuleText } from './patterns.js';
-import { detectStyleBan, type RuleContext } from './rules.js';
+import { structureRulesetHash, styleGuide } from './guidance.js';
+import { GLOBAL_PATTERNS } from './patterns.js';
 import { detectMustHaves, type MustHaveDetection, type MustHaveStatus } from './must-have-detect.js';
 import {
   ZONE_CRITERIA, ZONE_TEXT, mustHaveCheckId, mustHaveDef, mustHaveExemptions, mustHavePatternId, productMustHaveDef,
   type MustHaveCondition, type MustHaveConditionId, type MustHaveId, type MustHaveZone,
 } from './must-haves.js';
-import type { GlobalPatternDef, StructureJob, StyleBanDef } from './types.js';
 import { assetReports, assetText, type AssetCheckReport } from './assets.js';
 
-export const STRUCTURE_AUDIT_SCHEMA = 'webstylebook.structure-audit.v1';
+export const STRUCTURE_AUDIT_SCHEMA = 'webstylebook.structure-audit.v2';
 export const PAGE_LIMITS = {
   htmlChars: 1_500_000,
   cssChars: 1_500_000,
@@ -35,7 +32,6 @@ export const STRUCTURE_AUDIT_BUDGET_BYTES = 48 * 1024;
 const VIEWPORT_HEIGHT = 900;
 // validate_design_audit_result accepts ids up to 160 characters.
 const EVIDENCE_ID_MAX = 160;
-const STATUS_COLOR_KEYS = ['positive', 'caution', 'critical', 'info'] as const;
 
 export interface AuditPageStructureInput {
   html: string;
@@ -59,13 +55,10 @@ export class StructureAuditError extends Error {
 
 export type StructureCheckStatus = 'found' | 'absent' | 'not-applicable' | 'not-verified' | 'allowed-by-style';
 
-/** A move a finding points to; its purpose and build steps are in StructureAuditResult.replacements.moves, once per move. */
-export interface ReplacementMove { id: string; name: string }
-
 export interface StructureFinding {
   patternId: string;
   checkId: string;
-  scope: 'global' | 'style' | 'must-have';
+  scope: 'global' | 'must-have';
   /** What the finding can claim; a shape observation is not a task defect until a task judgment confirms it. */
   claim: StructureClaim;
   name: string;
@@ -76,19 +69,15 @@ export interface StructureFinding {
   criteria: string[];
   observed: Observation;
   why: string;
-  replaceWith: {
-    instruction: string;
-    moves: ReplacementMove[];
-    /** The part of the archetype that takes the pattern's place, given once in StructureAuditResult.replacements. */
-    archetype?: 'hero' | 'sectionOrder';
-  };
+  /** What to do about it. A style's look never prescribes the layout that takes its place. */
+  fix: string;
   relatedAuditCheckIds: string[];
 }
 
 export interface StructureCheckReport {
   patternId: string;
   checkId: string;
-  scope: 'global' | 'style';
+  scope: 'global';
   claim: StructureClaim;
   status: StructureCheckStatus;
   count: number;
@@ -166,11 +155,6 @@ export interface StructureAuditResult {
     claims: Record<StructureClaim, number>;
   };
   findings: StructureFinding[];
-  /**
-   * The text the findings point to, once each: the build steps of every move they name, and the hero composition or
-   * section order when one of them names it. Findings repeat moves, so the steps are not copied into each.
-   */
-  replacements: { moves: Record<string, { name: string; purpose: string; build: string }>; hero?: string; sectionOrder?: string[] };
   checks: StructureCheckReport[];
   outline: Array<{ index: number; selector: string; patterns: string[] }>;
   /** Present when productType was passed. */
@@ -191,7 +175,6 @@ const labels: Record<Lang, {
   /** The location is the evidence's; the rationale names the pattern and the count. */
   foundAt: (name: string, count: number) => string;
   absent: (name: string) => string;
-  noStyle: string;
   limits: { heuristics: string; notAPass: string; truncated: (n: number) => string; unparsed: (n: number) => string; exhausted: string };
   guidance: string[];
   shape: { unjudged: string; guidance: string };
@@ -215,7 +198,6 @@ const labels: Record<Lang, {
     status: { found: 'found', absent: 'absent', 'not-applicable': 'not applicable', 'not-verified': 'not verified', 'allowed-by-style': 'allowed by the style' },
     foundAt: (name, count) => `${name} found${count > 1 ? ` at ${count} locations` : ''}.`,
     absent: (name) => `${name} was not found in the submitted HTML and CSS.`,
-    noStyle: 'Pass styleId to get the chosen style’s replacement moves and its style-specific bans.',
     limits: {
       heuristics: 'These are declared-style heuristics, not a browser: rendered layout, content that JavaScript adds after the submitted HTML, and stylesheets that were not submitted are not seen.',
       notAPass: 'A clean result means none of these patterns was detected; it is not a design pass.',
@@ -224,16 +206,16 @@ const labels: Record<Lang, {
       exhausted: 'The stylesheets need more selector matching than this audit allows, so some rules were not applied; every check is reported as not verified.',
     },
     guidance: [
-      'Replace each finding with the listed signature move or archetype step, rebuild, and run audit_page_structure again on the new HTML and CSS.',
+      'Decide on each finding, replace a generic pattern with something only this product could show, rebuild, and run audit_page_structure again on the new HTML and CSS.',
       'To record the outcome, call get_design_audit_plan with includeGroups containing "structure" and the same styleId, then submit these evidence and results entries to validate_design_audit_result under the same targetId.',
     ],
     shape: {
       unjudged: 'This is a shape observation: whether it gets in the way of the page\'s task was not checked.',
-      guidance: 'Without a styleId, global findings are shape observations, not defects. Judge each against the page\'s task (who uses it, for what, and what the shape hides or delays), keep shapes that serve the task, and submit that judgment as manual evidence with PASS, RISK, or FIX_NOW. Pass styleId to check fidelity to a chosen direction instead.',
+      guidance: 'Generic patterns are shape observations, not defects. Judge each against the page\'s task (who uses it, for what, and what the shape hides or delays), keep shapes that serve the task, and submit that judgment as manual evidence with PASS, RISK, or FIX_NOW.',
     },
     credited: {
-      note: 'The page names the photo\'s stock site, so this is an observation: judge whether the photo shows this product\'s own place, material or use, and record it as manual evidence, or with a styleId as DOM evidence that supersedes this item with your reason.',
-      fix: 'Keep the photo only if it shows this product\'s own place, material or use, and replace a stock stand-in with the business\'s own photo when one exists; otherwise show the product\'s real artifact in this style\'s hero composition.',
+      note: 'The page names the photo\'s stock site, so this is an observation: judge whether the photo shows this product\'s own place, material or use, and record it as manual evidence.',
+      fix: 'Keep the photo only if it shows this product\'s own place, material or use, and replace a stock stand-in with the business\'s own photo when one exists; otherwise show the product\'s real artifact.',
     },
     supersededBy: (id) => `reported under ${id}`,
     mustHave: {
@@ -257,7 +239,6 @@ const labels: Record<Lang, {
     status: { found: '발견', absent: '없음', 'not-applicable': '해당 없음', 'not-verified': '확인 못 함', 'allowed-by-style': '스타일이 허용' },
     foundAt: (name, count) => `'${name}'을(를) 찾았습니다${count > 1 ? `(${count}곳)` : ''}.`,
     absent: (name) => `제출한 HTML과 CSS에서 '${name}'을(를) 찾지 못했습니다.`,
-    noStyle: 'styleId를 넘기면 고른 스타일의 대체 무브와 스타일 전용 금지 항목을 받을 수 있습니다.',
     limits: {
       heuristics: '이 검사는 브라우저가 아니라 선언된 스타일로 판단합니다. 렌더링된 레이아웃, 제출한 HTML 이후 JavaScript가 추가한 내용, 제출하지 않은 스타일시트는 보지 못합니다.',
       notAPass: '결과가 깨끗하다는 것은 이 패턴들을 찾지 못했다는 뜻일 뿐, 디자인 통과가 아닙니다.',
@@ -266,16 +247,16 @@ const labels: Record<Lang, {
       exhausted: '스타일시트의 선택자 매칭이 이 검사의 한도를 넘어 일부 규칙을 적용하지 못했습니다. 모든 검사를 확인 못 함으로 보고합니다.',
     },
     guidance: [
-      '발견 항목마다 제시한 시그니처 무브나 아키타입 단계로 바꾸고, 다시 빌드한 뒤 새 HTML과 CSS로 audit_page_structure를 다시 실행하세요.',
+      '발견 항목마다 어떻게 할지 정하세요. 흔한 패턴은 이 제품만 보여 줄 수 있는 것으로 바꾸고, 다시 빌드한 뒤 새 HTML과 CSS로 audit_page_structure를 다시 실행하세요.',
       '결과를 기록하려면 includeGroups에 "structure"를 넣고 같은 styleId로 get_design_audit_plan을 호출하세요. 그다음 이 evidence와 results를 같은 targetId로 validate_design_audit_result에 제출하세요.',
     ],
     shape: {
       unjudged: '형태를 관찰한 결과입니다. 이 형태가 페이지의 과업을 방해하는지는 확인하지 않았습니다.',
-      guidance: 'styleId가 없으면 전역 발견 항목은 결함이 아니라 형태 관찰입니다. 항목마다 페이지의 과업(누가, 무엇을 하려고 쓰는지, 이 형태가 무엇을 가리거나 늦추는지)에 비추어 판단하세요. 과업에 맞는 형태는 유지하세요. 판단은 manual 증거로 PASS, RISK, FIX_NOW와 함께 제출하세요. 고른 방향에 대한 충실도를 보려면 styleId를 넘기세요.',
+      guidance: '흔한 패턴은 결함이 아니라 형태 관찰입니다. 항목마다 페이지의 과업(누가, 무엇을 하려고 쓰는지, 이 형태가 무엇을 가리거나 늦추는지)에 비추어 판단하세요. 과업에 맞는 형태는 유지하세요. 판단은 manual 증거로 PASS, RISK, FIX_NOW와 함께 제출하세요.',
     },
     credited: {
-      note: '페이지가 사진의 스톡 사이트를 밝혀서 관찰 항목입니다. 사진이 이 제품의 실제 장소·소재·쓰임을 보여 주는지 판단하세요. 판단은 manual 증거로, styleId가 있으면 이 항목을 이유와 함께 대체(supersedes)하는 DOM 증거로 제출하세요.',
-      fix: '사진이 이 제품의 실제 장소·소재·쓰임을 보여 줄 때만 두고, 업체가 직접 찍은 사진이 생기면 스톡 사진을 그것으로 바꾸세요. 그렇지 않으면 이 스타일의 히어로 구성 안에 제품의 실제 결과물을 보여 주세요.',
+      note: '페이지가 사진의 스톡 사이트를 밝혀서 관찰 항목입니다. 사진이 이 제품의 실제 장소·소재·쓰임을 보여 주는지 판단하세요. 판단은 manual 증거로 제출하세요.',
+      fix: '사진이 이 제품의 실제 장소·소재·쓰임을 보여 줄 때만 두고, 업체가 직접 찍은 사진이 생기면 스톡 사진을 그것으로 바꾸세요. 그렇지 않으면 제품의 실제 결과물을 보여 주세요.',
     },
     supersededBy: (id) => `${id} 항목으로 보고함`,
     mustHave: {
@@ -299,7 +280,6 @@ const labels: Record<Lang, {
     status: { found: '検出', absent: 'なし', 'not-applicable': '該当なし', 'not-verified': '未確認', 'allowed-by-style': 'スタイルが許可' },
     foundAt: (name, count) => `「${name}」を検出しました${count > 1 ? `（${count}か所）` : ''}。`,
     absent: (name) => `提出されたHTMLとCSSに「${name}」は見つかりませんでした。`,
-    noStyle: 'styleIdを渡すと、選んだスタイルの置き換えムーブとスタイル固有の禁止項目が返ります。',
     limits: {
       heuristics: 'この検査はブラウザではなく宣言されたスタイルで判断します。描画後のレイアウト、提出したHTMLの後でJavaScriptが追加した内容、提出していないスタイルシートは見えません。',
       notAPass: '結果がクリーンでも、これらのパターンが検出されなかっただけで、デザインの合格ではありません。',
@@ -308,16 +288,16 @@ const labels: Record<Lang, {
       exhausted: 'スタイルシートのセレクター照合がこの検査の上限を超え、一部のルールを適用できませんでした。すべての検査を未確認として報告します。',
     },
     guidance: [
-      '検出項目ごとに示したシグネチャームーブかアーキタイプの手順で置き換え、再ビルドして、新しいHTMLとCSSでaudit_page_structureを再実行してください。',
+      '検出項目ごとに対応を決めてください。よくあるパターンはこの製品だけが見せられるものに置き換え、再ビルドして、新しいHTMLとCSSでaudit_page_structureを再実行してください。',
       '結果を記録するには、includeGroupsに"structure"を含め同じstyleIdでget_design_audit_planを呼び、これらのevidenceとresultsを同じtargetIdでvalidate_design_audit_resultに提出してください。',
     ],
     shape: {
       unjudged: '形を観察した結果です。この形がページのタスクを妨げるかは確認していません。',
-      guidance: 'styleIdがない場合、グローバルの検出項目は欠陥ではなく形の観察です。項目ごとに、ページのタスク(誰が何のために使うか、この形が何を隠したり遅らせたりするか)に照らして判断してください。タスクに合う形は残してください。判断はmanual証拠としてPASS、RISK、FIX_NOWと一緒に提出してください。選んだ方向への忠実度を確かめるにはstyleIdを渡してください。',
+      guidance: 'よくあるパターンは欠陥ではなく形の観察です。項目ごとに、ページのタスク(誰が何のために使うか、この形が何を隠したり遅らせたりするか)に照らして判断してください。タスクに合う形は残してください。判断はmanual証拠としてPASS、RISK、FIX_NOWと一緒に提出してください。',
     },
     credited: {
-      note: 'ページが写真のストックサイトを示しているため観察項目です。写真がこの製品の実際の場所・素材・使われ方を示しているか判断してください。判断は manual 証拠として、styleId があればこの項目を理由付きで置き換える (supersedes) DOM 証拠として提出してください。',
-      fix: '写真がこの製品の実際の場所・素材・使われ方を示すときだけ残し、事業者自身の写真ができたらストック写真をそれに置き換えてください。そうでなければ、このスタイルのヒーロー構成の中で製品の実際の成果物を見せてください。',
+      note: 'ページが写真のストックサイトを示しているため観察項目です。写真がこの製品の実際の場所・素材・使われ方を示しているか判断してください。判断は manual 証拠として提出してください。',
+      fix: '写真がこの製品の実際の場所・素材・使われ方を示すときだけ残し、事業者自身の写真ができたらストック写真をそれに置き換えてください。そうでなければ、製品の実際の成果物を見せてください。',
     },
     supersededBy: (id) => `${id}として報告`,
     mustHave: {
@@ -363,44 +343,9 @@ function validate(input: AuditPageStructureInput, repo: CatalogRepository): void
   }
 }
 
-function movesFor(job: StructureJob | 'page', styleId: string | undefined): ReplacementMove[] {
-  if (!styleId || job === 'page') return [];
-  return structureGuide(styleId).moves
-    .filter((move) => move.jobs.includes(job))
-    .map(({ id, name }) => ({ id, name }));
-}
-
-/** The archetype step that takes the pattern's place; the section order stands in when no move does the same job. */
-function archetypeFor(pattern: GlobalPatternDef, styleId: string | undefined, moves: readonly ReplacementMove[]): StructureFinding['replaceWith']['archetype'] {
-  if (!styleId) return undefined;
-  if (pattern.job === 'opening') return 'hero';
-  if (pattern.job === 'page' || !moves.length) return 'sectionOrder';
-  return undefined;
-}
-
-/** The build steps and archetype text the findings point to, each once. */
-function replacementsFor(findings: readonly StructureFinding[], styleId: string | undefined): StructureAuditResult['replacements'] {
-  if (!styleId) return { moves: {} };
-  const guide = structureGuide(styleId);
-  const named = new Set(findings.flatMap((finding) => finding.replaceWith.moves.map((move) => move.id)));
-  const archetypes = new Set(findings.map((finding) => finding.replaceWith.archetype));
-  return {
-    moves: Object.fromEntries(guide.moves.filter((move) => named.has(move.id)).map((move) => [move.id, { name: move.name, purpose: move.purpose, build: move.build }])),
-    ...(archetypes.has('hero') ? { hero: guide.hero } : {}),
-    ...(archetypes.has('sectionOrder') ? { sectionOrder: [...guide.sectionOrder] } : {}),
-  };
-}
-
 function evidenceIdFor(targetId: string, patternId: string): string {
   const id = `structure:${targetId}:${patternId}`;
   return id.length <= EVIDENCE_ID_MAX ? id : `structure:${stableHashOf(targetId).slice(7, 23)}:${patternId}`;
-}
-
-function ruleContext(repo: CatalogRepository, styleId: string | undefined): RuleContext {
-  const modes = styleId ? Object.values(repo.getStyle(styleId)?.visualContract?.modes ?? {}) : [];
-  const statusColors = modes.flatMap((mode) => STATUS_COLOR_KEYS.map((key) => (mode?.colors[key] ? parseColor(mode.colors[key]) : null)))
-    .filter((color): color is Rgba => !!color);
-  return { statusColors };
 }
 
 function verdictFor(status: StructureCheckStatus, check: StructureCheckDef): StructureResult['verdict'] {
@@ -423,7 +368,7 @@ export function auditPageStructure(input: AuditPageStructureInput, repo: Catalog
   const inputHash = stableHashOf({ html: input.html, css, viewportWidth });
   const rulesetHash = structureRulesetHash();
   const styleId = input.styleId;
-  const guide = styleId ? structureGuide(styleId) : null;
+  const guide = styleId ? styleGuide(styleId) : null;
   const allowed = guide?.allow ?? {};
   const productType = input.productType;
   const checkDefs = new Map(structureChecks(styleId, locale, productType, input.mustHaveConditions).map((check) => [check.id, check]));
@@ -449,25 +394,23 @@ export function auditPageStructure(input: AuditPageStructureInput, repo: Catalog
     const checkId = structureCheckId(pattern.id);
     const allowReason = allowed[pattern.id];
     if (allowReason) {
-      reports.push({ patternId: pattern.id, checkId, scope: 'global', claim: 'style-fidelity', status: 'allowed-by-style', count: status.status === 'found' ? status.matches.length : 0, note: allowReason });
+      reports.push({ patternId: pattern.id, checkId, scope: 'global', claim: 'shape-observation', status: 'allowed-by-style', count: status.status === 'found' ? status.matches.length : 0, note: allowReason });
       continue;
     }
     const { report, count, note } = describe(status);
     const superseding = pattern.supersededBy?.find((id) => global.get(id)?.status === 'found' && !allowed[id]);
     const check = checkDefs.get(checkId)!;
-    // A stock-photo hero whose source the page names is an observation, whatever the style (plan 5.1).
+    // A stock-photo hero whose source the page names has its own question to judge (plan 5.1).
     const credited = report === 'found' && status.status === 'found' && pattern.id === 'stock-photo-hero' && status.matches.every((match) => match.observed.credited === true);
-    reports.push({ patternId: pattern.id, checkId, scope: 'global', claim: credited ? 'shape-observation' : check.claim, status: report, count, ...(note ? { note } : superseding && report === 'found' ? { note: label.supersededBy(superseding) } : credited ? { note: label.credited.note } : {}) });
+    reports.push({ patternId: pattern.id, checkId, scope: 'global', claim: check.claim, status: report, count, ...(note ? { note } : superseding && report === 'found' ? { note: label.supersededBy(superseding) } : credited ? { note: label.credited.note } : {}) });
     statuses.set(checkId, { status, check, name: text(pattern.name, locale), credited });
     if (status.status !== 'found' || report !== 'found' || superseding) continue;
     const locations = status.matches.slice(0, LOCATIONS).map((match) => selectorPath(match.element));
-    const moves = movesFor(pattern.job, styleId);
-    const archetype = archetypeFor(pattern, styleId, moves);
     findings.push({
       patternId: pattern.id,
       checkId,
       scope: 'global',
-      claim: credited ? 'shape-observation' : check.claim,
+      claim: check.claim,
       name: text(pattern.name, locale),
       severity: pattern.severity,
       count: status.matches.length,
@@ -475,28 +418,9 @@ export function auditPageStructure(input: AuditPageStructureInput, repo: Catalog
       criteria: pattern.criteria.map((criterion) => criterion.id),
       observed: status.matches[0]!.observed,
       why: text(pattern.description, locale),
-      replaceWith: {
-        instruction: (credited ? label.credited.fix : check.remediation) + (styleId ? '' : ` ${label.noStyle}`),
-        moves,
-        ...(archetype ? { archetype } : {}),
-      },
+      fix: credited ? label.credited.fix : check.remediation,
       relatedAuditCheckIds: [...pattern.auditCheckIds],
     });
-  }
-
-  const context = ruleContext(repo, styleId);
-  for (const ban of guide?.bans ?? []) {
-    const patternId = styleBanId(styleId!, ban);
-    const checkId = structureCheckId(patternId, ban);
-    const status = detectStyleBan(page, ban, context);
-    const { report, count, note } = describe(status);
-    const wording = styleRuleText(ban.rule, ban.params as never);
-    const name = text(wording.name, locale);
-    reports.push({ patternId, checkId, scope: 'style', claim: 'style-fidelity', status: report, count, ...(note ? { note } : {}) });
-    const check = checkDefs.get(checkId);
-    statuses.set(checkId, { status, check, name });
-    if (status.status !== 'found' || report !== 'found') continue;
-    findings.push(styleFinding(patternId, checkId, ban, status, name, text(wording.fix, locale), check?.severity ?? 'minor'));
   }
 
   const mustHaveEntry = productType ? productMustHaveDef(productType) : null;
@@ -526,7 +450,6 @@ export function auditPageStructure(input: AuditPageStructureInput, repo: Catalog
         : detection.reason ? { note: label.mustHave.reasons[detection.reason] } : {}),
     });
     if (setAside || (detection.status !== 'missing' && detection.status !== 'misplaced')) continue;
-    const moves = movesFor(def.job, styleId);
     const build = text(def.build, locale);
     findings.push({
       patternId: mustHavePatternId(item.id),
@@ -541,13 +464,8 @@ export function auditPageStructure(input: AuditPageStructureInput, repo: Catalog
       criteria: [...def.criteria.map((criterion) => criterion.id), ZONE_CRITERIA[item.zone].id],
       observed: { status: detection.status, zone: item.zone, found: detection.matches.length, inZone: detection.inZone.length },
       why: text(item.why, locale),
-      replaceWith: {
-        instruction: (detection.status === 'missing' ? label.mustHave.missing(build, text(ZONE_TEXT[item.zone], locale))
-          : actsFirst(item) ? label.mustHave.beforeAction(actionName(item), build) : label.mustHave.misplaced(build))
-          + (styleId ? '' : ` ${label.noStyle}`),
-        moves,
-        ...(styleId && item.zone === 'first-screen' ? { archetype: 'hero' as const } : {}),
-      },
+      fix: detection.status === 'missing' ? label.mustHave.missing(build, text(ZONE_TEXT[item.zone], locale))
+        : actsFirst(item) ? label.mustHave.beforeAction(actionName(item), build) : label.mustHave.misplaced(build),
       relatedAuditCheckIds: [],
     });
   }
@@ -561,10 +479,8 @@ export function auditPageStructure(input: AuditPageStructureInput, repo: Catalog
     const shape = report.claim === 'shape-observation';
     // For a shape observation the DOM shows only where the shape is: no shape means the check does not apply, and a
     // found shape cannot tell whether the task suffers.
-    // A credited stock hero meets the source criterion but the DOM cannot tell whether the scene shows the product, so
-    // the host judges it: manual evidence without a styleId, or DOM evidence that supersedes this item with a reason.
     const credited = entry?.credited === true;
-    const outcome: StructureEvidence['outcome'] = credited ? 'cant-tell' : report.status === 'found' ? (shape ? 'cant-tell' : 'failed')
+    const outcome: StructureEvidence['outcome'] = report.status === 'found' ? (shape ? 'cant-tell' : 'failed')
       : report.status === 'absent' ? (shape ? 'inapplicable' : 'passed')
         : report.status === 'not-verified' ? 'cant-tell' : 'inapplicable';
     const name = entry?.name ?? report.patternId;
@@ -580,7 +496,7 @@ export function auditPageStructure(input: AuditPageStructureInput, repo: Catalog
       ...(first ? { location: { selector: selectorPath(first.element) } } : {}),
     });
     if (!entry?.check) continue;
-    const verdict = credited ? 'NOT_VERIFIED' : verdictFor(report.status, entry.check);
+    const verdict = verdictFor(report.status, entry.check);
     results.push({
       checkId: report.checkId,
       targetId,
@@ -675,7 +591,7 @@ export function auditPageStructure(input: AuditPageStructureInput, repo: Catalog
   }));
 
   const major = findings.filter((finding) => finding.severity === 'major').length;
-  const claims: Record<StructureClaim, number> = { 'shape-observation': 0, 'style-fidelity': 0, 'required-element': 0 };
+  const claims: Record<StructureClaim, number> = { 'shape-observation': 0, 'required-element': 0 };
   for (const finding of findings) claims[finding.claim] += 1;
   const notVerified = reports.filter((report) => report.status === 'not-verified').length
     + mustHaveItems.filter((item) => item.status === 'not-verified').length;
@@ -701,7 +617,6 @@ export function auditPageStructure(input: AuditPageStructureInput, repo: Catalog
       claims,
     },
     findings,
-    replacements: replacementsFor(findings, styleId),
     checks: reports,
     outline,
     mustHaves: productType ? {
@@ -722,26 +637,5 @@ export function auditPageStructure(input: AuditPageStructureInput, repo: Catalog
       ...(mustHaveItems.length ? [label.mustHave.plan] : []),
       assetSay.record,
     ],
-  };
-}
-
-function styleFinding(
-  patternId: string, checkId: string, ban: StyleBanDef, status: Extract<DetectionStatus, { status: 'found' }>,
-  name: string, fix: string, severity: AuditSeverity,
-): StructureFinding {
-  return {
-    patternId,
-    checkId,
-    scope: 'style',
-    claim: 'style-fidelity',
-    name,
-    severity,
-    count: status.matches.length,
-    locations: status.matches.slice(0, LOCATIONS).map((match) => selectorPath(match.element)),
-    criteria: styleRuleText(ban.rule, ban.params as never).criteria.map((criterion) => criterion.id),
-    observed: status.matches[0]!.observed,
-    why: ban.why,
-    replaceWith: { instruction: fix, moves: [] },
-    relatedAuditCheckIds: ['style-direction-is-visible'],
   };
 }

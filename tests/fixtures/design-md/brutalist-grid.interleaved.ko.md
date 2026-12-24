@@ -1,17 +1,33 @@
 ---
 name: "Brutalist Grid (web-stylebook · brutalist-grid)"
-description: "흑백 콘크리트 입면에 속을 채운 제목과 윤곽선 제목을 맞붙입니다. 빨간 도장과 노란 안내 표식이 건축 기록으로 이끕니다."
+description: "Raw print in one heavy ink: blunt letters the size of a wall, thick rules, nothing softened. Loud, and honest about it."
 ---
 
 # Brutalist Grid
 
 ## Overview
 
-흑백 콘크리트 입면에 속을 채운 제목과 윤곽선 제목을 맞붙입니다. 빨간 도장과 노란 안내 표식이 건축 기록으로 이끕니다. 버스 터미널의 곡선이 반복되는 부분을 크게 잡습니다. 검은 선에 맞춰 사진과 캡션, 건물 수를 정렬합니다.
+Raw print in one heavy ink: blunt letters the size of a wall, thick rules, nothing softened. Loud, and honest about it.
 
 web-stylebook-mcp가 brutalist-grid 스타일로 만든 파일입니다. 값은 고정한 시각 계약(revision fnv1a:df89dfddb49dd388)에서 가져왔습니다. 이 파일은 라이트 테마를 담습니다.
 
-시각 프로필: solid and outlined capitals, monochrome facade and red stamp, joined cells with black rules.
+### 스타일의 모습
+
+이 내용은 요소가 어떻게 보이는지만 정합니다. 무엇을 어디에 둘지는 페이지마다 그 내용을 보고 정하세요.
+
+- **색:** Raw stock, dense ink and flat shocks of colour laid on like paint: the accent and var(--chosen).
+  - 토큰 외에 쓰는 CSS 변수: --chosen: #ffdc36
+- **글자:** Anton capitals, enormous, at 0.9 line height so that lines nearly touch. Overpass Mono at 16px/1.6 beside them, plain as a typed note.
+- **표면:** Bare stock, flat ink, coarse grain. Dry and matt all over.
+- **모양:** Square and heavy, with rules 3-5px thick that neighbours share.
+- **여백:** Packed tight, or one thing blown up until it crowds out the rest.
+- **움직임:** Hard switches in one or two steps, like a shutter.
+- **이미지:** Hard, colourless photographs with a lot of contrast, cropped until a part of something becomes a pattern.
+- **만드는 방법:**
+  - Shared rules: 4px solid in the text colour, with negative margins of the same width so that lines do not double.
+  - Stretched capitals: SVG text with textLength and lengthAdjust="spacingAndGlyphs"; a hollow version has fill none and a 2.4px stroke.
+  - Photographs: grayscale(1) contrast(1.15), with grain left in.
+  - Hard switch: background and text trade places in 120ms with steps(2, end).
 
 ```yaml
 version: alpha
@@ -67,8 +83,6 @@ colors:
 ```
 
 ## Typography
-
-의도한 서체: Use condensed Anton capitals for CONCRETE INDEX. Outline INDEX and set dates and catalogue references in Overpass Mono.
 
 - **display**: 'Anton', 'Black Han Sans', 'Impact', 'Arial Narrow', sans-serif, 굵기 400, 4.5rem, 줄 간격 1.2, 유동 크기 2.5–4.5rem, 토큰은 최댓값, word-break keep-all, 행 길이 18ch, 문단 간격 0.15em
 - **heading**: 'Anton', 'Black Han Sans', 'Impact', 'Arial Narrow', sans-serif, 굵기 400, 1.89rem, 줄 간격 1.2, 유동 크기 1.8–1.89rem, 토큰은 최댓값, word-break keep-all, 행 길이 28ch, 문단 간격 0.4em
@@ -136,28 +150,9 @@ typography:
 
 간격 토큰: unit 4px, stack 20px, gutter 24px, row 44px, section 48px. 밀도: comfortable.
 
-### 페이지 구조
-
-- **첫 화면:** A full-width cover on the #f1efe8 ground, padded 1.65vw 3.1vw 0, under a 55px header row ruled 3px top and bottom: a yellow #ffdc36 mark cell 13.8cqw wide with the three-bar logo and CI® in Anton 24px, the archive line in mono, nav cells split by 2px rules and the last one filled ink. Under it the name runs edge to edge as one SVG text line in Anton (133px in a 1000-unit viewBox, stretched with textLength), the first word solid and the second drawn as a 2.4px outline. Then a 3px-framed feature on a 2.22fr | 1fr grid: a monochrome photograph of the featured record cropped tight to a repeating structural detail, an ink plate with the figure number and record id (FIG. 01 / CI-0419) in its top-left corner and a caption row on a 3px rule, beside an index column of two Anton counts at 6.7cqw on 2px rules, the date range and intro, and a yellow 'Explore the archive ↓' cell. A red stamp (4px frame with an inset 2px ring, rotated -12deg) overlaps the photograph's right edge. No colour on the photograph and no centred stack.
-- **그리드:** The cover spans min(100vw, 1800px), pads 3.1vw at the sides and sizes its type in cqw against its own width; its feature is a 2.22fr | 1fr grid in a 3px frame (1.9fr | 1fr under 1020px), and under 740px the counts drop below the caption as two equal columns with the intro and the Explore cell spanning both. Below the cover, one white sheet in a 5px ink frame stacks every block on a 4px ink top rule with no gap. Inside a block, content sits on repeat(12, minmax(0, 1fr)) with a 24px column gap and explicit spans (1-6 beside 7-12, 1-5 beside 6-12); blocks that sit side by side are split by a 4px border-right, and proportional rows use fr shares such as 731fr 341fr 212fr.
-- **밀도:** Medium-high: the cover fits the name, the photograph, both counts and the intro into one screen with no gaps between its cells, and below it the sheet's blocks butt against each other on 4px rules. Whitespace lives inside each block as clamp(18px, 3.4vw, 40px) side padding; table cells pad 11px 14px 12px, filter toggles stand 58px tall and pager keys 46px, so a screen of the sheet holds the bars, the shares and the first listing rows.
-- **타입 스케일:** Anton at its one weight sets the name, counts, captions, headings, years and button words: the stretched name at 133px in its viewBox, the cover counts at 6.7cqw/0.98 with -0.035em, the photograph caption at 2.25cqw in capitals, section headings at clamp(2.5rem, 5.4vw, 4.5rem)/0.9 with 0.005em tracking, the open record's name at clamp(2.5rem, 12vw, 9rem)/0.92, the selected year at clamp(64px, 9vw, 130px), state counts at clamp(3rem, 5vw, 4.25rem) and the readers count at clamp(4.5rem, 9vw, 7.5rem). Overpass Mono at 400, 500 and 600 types every record field, label, paragraph and control at 1rem/1.6, and the dates and catalogue references on the cover drop to 13px with 0.018em tracking.
-- **섹션 순서:**
-  1. Cover header: yellow mark cell, mono archive line, nav cells on 2px rules and an ink Search cell
-  2. Name line: the first word solid and the second outlined, stretched to the full width
-  3. Feature: captioned monochrome photograph and stamp beside two counts, the intro and a yellow Explore cell
-  4. Ink band: a year slider over 35 bars, then state blocks as wide as their share and an ink news line
-  5. Browse: heading and note on a 6/6 split, a search row, a ruled filter bar, a fixed-layout listing table and a pager
-  6. Record sheet: the name over the photograph with a stamp, a yellow facts block beside the history, then a ruled plan drawing
-  7. Submit: overlapping ink, yellow and red slabs, then the footer on the 12-column grid
-- **시그니처 무브:**
-  - Stretched solid-and-outline name over a captioned photograph: Opens on the archive's own evidence: one real building, its catalogue number and the size of the index, read as a filed plate rather than a centred headline over a stock image.
-  - Year slider over share-width state blocks: Proof: the record counts are drawn at their true proportions and can be read year by year, so the reader sees the size and split of the archive before reading a single row.
-  - Ruled filter bar over a fixed-layout listing: Capabilities: search and narrowing by country, decade and state are laid out as one ruled record form, so every option and its count is visible at once.
-
 ### 제품 랜딩 페이지의 필수 요소
 
-스타일은 이 요소의 모양을 바꿀 수 있지만 빼면 안 됩니다. 첫 화면 항목은 모두 첫 화면에 넣으세요.
+모양은 스타일에 맞게 바꾸되 빼지 마세요. 첫 화면 항목은 모두 스크롤하기 전에 보여야 합니다.
 
 - **코드 예시**: 첫 화면: 첫 섹션 안이나 그 위, 첫 스크롤 전. 실제 코드 조각이나 설치 명령을 pre나 code 요소에 보여 주세요.
 - **문서 링크**: 첫 화면: 첫 섹션 안이나 그 위, 첫 스크롤 전. 헤더나 첫 섹션에서 문서나 API 레퍼런스로 가는 링크를 두세요.
@@ -238,10 +233,6 @@ components:
 
 ## Do's and Don'ts
 
-- Do: 카드·패널·버튼·입력란·이미지의 모서리 반경을 0px 이하로 두세요. (스타일 규칙 corner-radius)
-- Do: 부드러운 그림자를 빼세요. 이 스타일처럼 선·테두리·단색 면으로 표면을 나누세요. (스타일 규칙 shadow-blur)
-- Do: 반복되는 카드는 단색 면에 두세요. 그라디언트는 한 영역에만 쓰세요. (스타일 규칙 gradient-fill)
-- Do: 본문에는 고정폭 글꼴을 쓰세요. (스타일 규칙 typeface)
 - Don't: 그라디언트 얼룩 위의 가운데 정렬 히어로 (패턴 gradient-blob-hero)
 - Don't: 텍스트만 가운데로 쌓은 첫 화면 (패턴 centered-stack-hero)
 - Don't: 스톡 사진 히어로 (패턴 stock-photo-hero)

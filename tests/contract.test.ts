@@ -80,7 +80,7 @@ describe('MCP contract', () => {
     expect(body.domains).toContain('principles');
     expect(body.domains).toContain('references');
     expect(body.tools).toHaveLength(18);
-    expect(body.structure).toMatchObject({ schema: 'webstylebook.structure.v1', styles: 48, catalogStyles: 48, globalBannedPatterns: 9 });
+    expect(body.structure).toMatchObject({ schema: 'webstylebook.structure.v2', styles: 48, catalogStyles: 48, globalBannedPatterns: 9 });
     expect(body.structure.rulesetHash).toMatch(/^sha256:[0-9a-f]{64}$/);
     expect(body.resourceUriTemplates).toContain('webstylebook://design-principles/{id}');
     expect(body.resourceUriTemplates).toContain('webstylebook://principles/{id}');
@@ -93,9 +93,27 @@ describe('MCP contract', () => {
     const body = JSON.parse(res.contents[0]!.text as string);
     expect(body.id).toBe('runtime-signal');
     expect(body.recommendationFacets).toBeDefined();
-    expect(body.structure.styleId).toBe('runtime-signal');
-    expect(body.structure.signatureMoves.length).toBeGreaterThanOrEqual(2);
-    expect(body.structure.bannedPatterns.style[0].detect.criteria.length).toBeGreaterThan(0);
+    expect(body.moods).toHaveLength(6);
+    // A style forbids nothing, and its measured values come without the record of the website's own page.
+    for (const key of ['avoid', 'bans']) expect(body).not.toHaveProperty(key);
+    for (const key of ['usage', 'provenance', 'origins', 'components', 'colors']) expect(body.visualContract).not.toHaveProperty(key);
+    expect(Object.keys(body.layout.byPageKind).sort()).toEqual(['operate', 'present', 'read']);
+    // A style says how things appear; the composition of the website page is not served.
+    for (const key of ['structure', 'summary', 'motion', 'typography', 'visualProfile']) expect(body).not.toHaveProperty(key);
+  });
+
+  it('serves no contract note about the website specimen page, from the resource or in any token format', async () => {
+    for (const style of CatalogRepository.load().allStyles()) {
+      const specimen = style.visualContract!.provenance.notes.filter((note) => !note.startsWith('Typography recipe:'));
+      const detail = await client.readResource({ uri: `webstylebook://styles/${style.id}` });
+      for (const note of specimen) expect((detail.contents[0] as any).text, style.id).not.toContain(note);
+      for (const format of ['json', 'css-variables', 'tailwind', 'typescript']) {
+        const res: any = await client.callTool({ name: 'compose_design_tokens', arguments: { primaryStyleId: style.id, format, contract: { schema: 'webstylebook.visual.v1' } } });
+        expect(res.isError, `${style.id} ${format}`).toBeFalsy();
+        const served = JSON.stringify([res.structuredContent, res.content]);
+        for (const note of specimen) expect(served.includes(note.slice(0, 40)), `${style.id} ${format}: ${note.slice(0, 60)}`).toBe(false);
+      }
+    }
   });
 
   it('reads the banned-pattern catalog resource', async () => {
@@ -194,14 +212,13 @@ describe('MCP contract', () => {
     const text = (r.content as any[]).find((c) => c.type === 'text')?.text ?? '';
     expect(text).toContain('runtime-signal');
     for (const candidate of sc.candidates) {
-      expect(candidate.structure.styleId).toBe(candidate.styleId);
-      expect(candidate.structure.archetype.sectionOrder.length).toBeGreaterThanOrEqual(3);
-      expect(candidate.structure.signatureMoves.length).toBeGreaterThanOrEqual(2);
+      expect(candidate.look).toMatchObject({ essence: expect.any(String), resourceUri: `webstylebook://styles/${candidate.styleId}` });
+      expect(candidate.look.moods).toHaveLength(6);
     }
-    expect(text).toContain('structure:');
+    expect(text).toContain('look:');
   });
 
-  it('audit_page_structure: flags banned patterns in submitted markup and names the replacement moves', async () => {
+  it('audit_page_structure: flags banned patterns in submitted markup and says what to do', async () => {
     const r = await client.callTool({
       name: 'audit_page_structure',
       arguments: {
@@ -212,9 +229,9 @@ describe('MCP contract', () => {
     });
     expect(r.isError).toBeFalsy();
     const sc = r.structuredContent as any;
-    expect(sc.identity.schema).toBe('webstylebook.structure-audit.v1');
+    expect(sc.identity.schema).toBe('webstylebook.structure-audit.v2');
     expect(sc.findings.map((finding: any) => finding.patternId)).toEqual(expect.arrayContaining(['centered-stack-hero', 'trusted-by-band']));
-    expect(sc.findings.find((finding: any) => finding.patternId === 'centered-stack-hero').replaceWith.moves.length).toBeGreaterThan(0);
+    expect(sc.findings.find((finding: any) => finding.patternId === 'centered-stack-hero').fix.length).toBeGreaterThan(20);
     const text = (r.content as any[]).find((c) => c.type === 'text')?.text ?? '';
     expect(text).toContain('# 페이지 구조 감사');
     expect(text).toContain('centered-stack-hero');
@@ -319,6 +336,15 @@ describe('MCP contract', () => {
     expect(fallback).toContain('リソース:');
     expect(fallback).not.toContain('- Relevance:');
     expect(fallback).not.toContain('- Placement:');
+  });
+
+  it('get_ux_principle_plan: the text names the checks only participants or analytics can answer', async () => {
+    const result = await client.callTool({ name: 'get_ux_principle_plan', arguments: { principleIds: ['hicks-law'], locale: 'en' } });
+    const { inspect } = (result.structuredContent as { principles: Array<{ inspect: { try: Array<{ text: string }>; needsResearch: string[] } }> }).principles[0]!;
+    const text = (result.content as Array<{ text: string }>)[0]!.text;
+    expect(inspect.needsResearch.length).toBeGreaterThan(0);
+    expect(text).toContain(`- Only participants or analytics can show: ${inspect.needsResearch.join(' · ')}`);
+    expect(text).toContain(`- Verify: ${inspect.try.map((item) => item.text).join(' · ')}`);
   });
 
   it('get_ux_principle_plan: returns a focused, evidence-labeled plan and resource links', async () => {
@@ -476,10 +502,8 @@ describe('MCP contract', () => {
     const sc = r.structuredContent as any;
     expect(sc.rendered).toContain('--color-canvas');
     expect(Array.isArray(sc.warnings)).toBe(true);
-    expect(sc.structure).toMatchObject({ styleId: 'runtime-signal', resourceUri: 'webstylebook://styles/runtime-signal' });
-    expect(sc.structure.signatureMoves.length).toBeGreaterThanOrEqual(2);
-    const text = (r.content as any[]).find((c) => c.type === 'text')?.text ?? '';
-    expect(text).toContain('Structure (runtime-signal, full detail at webstylebook://styles/runtime-signal)');
+    // Tokens set values; the look and the layout are on the style resource and in start_ui_design.
+    expect(sc).not.toHaveProperty('structure');
   });
 
   it('compare_design_directions: no single winner', async () => {
@@ -577,7 +601,9 @@ describe('MCP contract', () => {
 
   it('compose_design_tokens secondary overlay surfaces accentSecondary', async () => {
     const r = await client.callTool({ name: 'compose_design_tokens', arguments: { primaryStyleId: 'runtime-signal', secondaryStyleId: 'quiet-utility', format: 'json', colorMode: 'light' } });
-    const sc = r.structuredContent as any;
+    expect((r.structuredContent as any).tokens.color.accentSecondary).toBe(CatalogRepository.load().getStyle('quiet-utility')!.accent);
+    const website = await client.callTool({ name: 'compose_design_tokens', arguments: { primaryStyleId: 'runtime-signal', secondaryStyleId: 'quiet-utility', format: 'json', colorMode: 'light', mood: 'original' } });
+    const sc = website.structuredContent as any;
     expect(sc.tokens.color.accentSecondary).toBeTruthy();
     expect(sc.notes.some((n: string) => n.includes('Secondary overlay'))).toBe(true);
   });
@@ -605,14 +631,13 @@ describe('MCP contract', () => {
     const got = await client.getPrompt({ name: 'design-product', arguments: { product: 'SRE dashboard' } });
     expect(got.messages[0]!.content.type).toBe('text');
     expect((got.messages[0]!.content as any).text).toMatch(/^1\. start_ui_design/m);
-    expect((got.messages[0]!.content as any).text).toContain('get_design_principle_plan');
-    expect((got.messages[0]!.content as any).text).toContain('get_ux_principle_plan');
+    expect((got.messages[0]!.content as any).text).toContain('audit_copy once');
   });
 
-  it('build-page walks one page from start_ui_design to validate_design_audit_result', async () => {
+  it('build-page walks one page from start_ui_design to one copy check', async () => {
     const got = await client.getPrompt({ name: 'build-page', arguments: { product: 'a payments API', pageRole: 'marketing-landing', locale: 'ko' } });
     const text = (got.messages[0]!.content as any).text as string;
-    const order = ['start_ui_design', 'compose_design_tokens', 'audit_page_structure', 'audit_copy', 'audit_rendered_craft', 'get_design_audit_plan', 'validate_design_audit_result'];
+    const order = ['start_ui_design', 'compose_design_tokens', 'Look at the page at a phone and a desktop width', 'audit_copy'];
     const at = order.map((tool) => text.indexOf(tool));
     expect(at.every((index) => index >= 0), text).toBe(true);
     expect([...at].sort((a, b) => a - b)).toEqual(at);

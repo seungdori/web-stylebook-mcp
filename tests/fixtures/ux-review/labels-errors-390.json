@@ -1,0 +1,391 @@
+{
+  "schema": "webstylebook.craft-measure.v1",
+  "probeVersion": "2",
+  "viewport": {
+    "width": 390,
+    "height": 900
+  },
+  "lang": "en",
+  "fontsReady": true,
+  "page": {
+    "width": 390,
+    "height": 2176,
+    "overflowX": 0,
+    "inset": 24,
+    "hiddenChars": 0
+  },
+  "styles": [
+    {
+      "size": 16,
+      "weight": 400,
+      "family": "system-ui",
+      "ls": 0,
+      "lh": 1.5,
+      "caps": false,
+      "mono": false,
+      "script": "latin",
+      "role": "label",
+      "count": 35,
+      "chars": 417,
+      "multiLine": 0,
+      "sample": "label > div.row > span"
+    },
+    {
+      "size": 13.5,
+      "weight": 400,
+      "family": "Arial",
+      "ls": 0,
+      "lh": null,
+      "caps": false,
+      "mono": false,
+      "script": "latin",
+      "role": "label",
+      "count": 5,
+      "chars": 22,
+      "multiLine": 0,
+      "sample": "#order > button"
+    },
+    {
+      "size": 32,
+      "weight": 700,
+      "family": "system-ui",
+      "ls": 0,
+      "lh": 1.5,
+      "caps": false,
+      "mono": false,
+      "script": "latin",
+      "role": "heading",
+      "count": 1,
+      "chars": 8,
+      "multiLine": 0,
+      "sample": "body > main > h1"
+    }
+  ],
+  "faces": [
+    {
+      "script": "latin",
+      "face": "system-ui",
+      "system": true,
+      "defaultFace": true,
+      "weights": [
+        400,
+        700
+      ],
+      "synthesized": [],
+      "roles": [
+        "heading",
+        "label"
+      ],
+      "chars": 314
+    },
+    {
+      "script": "latin",
+      "face": "Arial",
+      "system": true,
+      "defaultFace": true,
+      "weights": [
+        400
+      ],
+      "synthesized": [],
+      "roles": [
+        "label"
+      ],
+      "chars": 22
+    }
+  ],
+  "scriptPairs": [],
+  "lines": [],
+  "collisions": [],
+  "color": {
+    "neutral": 1,
+    "image": 0,
+    "hues": [
+      {
+        "hue": 24,
+        "area": 0,
+        "text": 0.28,
+        "status": true,
+        "where": [
+          "#order > div.field > p.error"
+        ]
+      }
+    ]
+  },
+  "spacing": [
+    [
+      8,
+      40
+    ],
+    [
+      16,
+      22
+    ],
+    [
+      6,
+      10
+    ],
+    [
+      12,
+      8
+    ],
+    [
+      2,
+      8
+    ],
+    [
+      5.5,
+      4
+    ],
+    [
+      10,
+      4
+    ],
+    [
+      21.5,
+      2
+    ]
+  ],
+  "icons": [],
+  "images": [],
+  "figures": [],
+  "decorations": [],
+  "limits": [],
+  "ux": {
+    "targets": {
+      "count": 25,
+      "under24": 0,
+      "under44": 2,
+      "inline": 0,
+      "samples": []
+    },
+    "choices": [
+      {
+        "kind": "radio",
+        "sel": "main > form.poll > fieldset",
+        "count": 3,
+        "label": "Morning"
+      },
+      {
+        "kind": "radio",
+        "sel": "main > form.poll > fieldset",
+        "count": 3,
+        "label": "Afternoon"
+      },
+      {
+        "kind": "radio",
+        "sel": "main > form.poll > fieldset",
+        "count": 3,
+        "label": "Evening"
+      },
+      {
+        "kind": "radio",
+        "sel": "body > main > fieldset",
+        "count": 3,
+        "label": "Size"
+      }
+    ],
+    "firstView": {
+      "interactive": 8,
+      "actions": 1,
+      "emphasized": []
+    },
+    "forms": [
+      {
+        "sel": "#order",
+        "fields": 4,
+        "required": 0,
+        "groups": 0,
+        "submit": true,
+        "counts": {
+          "unlabeled": 0,
+          "placeholderOnly": 0,
+          "typeMismatch": 0,
+          "noAutocomplete": 0,
+          "invalidUnexplained": 1
+        },
+        "unlabeled": [],
+        "placeholderOnly": [],
+        "typeMismatch": [],
+        "noAutocomplete": [],
+        "invalidUnexplained": [
+          "#qty"
+        ]
+      },
+      {
+        "sel": "body > main > form.poll",
+        "fields": 1,
+        "required": 0,
+        "groups": 1,
+        "submit": false,
+        "counts": {
+          "unlabeled": 0,
+          "placeholderOnly": 0,
+          "typeMismatch": 0,
+          "noAutocomplete": 0,
+          "invalidUnexplained": 0
+        },
+        "unlabeled": [],
+        "placeholderOnly": [],
+        "typeMismatch": [],
+        "noAutocomplete": [],
+        "invalidUnexplained": []
+      },
+      {
+        "sel": "body > main > form.poll",
+        "fields": 1,
+        "required": 0,
+        "groups": 1,
+        "submit": false,
+        "counts": {
+          "unlabeled": 0,
+          "placeholderOnly": 0,
+          "typeMismatch": 0,
+          "noAutocomplete": 0,
+          "invalidUnexplained": 0
+        },
+        "unlabeled": [],
+        "placeholderOnly": [],
+        "typeMismatch": [],
+        "noAutocomplete": [],
+        "invalidUnexplained": []
+      },
+      {
+        "sel": "body > main > form.poll",
+        "fields": 1,
+        "required": 0,
+        "groups": 1,
+        "submit": false,
+        "counts": {
+          "unlabeled": 0,
+          "placeholderOnly": 0,
+          "typeMismatch": 0,
+          "noAutocomplete": 0,
+          "invalidUnexplained": 0
+        },
+        "unlabeled": [],
+        "placeholderOnly": [],
+        "typeMismatch": [],
+        "noAutocomplete": [],
+        "invalidUnexplained": []
+      },
+      {
+        "sel": "#invite",
+        "fields": 1,
+        "required": 0,
+        "groups": 0,
+        "submit": true,
+        "counts": {
+          "unlabeled": 0,
+          "placeholderOnly": 0,
+          "typeMismatch": 0,
+          "noAutocomplete": 0,
+          "invalidUnexplained": 0
+        },
+        "unlabeled": [],
+        "placeholderOnly": [],
+        "typeMismatch": [],
+        "noAutocomplete": [],
+        "invalidUnexplained": []
+      },
+      {
+        "sel": "#code",
+        "fields": 1,
+        "required": 0,
+        "groups": 0,
+        "submit": true,
+        "counts": {
+          "unlabeled": 0,
+          "placeholderOnly": 0,
+          "typeMismatch": 0,
+          "noAutocomplete": 0,
+          "invalidUnexplained": 0
+        },
+        "unlabeled": [],
+        "placeholderOnly": [],
+        "typeMismatch": [],
+        "noAutocomplete": [],
+        "invalidUnexplained": []
+      },
+      {
+        "sel": "#join",
+        "fields": 1,
+        "required": 0,
+        "groups": 0,
+        "submit": true,
+        "counts": {
+          "unlabeled": 0,
+          "placeholderOnly": 0,
+          "typeMismatch": 0,
+          "noAutocomplete": 0,
+          "invalidUnexplained": 0
+        },
+        "unlabeled": [],
+        "placeholderOnly": [],
+        "typeMismatch": [],
+        "noAutocomplete": [],
+        "invalidUnexplained": []
+      },
+      {
+        "sel": "#seat",
+        "fields": 1,
+        "required": 0,
+        "groups": 0,
+        "submit": true,
+        "counts": {
+          "unlabeled": 0,
+          "placeholderOnly": 0,
+          "typeMismatch": 0,
+          "noAutocomplete": 0,
+          "invalidUnexplained": 0
+        },
+        "unlabeled": [],
+        "placeholderOnly": [],
+        "typeMismatch": [],
+        "noAutocomplete": [],
+        "invalidUnexplained": []
+      }
+    ],
+    "errors": [
+      {
+        "sel": "#invite > p.error",
+        "text": "Fix the field below."
+      },
+      {
+        "sel": "#qty-help",
+        "text": "Whole boxes only."
+      },
+      {
+        "sel": "#ref-help",
+        "text": "On your invoice."
+      },
+      {
+        "sel": "#ref-error",
+        "text": "Use the 8 digits on your invoice."
+      },
+      {
+        "sel": "#po-text",
+        "text": "Enter the 6 digits, for example 204518."
+      },
+      {
+        "sel": "#em-error",
+        "text": "Add the part after the @."
+      },
+      {
+        "sel": "#c-error",
+        "text": "Rooms run from 101 to 480."
+      },
+      {
+        "sel": "#jn-m",
+        "text": "Use 3 to 20 letters."
+      }
+    ],
+    "status": {
+      "live": 2,
+      "progress": false,
+      "stepText": null
+    },
+    "limits": [
+      "forms: measured 8 of 9"
+    ]
+  }
+}

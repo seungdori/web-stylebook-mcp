@@ -4,10 +4,12 @@ import type { VisualResolutionOptions } from '../visual-canonical/types.js';
 import { REFERENCE_CATEGORIES, type Lang } from '../types.js';
 import { ENTRY_TOOL, IMPROVEMENT_GUIDANCE, NEW_UI_GUIDANCE, NEW_UI_WORKFLOW_URI, SERVER_NAME, SERVER_VERSION, TOOL_NAMES } from '../server-info.js';
 import { ERROR_CODES } from './errors.js';
-import { bannedPatternCatalog, styleStructure, structureManifest, structureRulesetHash } from '../structure/guidance.js';
+import { catalogRecordView, bannedPatternCatalog, structureManifest, hasStyleGuide, MOOD_NOTE, structureRulesetHash, styleGuide, styleGuideView, styleMoods } from '../structure/guidance.js';
+import { LAYOUT_FOR_KIND, LAYOUT_RULE } from '../structure/layout.js';
 import { MUST_HAVE_RESOURCE_URI, mustHaveCatalog } from '../structure/must-haves.js';
 import { composeDesignTokens } from '../tokens/compile.js';
 import { DESIGN_MD_PLACEMENTS } from '../tokens/design-md.js';
+import { styleValues, withMood } from '../tokens/moods.js';
 import { VISUAL_SCHEMA } from '../catalog/visual.js';
 import { FOUNDATIONS, FOUNDATION_IDENTITY, foundationManifest } from '../foundations/catalog.js';
 import { FOUNDATION_SOURCES } from '../foundations/sources.js';
@@ -113,7 +115,7 @@ export function registerResources(server: McpServer, repo: CatalogRepository): v
     ],
   }));
 
-  fixed('styles', 'webstylebook://styles', 'Compact list of visual directions', () => repo.listStyles());
+  fixed('styles', 'webstylebook://styles', 'Compact list of visual directions, each in one line', () => repo.listStyles().map((style) => (hasStyleGuide(style.id) ? { ...style, summary: styleGuide(style.id).look.essence } : style)));
   fixed('improve-ui-workflow', IMPROVEMENT_WORKFLOW_URI, 'Default existing-UI workflow: host implementation, matched comparison and evidence-backed report; localized in en/ko/ja', () => ({
     schema: IMPROVEMENT_WORKFLOW_SCHEMA,
     entryTool: 'get_design_improvement_plan', completionTool: 'validate_design_improvement_result',
@@ -121,22 +123,18 @@ export function registerResources(server: McpServer, repo: CatalogRepository): v
     guidance: IMPROVEMENT_GUIDANCE,
     notice: 'This resource explains the workflow. Obtain an execution plan with context from the entry tool before validating completion.',
   }));
-  fixed('new-ui-workflow', NEW_UI_WORKFLOW_URI, 'Workflow for a new page or screen: direction, structure, tokens, principles, states, references, then audit and validation', () => ({
+  fixed('new-ui-workflow', NEW_UI_WORKFLOW_URI, 'Workflow for a new page or screen: direction, look, scene, build, tokens, then a look at the page and one copy check', () => ({
     schema: 'webstylebook.new-ui-workflow.v1',
     entryTool: ENTRY_TOOL,
     steps: [
-      'start_ui_design with the product context and pageRole: direction, structure, fonts, photo plan, copy brief and next calls; recommend_design_direction and compare_design_directions look at more directions',
-      'read webstylebook://styles/{id} for the build steps of the signature moves and the ban criteria',
-      'compose_design_tokens for the chosen style (pass contract for the full visual contract)',
-      'get_design_principle_plan and get_ux_principle_plan for the layout concerns and task outcomes',
-      'get_ui_state_plan for each surface that shows data or forms',
-      'search_design_references and get_design_reference for a few attributed examples',
-      'build, then audit_page_structure on the rendered HTML and CSS',
-      'audit_copy on the rendered HTML for template lines and unsourced claims (webstylebook://copy/patterns/{locale})',
-      'audit_rendered_craft with the craft probe (webstylebook://craft/probe.js) run in the rendered page at a phone width and a wide one: type pairing, tracking and leading, size steps, line breaks, color, spacing and assets (webstylebook://craft/guide/{locale})',
-      'get_design_audit_plan (add the "structure", "copy", "assets" and "craft" groups for the tool results), collect evidence, validate_design_audit_result',
+      'start_ui_design with the product context and pageRole: direction, look, moods, fonts, photo plan, copy brief and next calls; recommend_design_direction and compare_design_directions look at more directions',
+      'choose or make a mood and write the scene that fills the screen when the page opens, made of this product\'s own things; design the layout from the product, not from the style',
+      'build it, with the get_ui_state_plan states of each surface that shows data or forms; search_design_references and get_design_reference for a few attributed examples, if you need them',
+      'compose_design_tokens once the scene stands, with the colors it uses in overrides.colors; webstylebook://styles/{id} has the measured values',
+      'look at the page at a phone and a desktop width and fix what looks wrong or does not work',
+      'audit_copy once on the rendered HTML, for template lines and unsourced claims (webstylebook://copy/patterns/{locale})',
     ],
-    completionTool: 'validate_design_audit_result',
+    whenAskedForAReview: ['get_design_audit_plan', 'audit_page_structure', 'audit_rendered_craft', 'get_design_principle_plan', 'get_ux_principle_plan', 'validate_design_audit_result'],
     guidance: NEW_UI_GUIDANCE.join(' '),
   }));
   fixed('motion', 'webstylebook://motion', 'Compact list of motion patterns', () => repo.listMotion());
@@ -204,7 +202,7 @@ export function registerResources(server: McpServer, repo: CatalogRepository): v
   fixed(
     'structure-banned-patterns',
     'webstylebook://structure/banned-patterns',
-    'Generic page patterns audit_page_structure flags for every style, with machine-checkable criteria, thresholds, and the ruleset hash',
+    'Generic page patterns audit_page_structure looks for, whatever the style, with machine-checkable criteria, thresholds, and the ruleset hash',
     () => bannedPatternCatalog(),
   );
   fixed(
@@ -224,7 +222,7 @@ export function registerResources(server: McpServer, repo: CatalogRepository): v
     list: async () => ({ resources: repo.allStyles().map((s) => ({ uri: `webstylebook://styles/${s.id}`, name: s.id, mimeType: JSON_MIME })) }),
   }), {
     title: 'Style detail',
-    description: 'Full detail for one style, including its resolved native visual contract, source identity, and page structure (layout archetype, signature moves, banned patterns with their detection criteria). Optional query parameters: locale=en|ko|ja, mode=light|dark, revision=<expected revision>.',
+    description: 'Full detail for one style, including its look (color, type, surface, shape, space, motion, imagery, ways to express it, how to make it), what works against it with detection criteria, how to decide the layout from the product, its resolved native visual contract and source identity. Optional query parameters: locale=en|ko|ja, mode=light|dark, revision=<expected revision>.',
     mimeType: JSON_MIME,
   }, async (u, v) => {
     // The SDK's simple URI-template variable also captures a query suffix.
@@ -258,9 +256,12 @@ export function registerResources(server: McpServer, repo: CatalogRepository): v
       }
       if (revision !== null) options.revision = revision;
       return json(u.href, {
-        ...s,
-        visualContract: repo.getVisualContract(s.id, options),
-        structure: styleStructure(s.id, repo, options.contentLocale ?? 'en', true),
+        ...catalogRecordView(s),
+        ...styleGuideView(s.id),
+        moodNote: MOOD_NOTE,
+        moods: styleMoods(s.id),
+        layout: { rule: LAYOUT_RULE, byPageKind: LAYOUT_FOR_KIND },
+        visualContract: styleValues(repo.getVisualContract(s.id, options)),
       });
     } catch (error) {
       return json(u.href, {
@@ -317,7 +318,7 @@ export function registerResources(server: McpServer, repo: CatalogRepository): v
     list: async () => ({ resources: repo.allStyles().map((s) => ({ uri: `webstylebook://design-md/${s.id}`, name: `${s.id} DESIGN.md`, mimeType: 'text/markdown' })) }),
   }), {
     title: 'Style as DESIGN.md',
-    description: 'One style as a DESIGN.md file (google-labs-code/design.md, version alpha) built from its pinned visual contract in the authored native color mode: the same text compose_design_tokens returns for format "design-md" with contract.schema set. Optional query parameters: locale=en|ko|ja, mode=light|dark, placement=front-matter|interleaved.',
+    description: 'One style as a DESIGN.md file (google-labs-code/design.md, version alpha) built from its pinned visual contract: the same text compose_design_tokens returns for format "design-md" with contract.schema set. The file is in the style\'s first mood, or the first light or dark one with mode; that tool takes the others. Optional query parameters: locale=en|ko|ja, mode=light|dark, placement=front-matter|interleaved.',
     mimeType: 'text/markdown',
   }, async (u, v) => {
     const styleId = String(v.styleId).split('?')[0] ?? '';
@@ -333,11 +334,11 @@ export function registerResources(server: McpServer, repo: CatalogRepository): v
       if (locale !== 'en' && locale !== 'ko' && locale !== 'ja') throw new Error(`unsupported DESIGN.md locale '${locale}'`);
       if (mode !== null && mode !== 'light' && mode !== 'dark') throw new Error(`unsupported DESIGN.md mode '${mode}'`);
       if (!(DESIGN_MD_PLACEMENTS as readonly string[]).includes(placement)) throw new Error(`unsupported DESIGN.md placement '${placement}'`);
-      const result = composeDesignTokens({
-        primaryStyleId: styleId, format: 'design-md', locale, contract: { schema: VISUAL_SCHEMA },
+      const result = composeDesignTokens(withMood({
+        primaryStyleId: styleId, format: 'design-md' as const, locale: locale as Lang, contract: { schema: VISUAL_SCHEMA },
         ...(mode !== null ? { colorMode: mode } : {}),
         designMd: { tokenPlacement: placement as (typeof DESIGN_MD_PLACEMENTS)[number] },
-      }, repo);
+      }, repo), repo);
       return { contents: [{ uri: u.href, mimeType: 'text/markdown', text: result.content }] };
     } catch (error) {
       return json(u.href, {

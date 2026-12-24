@@ -33,6 +33,12 @@ The complete hierarchy and compatibility aliases require more response bytes tha
 
 Automated coverage includes existing invalid-accent/contrast/secondary-overlay contracts, exact shared-source hashes, all 48 styles and supported modes/locales, explicit zero/none, density overrides, all four renderers, mode-specific noncolor fields, unsafe values, stale artifact/revision errors, accepted-repair verification and MCP resource/tool wiring. Website-to-MCP parity is additionally run from the website with `npm run quality:parity -- --mcp-root /path/to/web-stylebook-mcp`. No browser or downstream AI output quality is inferred from these token tests.
 
+## Notes about the specimen page
+
+`compose_design_tokens` and the style resource serve the contract without the `provenance.notes` that describe the
+website's own specimen page ("Open the Preston entry"). An agent read them as instructions for the user's page. The
+bundled artifact, its hashes and the `composeDesignTokens` function keep the notes, so the website's parity check still compares whole contracts.
+
 ## Publication order
 
 Publish the reviewed website source and regenerated catalog first, preserving the approved hash/revisions. Then synchronize all catalog/manifest/visual artifacts and portable source into the MCP package, validate, run source parity, and publish the matching MCP version. The publish workflow checks both catalog bytes and portable source/provenance before package smoke testing. No release or deployment is performed by these implementation changes.

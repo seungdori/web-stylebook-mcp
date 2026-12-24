@@ -2,6 +2,7 @@ import type { StateRecipe, StateCategory, Lang } from '../types.js';
 import { STATE_CATEGORIES } from '../types.js';
 import type { CatalogRepository } from '../catalog/repository.js';
 import { text, texts } from '../localization.js';
+import { styleRisks } from '../structure/guidance.js';
 
 export interface GetUiStatePlanInput {
   surfaceId: string;
@@ -95,7 +96,7 @@ export function planUiStates(input: GetUiStatePlanInput, repo: CatalogRepository
 
   const style = input.styleId ? repo.getStyle(input.styleId) : undefined;
   const styleNote = style
-    ? `Apply ${style.id} presentation: ${style.recommendationFacets.risks.length ? `watch ${style.recommendationFacets.risks[0]}; ` : ''}keep state changes legible, not decorative.`
+    ? `Apply ${style.id} presentation: ${styleRisks(style).length ? `watch ${styleRisks(style)[0]}; ` : ''}keep state changes legible, not decorative.`
     : undefined;
 
   const unresolvedQuestions: string[] = [];

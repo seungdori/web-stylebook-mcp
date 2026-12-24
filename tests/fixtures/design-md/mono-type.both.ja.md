@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: "Mono Type (web-stylebook · mono-type)"
-description: "等幅文字で描いた輪郭の上でレンズを動かします。白黒を反転しても文字の位置は変わりません。"
+description: "Everything is typed: one plain face, two tones and the steady beat of equal letters. Crowded, they make a picture."
 colors:
   primary: "#151514"
   on-primary: "#efeee8"
@@ -118,11 +118,25 @@ components:
 
 ## Overview
 
-等幅文字で描いた輪郭の上でレンズを動かします。白黒を反転しても文字の位置は変わりません。 色や装飾に頼らず、タイポグラフィそのものがUIになります。
+Everything is typed: one plain face, two tones and the steady beat of equal letters. Crowded, they make a picture.
 
-web-stylebook-mcpがmono-typeスタイルから生成したファイルです。値は固定したビジュアル契約(revision fnv1a:3ad0dea66d7e7f14)から取得しています。このファイルはライトテーマを記述します。 ダークテーマはこのファイルにありません。2つ目のファイルが必要な場合はcolorMode "dark"で再度リクエストしてください。
+web-stylebook-mcpがmono-typeスタイルから生成したファイルです。値は固定したビジュアル契約(revision fnv1a:3ad0dea66d7e7f14)から取得しています。このファイルはライトテーマを記述します。ダークテーマはこのファイルにありません。2つ目のファイルが必要な場合はcolorMode "dark"で再度リクエストしてください。
 
-ビジュアルプロフィール: fixed character cells, monochrome specimens, a movable lens。
+### スタイルの見た目
+
+ここで決めるのは見た目だけです。何をどこに置くかは、ページごとにその内容から決めてください。
+
+- **色:** A ground, an ink and every step between them. The mood says what is typed on and with what.
+- **文字:** DM Mono 400, from tiny to giant, pulled in to -0.117em at 0.82 line height when it is huge. Inter 16px/1.7 for long paragraphs.
+- **表面:** Flat. Crowded characters such as # and M are the strongest tone, a lone dot the faintest.
+- **形:** Everything falls on a grid one character wide.
+- **余白:** Wide empty ground against dense patches of characters.
+- **動き:** Characters swap in their cells in a single frame.
+- **画像:** Pictures, charts and marks set in characters, or a photograph in the same two tones.
+- **作り方:**
+  - Tone to type: sample a one-tone image on a fixed grid, about 234 cells wide or 156 on a phone, and give each letter an opacity that follows the tone.
+  - Or choose the character by tone from a ramp of about 10, faint to strong: . : + * i o e N M #
+  - Draw it on a canvas or in a pre with line-height 1 and ligatures off, and keep the same words as real text for search and screen readers.
 
 ## Colors
 
@@ -152,8 +166,6 @@ web-stylebook-mcpがmono-typeスタイルから生成したファイルです。
 
 ## Typography
 
-意図した書体: Mono or grotesk type with strict weights。
-
 - **display**: 'DM Mono', 'Noto Sans JP', monospace, ウェイト 400, 15.625rem, 行間 1.2, 字間 -0.03em, 可変サイズ 5.875–15.625rem、トークンは最大値, 行長 18ch, 段落間隔 0.15em
 - **heading**: 'DM Mono', 'Noto Sans JP', monospace, ウェイト 400, 3.5rem, 行間 1.2, 字間 -0.03em, 可変サイズ 1.8–3.5rem、トークンは最大値, 行長 28ch, 段落間隔 0.4em
 - **subheading**: 'DM Mono', 'Noto Sans JP', monospace, ウェイト 400, 1.35rem, 行間 1.65, 可変サイズ 1.15–1.35rem、トークンは最大値, 行長 36ch, 段落間隔 0.45em
@@ -166,23 +178,6 @@ web-stylebook-mcpがmono-typeスタイルから生成したファイルです。
 ## Layout
 
 余白トークン: unit 4px, stack 20px, gutter 24px, row 44px, section 64px。 密度: comfortable。
-
-### ページ構造
-
-- **ファーストビュー:** A pinned specimen stage on the near-black #101110 canvas: a 176svh run holds a 100svh sticky stage. A header row clamp(70px, 10svh, 108px) tall on a 1px #474845 rule is a 1fr auto 1fr grid with a 'Typeset ↘' link at the left, the wordmark centred (DM Mono 500 at clamp(16px, 1.65vw, 28px), upper case, tracked .15em, a small pixel glyph between its two words) and an Invert toggle with a half-filled 16px disc at the right. The field below shows the subject, a moth, printed entirely in characters on a canvas min(76vw, 110svh) wide at aspect-ratio 1.36, centred at 60% across and 48% down, with a round lens magnifying the characters under it. A muted 'Specimen 01 / 02' kicker sits top left, a '1 ch' coordinate readout and a tick scale hold the right edge, and the specimen's name in DM Mono 400 at clamp(94px, min(12.2vw, 17svh), 250px)/0.82 with -0.117em tracking anchors the bottom left above its Latin name. No photograph and no hue.
-- **グリッド:** Everything aligns to one page margin of 4.3vw (5.6vw when the screen is taller than wide). The stage is composed by absolute positions inside a field inset from the header to a 10svh bottom bar, not by columns, and one character cell is the unit of the drawing: 234 columns on wide screens, 156 under 600px. Below the stage, a 1.08fr | 1fr section with a 3vw gap and 8vw vertical padding pairs the reprinted detail with its controls and collapses to one column in portrait. Each band is split from the next by a 1px rule in #474845, or #b7b9b2 when inverted.
-- **密度:** Low: one specimen fills the screen for 176svh of scroll, and the only text on the stage is the giant name and 12-14px labels pinned to its corners. The texture comes from thousands of characters rather than copy, and the Typeset section gives its single control group a whole viewport (min-height 90svh).
-- **タイプスケール:** DM Mono 400 sets everything on show as type: the specimen name at clamp(94px, min(12.2vw, 17svh), 250px)/0.82 with -0.117em, the Typeset heading at min(6vw, 112px)/1 with -0.09em, the character field at clamp(28px, 3vw, 56px) with -0.05em, the wordmark at 500 in clamp(16px, 1.65vw, 28px) upper case tracked .15em, and kicker, readout and labels at 12-15px. Inter 400 is kept for the one explanatory paragraph at 16px/1.7, held to 26em. Hierarchy is size and grey only: ink #f3f2eb, secondary #aeafa9 and rules #474845 on #101110, inverting to #151514, #50514f and #b7b9b2 on #efeee8.
-- **セクション順:**
-  1. Header row: Typeset link, centred tracked wordmark and an Invert toggle over a 1px rule
-  2. Pinned specimen: the character-set silhouette, the lens, kicker, coordinate readout, tick scale and the giant name
-  3. Specimen bar on a 1px top rule: ○ / ● buttons for the two specimens and a 'Set your own type ↓' link
-  4. Typeset: a detail of the subject reprinted in the reader's own characters beside heading, note, field and a Save .txt button
-  5. Footer row: name and style on the left, a back-to-top link on the right
-- **シグネチャームーブ:**
-  - Silhouette printed from a character ramp: Proof that the picture is type: the image is built from real, copyable characters in one fixed pitch, which is exactly what a monospaced product or foundry has to show.
-  - Scroll-driven character lens: Orientation at two scales: the reader sees the whole silhouette and, under the lens, the individual characters and their coordinates.
-  - Detail reprinted in the reader's characters: Capabilities in use: the reader sets their own characters into the same grid and takes the result away, so the face is tried rather than described.
 
 ## Shapes
 
@@ -211,10 +206,6 @@ web-stylebook-mcpがmono-typeスタイルから生成したファイルです。
 
 ## Do's and Don'ts
 
-- Do: 無彩色だけを使い、強調は太さ・大きさ・余白で行ってください。 (スタイル規則 accent-hues)
-- Do: 柔らかい影を外し、このスタイルのように罫線・枠線・単色の面で面を分けてください。 (スタイル規則 shadow-blur)
-- Do: カード・パネル・ボタン・入力欄・画像の角丸を0px以下にしてください。 (スタイル規則 corner-radius)
-- Do: 見出しには等幅書体を使ってください。 (スタイル規則 typeface)
 - Don't: グラデーションの塊に重ねた中央揃えヒーロー (パターン gradient-blob-hero)
 - Don't: テキストだけを中央に積んだ冒頭 (パターン centered-stack-hero)
 - Don't: ストック写真のヒーロー (パターン stock-photo-hero)
