@@ -6,6 +6,23 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.27.1] — 2026-12-25
+
+### Changed
+
+- `claymorphism`, `fusion-noir-metal`, `liquid-metal`, `fusion-soft-inflate` and `fusion-clay-aurora` ask for a true 3D
+  picture, from an image generator or one frame of three.js saved as an image, with values for the material, the light
+  and the camera. Before, they described gradients, inset shadows and SVG textures (a9eff9a).
+- `claymorphism`, `soft-pastel`, `fusion-soft-inflate` and `fusion-clay-aurora` name a Korean and a Japanese font for
+  their display type (a9eff9a).
+- `start_ui_design` says that the scene fills the first screen and that a task with several steps, such as booking,
+  starts there with one control (a9eff9a).
+- The README shows one studio in five styles and explains styles and moods (1696d93).
+
+### Unchanged
+
+- Tools, response schemas, the catalog and dependencies.
+
 ## [0.27.0] — 2026-12-25
 
 0.26.0 was not published to npm. If you come from 0.25.0, read its notes below as well.
