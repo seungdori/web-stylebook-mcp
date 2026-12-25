@@ -39,7 +39,7 @@ describe('documentation links', () => {
       const text = readFileSync(join(root, doc), 'utf8');
       expect(text.indexOf('docs/demo/before-after.png'), doc).toBeGreaterThan(-1);
       expect(text.indexOf('docs/demo/before-after.png'), doc).toBeLessThan(text.indexOf('## '));
-      expect(text.length, doc).toBeLessThan(8000);
+      expect(text.length, doc).toBeLessThan(8500);
       expect(text, doc).toContain('npx skills add seungdori/web-stylebook-mcp');
     }
   });

@@ -14,21 +14,37 @@
 
 </div>
 
-![Left: a dashboard in a common generated style, with the outage below the fold. Right: the same page after one pass of the skill, with the degraded service and the open incident at the top.](https://raw.githubusercontent.com/seungdori/web-stylebook-mcp/master/docs/demo/before-after.png)
+![Left: a dashboard in a common generated style, with the outage below the fold. Right: the same page after the skill, with the outage at the top.](https://raw.githubusercontent.com/seungdori/web-stylebook-mcp/master/docs/demo/before-after.png)
 
 <sub>Left: a fixture dashboard written in a common generated style. Right: the same page after one
 pass of the `web-stylebook-design` skill, run by Claude Opus 5.5 with no human edits. Fictional
-data. [How it was made, what was measured, and what it does not show →](./docs/demo/README.md)</sub>
+data. [How it was made and what it does not show →](./docs/demo/README.md)</sub>
 
-- **It knows design.** It bundles 31 researched foundations with 45 attributed sources, 37
-  interface principles, 29 UX principles, 48 visual directions and 520 real-world references. Each
+- **It knows design.** It bundles 48 styles with six moods each, 31 researched foundations with 45
+  attributed sources, 37 interface principles, 29 UX principles and 520 real-world references. Each
   rule says when it applies, when it does not, and how to check the result.
 - **It makes the agent finish the job.** The agent captures the page, plans, edits the real source,
-  captures again and compares. The run counts as `complete` only with matched before/after
-  captures, kept links and test hooks, and behavior and accessibility checks. Otherwise the result
-  is `needs-work`, with a list of what is missing.
+  captures again and compares. The run counts as `complete` only with matched captures, kept links
+  and test hooks, and behavior and accessibility checks. Otherwise it is `needs-work`, with a list
+  of what is missing.
 - **It stays local.** No API key, no model calls, no network, and it never reads your files. The
   same input always gives the same output.
+
+## Styles and moods
+
+![The homepage of one pottery studio in five styles.](https://raw.githubusercontent.com/seungdori/web-stylebook-mcp/master/docs/demo/styles.jpg)
+
+<sub>One pottery studio in five styles, built once each by Claude Opus 5.5 from a short Korean brief that
+named a style but no mood. Fictional data; phone and street numbers are replaced.</sub>
+
+A style is a look, not a page to copy; the layout comes from your product. Each of the 48 styles has
+six moods: `midnight-noir` can be a hotel bar, a darkroom or a harbor at night. Name a style, and a
+mood if you like:
+
+> Use web-stylebook to build a pottery studio homepage in the `fusion-noir-metal` style, forge mood.
+
+If you name neither, the agent picks from three directions that `start_ui_design` suggests. See an
+example of every style at [webstylebook.com](https://webstylebook.com).
 
 ## Install
 
@@ -74,8 +90,8 @@ claude mcp add web-stylebook -- npx -y web-stylebook-mcp@latest
 ```
 
 This turns the server on for you in the current project. For every project, add `--scope user`
-after `add`. To share the server with your team, add `--scope project`: Claude Code then writes it
-to `.mcp.json` in the project root. You can also write that file yourself:
+after `add`. To share it with your team, add `--scope project`, which
+writes `.mcp.json` in the project root:
 
 ```json
 {
@@ -130,8 +146,7 @@ workspace, add it to `~/.copilot/mcp-config.json`:
 ```
 
 In a trusted workspace, VS Code starts servers from `.mcp.json` without another prompt. **MCP: List
-Servers** in the Command Palette shows the server. Older guides use `.vscode/mcp.json` with a
-`servers` key; VS Code now marks that format as deprecated.
+Servers** in the Command Palette shows the server. The older `.vscode/mcp.json` format is deprecated.
 
 ### Skill and other clients
 
@@ -150,16 +165,15 @@ Ask for a change to a screen you already have:
 
 > Improve the dashboard so on-call sees what is broken first.
 
-The agent captures the page and calls `get_design_improvement_plan`. It measures the page with
-`audit_rendered_ux` and walks the main task through eight areas, such as narrow screens and error
-states, to find what blocks it. Then it fixes the worst first, checks what the edit kept with
-`compare_page_revisions`, and finishes with `validate_design_improvement_result`. You get
-before/after screenshots, each finding with its UX law, each change with its reason, and what was
-not verified.
+The agent captures the page, calls `get_design_improvement_plan`, measures the page with
+`audit_rendered_ux` and walks the main task to find what blocks it. It fixes the worst first, checks
+what the edit kept with `compare_page_revisions`, and finishes with
+`validate_design_improvement_result`. You get before/after screenshots, each change with its reason,
+and what was not verified.
 
 For a new page, describe the product instead, for example *"a landing page for a payments API"*.
-The agent calls `start_ui_design` for the direction, its look and moods, fonts, photo plan and copy brief,
-and `compose_design_tokens` if it needs a theme. After building, it looks at the page at a phone and a
+The agent calls `start_ui_design` for the look, moods, fonts, photo plan and copy brief, and
+`compose_design_tokens` if it needs a theme. After building, it looks at the page at a phone and a
 desktop width, fixes what looks wrong, and runs `audit_copy` once.
 
 If you ask for a review only, the agent audits and reports without editing anything.
