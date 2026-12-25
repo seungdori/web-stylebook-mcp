@@ -6,106 +6,70 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.27.0] — 2026-12-25
+
+0.26.0 was not published to npm. If you come from 0.25.0, read its notes below as well.
+
 ### Breaking
 
-- A style is a look, not a layout. Each style used to carry the opening, section order and signature moves of its page
-  on the website, so three products in one style came out as the same page. Now it carries `look`: color, type,
-  surface, shape, space, motion, imagery, the CSS techniques that build it, and six moods. The page's layout comes from
-  the product.
-  - `structure` is `look` on `recommend_design_direction` candidates, `start_ui_design` and
-    `webstylebook://styles/{id}`. `archetype`, `signatureMoves` and each candidate's must-have moves are gone.
-    The structure schema is `webstylebook.structure.v2`.
-  - `webstylebook://styles/{id}` no longer returns `description`, `summary`, `layout`, `motion`, `typography`,
-    `visualProfile` and `constraints`, and `compose_design_tokens` no longer returns the contract's notes and its
-    comparison with the specimen: they are about the website's page. `webstylebook://styles` and `DESIGN.md` give the
-    look in one line instead.
-- `compose_design_tokens` returns the colors of the style's first mood unless `mood` names another, and
-  `webstylebook://styles/{id}` no longer returns `accent` and `palette`. `mood: "original"` returns the website's colors.
-- `audit_page_structure` findings carry `fix`, one sentence, instead of `replaceWith`, and `replacements` is gone.
-- `audit_page_structure` reports a generic page pattern as a `shape-observation` with a `styleId` too: NOT_VERIFIED
-  until you judge it against the task. A style forbids nothing any more: the 122 style-specific checks, the
-  `style-fidelity` claim, the lists of what to avoid and the style rules in `DESIGN.md` are gone. A `styleId` only
-  excuses a pattern that the style is known for.
-- `compose_design_tokens` without `contract` returns the values and `fonts`, the list of fonts to load, and leaves out
-  `visualContract` except in `json`. `webstylebook://styles/{id}` keeps the measured type, spacing, borders, radii,
-  shadows and motion, without the record of where the website's page used them.
-- A new page ends with a look at it on a phone and a desktop width and one `audit_copy`. `start_ui_design`,
-  `webstylebook://workflows/new-ui`, the `build-page` prompt, the skill and the client blocks no longer send every page
-  through `audit_page_structure`, `audit_rendered_craft`, the principle plans and `validate_design_audit_result`. Those
-  are for when you ask for a review. If you copied `skills/CLAUDE.md`, `skills/AGENTS.md` or the Cursor rule, copy it again.
-- The copy brief of `start_ui_design` no longer returns sample buttons and lines, and the photo plan of a local business
-  asks for what the place offers (`offer`) instead of `dishes`.
+- A style is a look with moods, not a page to copy. `structure` is now `look` on `recommend_design_direction`
+  candidates, `start_ui_design` and `webstylebook://styles/{id}`: color, type, surface, shape, space, motion, imagery
+  and CSS techniques. The layout comes from the product. `archetype`, `signatureMoves` and the must-have moves are
+  gone, and the schema is `webstylebook.structure.v2` (19075ab).
+- `webstylebook://styles/{id}` no longer returns `description`, `summary`, `layout`, `motion`, `typography`,
+  `visualProfile`, `constraints`, `accent` and `palette`. Read `look` and `moods` (19075ab).
+- `compose_design_tokens` returns the colors of the style's first mood unless `mood` names another.
+  `mood: "original"` returns the website's colors. Without `contract` it returns `visualContract` only in `json`, and it
+  no longer returns the contract's notes and its comparison with the specimen (19075ab).
+- `audit_page_structure` findings carry `fix`, one sentence, instead of `replaceWith` and `replacements`. The 122
+  style-specific checks and the `style-fidelity` claim are gone. A generic page pattern is a `shape-observation`,
+  NOT_VERIFIED until you judge it against the task (19075ab).
+- A new page ends with a look at it on a phone and a desktop width and one `audit_copy`. The other audits run when you
+  ask for a review. If you copied `skills/CLAUDE.md`, `skills/AGENTS.md` or the Cursor rule, copy it again (19075ab).
+- The copy brief of `start_ui_design` no longer returns sample buttons and lines, and the photo plan of a local
+  business asks for `offer` instead of `dishes` (19075ab).
 
 ### Added
 
-- Every style comes with six moods. A mood is one feeling the style can have, with its materials, light, pictures, two scenes and a few colors:
-  `midnight-noir` can be a reading room, a hotel bar, a winter dawn, a darkroom, a perfume cabinet or a harbor at night.
-  The two scenes of a mood show different kinds of screens, such as a wall of signs, one huge word, a place seen from
-  above or a surface so near that it fills everything. The mood and scene that `start_ui_design` lists first differ
-  from brief to brief.
-  `start_ui_design` and `webstylebook://styles/{id}` list them in `moods`. `compose_design_tokens` takes one as `mood`,
-  puts your own colors on top and matches the rest to them. `colorMode` works for every style: it picks a light or dark
-  mood, and `both` returns the mood twice, the second time with its ground and words traded. The agent writes the scene that fills the screen when the
-  page opens, builds it first and matches the colors afterwards. On a screen people work in or a page people read, the
-  work or the text is the scene (`layout.rule`).
-- `audit_rendered_ux` finds UX-law candidates on the rendered page from the craft probe: targets under
-  24×24 px, decisions with many options, competing filled actions, unnamed or placeholder-only fields,
-  long ungrouped forms, text fields for email, phone or URL, missing autocomplete, and errors that are
-  not tied to their field or do not say how to fix. Each candidate names its symptom, the UX laws behind
-  it, a priority hint and the action that confirms it.
-- An `explore` stage in the improvement workflow, between the before capture and the decision. The plan's
-  new `exploration` lists eight areas to walk the task through, priorities P0–P3, symptoms, and up to six
-  UX laws to look for first.
-- `get_ux_principle_plan` takes `symptoms` (what you saw on the page) and ranks the laws that bear on
-  them. Each returned law carries `inspect`: the question to ask, the checks an agent can run, the checks
-  only research answers, and when the law does not apply.
-- `validate_design_improvement_result` accepts `findings` and `exploration`. A fixed finding needs an
-  implemented change and a passing re-check, a P0 or P1 finding left open keeps the run `needs-work`, and
-  an improvement that rests only on visual finish (P3) is refused. Both are optional now and will be
-  required in the next validation version; until then a run without `findings` skips these rules.
-- `recommend_design_direction` and `start_ui_design` read use cases, page names and constraints written in
-  English, Korean or Japanese. "명품 시계 브랜드" and "高級時計ブランド" get the same first style as
-  "Luxury watch brand".
-- A constraint, or part of one, that did not change the ranking is listed in `missingInformation` instead of
-  being dropped: "WCAG AA", "Korean copy", or a color-mode or motion request worded in a way the server does
-  not recognize. Write one requirement per item. A color mode that the description names without clearly
-  asking for it is listed there too.
-- `compose_design_tokens` returns `techniques`: how to build the look's surfaces, edges and motion in CSS.
-- `start_ui_design` says when a must-have can be skipped (`skipIf`), such as the variant choice of a product sold in
-  one version. On an article, docs, changelog or release-notes page the copy brief uses the voice of that page, not the shop's.
-- When the top styles tie, `guidance` and `start_ui_design`'s `toSeparate` name the inputs that would
-  separate them.
-- Six interface design principles, 37 in all: `each-section-answers-a-new-question`,
-  `charts-match-the-numbers`, `ai-answers-can-be-checked`, `ai-asks-before-acting`,
-  `search-avoids-dead-ends` and `notifications-match-urgency`. Audit plans check them like the others, and
-  the foundations and symptoms they refine point to them.
+- Six moods for each of the 48 styles, each with its materials, light, pictures, two scenes and a few colors.
+  `compose_design_tokens` takes one as `mood` and puts your own colors on top. `colorMode` works for every style
+  (19075ab).
+- `compose_design_tokens` returns `techniques`, how to build the look in CSS, and `fonts`, the fonts to load (19075ab).
+- `audit_rendered_ux` finds likely usability problems on the rendered page, such as small targets, unnamed fields and
+  errors that do not say how to fix them (#68).
+- The improvement workflow has an `explore` stage, and `validate_design_improvement_result` accepts `findings` and
+  `exploration`. Both are optional now and will be required in the next validation version (#68).
+- `get_ux_principle_plan` takes `symptoms`, what you saw on the page (#68).
+- `recommend_design_direction` and `start_ui_design` read use cases, page names and constraints written in English,
+  Korean or Japanese. A constraint that did not change the ranking is listed in `missingInformation` (19075ab).
+- Six interface design principles, 37 in all, on repeated sections, chart accuracy, checking AI answers, approval before
+  AI acts, search dead ends and notification urgency (#69).
 
 ### Changed
 
-- `start_ui_design` loads the authored Google fonts with one stylesheet link instead of one per family, and the photo
-  rules explain the credit in `creditWhy`.
-- Catalog and visual contracts follow web stylebook `ee90b6d`: new descriptions for all 48 styles, and redesigned
-  `bento-bloom`, `zen-minimalism`, `neumorphism` and `y2k-retro`.
-- Tied styles are no longer listed by id. Styles with little motion, low upkeep, a quiet tone and a light
-  mode come first, in an order that depends on the brief.
-- A business's own site ("Dental clinic website") without a `productType` is not judged as a campaign page.
-- Improvement validation version 4: improvement plan hashes change.
-- Craft probe 2 also measures UX (`measurement.ux`). `audit_rendered_craft` accepts measurements from
-  probe 1 and 2.
-- The catalog's principles follow web stylebook `ee90b6d`.
-- Twelve design principles and the Doherty Threshold say more. `opening-earns-its-frame`,
-  `evidence-near-claim`, `relational-spacing` and `errors-say-how-to-fix` have a third check, so audit plans
-  that select them have one more item.
+- The catalog and visual contracts follow web stylebook `ee90b6d`. The catalog content hash is now
+  `sha256:2bb943b2ceac167e63b1dbd4d65d6e68906128ffd23a5ac510525e98778241dc` (19075ab).
+- Improvement validation version 4: every improvement plan hash changes. Audit plans that select a principle with a new
+  check have one more item (#68, #69).
+- Tied styles are listed in an order that depends on the brief instead of by id (19075ab).
+- `start_ui_design` loads the authored Google fonts with one stylesheet link (19075ab).
 
 ### Fixed
 
-- A dark-mode requirement ("must support dark mode", "dark only") lowered every dark style. It now lowers
-  only the styles that have no dark mood and no dark version on the website.
-- The first `next` call of `start_ui_design` failed because it had no `format`. It also asks for the color
-  mode the brief requires and starts from a mood that is light or dark enough.
-- `assets-font-choice` accepts the second typeface that a style's look asks for.
-- Opening hours written as "운영 시간" or "運営時間" no longer make a studio or a museum business software.
-- "Store" as a verb ("an app that stores recipes") no longer makes a product a shop.
+- "Dark mode required" lowered every dark style. It now lowers only the styles without a dark mood (19075ab).
+- The first `next` call of `start_ui_design` failed because it had no `format` (19075ab).
+- `assets-font-choice` accepts the second typeface that a style's look asks for (19075ab).
+- Opening hours written as "운영 시간" or "運営時間" no longer make a studio business software, and "store" as a verb no
+  longer makes a product a shop (19075ab).
+
+### For maintainers
+
+- `npm run guides:sync` lists the website's style pages that changed since their look was last reviewed, and a test
+  fails until each one is reviewed (19075ab).
+
+### Unchanged
+
+- Dependencies.
 
 ## [0.26.0] — 2026-12-20
 
