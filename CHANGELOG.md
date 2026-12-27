@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### For maintainers
+
+- `docs/listings.md` says that the official MCP Registry lists the server from 0.27.1 (2026-12-25), and has the
+  prepared awesome-mcp-servers line with the Glama backlink it requires (#8).
+
 ## [0.27.1] — 2026-12-25
 
 ### Changed

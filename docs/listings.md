@@ -1,7 +1,8 @@
 # Directory and registry listings
 
-Metadata for listing `web-stylebook-mcp` in MCP directories. Nothing here has been submitted. Each
-submission needs the maintainer's approval first.
+Metadata for listing `web-stylebook-mcp` in MCP directories. The [official MCP
+Registry](#official-mcp-registry) lists the server. Nothing else here has been submitted, and each
+other submission needs the maintainer's approval first.
 
 `tests/install-config.test.ts` checks that every install link and config block below starts the
 same command as the README. `tests/install-launch.test.ts` starts the server from each README
@@ -94,14 +95,22 @@ at the workspace root or from `~/.copilot/mcp-config.json`.
 
 ## Official MCP Registry
 
-- File: [`server.json`](../server.json), schema `2025-12-11`, the current released schema.
+Published on 2026-12-25 with version 0.27.1, the first version in the registry. To see the entry
+the registry serves now, run:
+
+```bash
+curl -s "https://registry.modelcontextprotocol.io/v0/servers?search=io.github.seungdori/web-stylebook-mcp"
+```
+
+- File: [`server.json`](../server.json), schema `2025-12-11`, which the registry accepted for 0.27.1.
 - Server name: `io.github.seungdori/web-stylebook-mcp`. It uses the GitHub namespace, so
   `mcp-publisher login github` as `seungdori` proves ownership.
 - npm ownership: the registry checks that `mcpName` in the published `package.json` equals the
-  server name. `mcpName` is in `package.json` from 0.16.0, so publish 0.16.0 to npm first.
+  server name.
 - On each release, set `version` and `packages[0].version` in `server.json` to the npm version.
   The install-config test fails if they differ from `package.json`.
-- Publish after the npm release: `mcp-publisher login github`, then `mcp-publisher publish`.
+- After each npm release, run `mcp-publisher login github`, then `mcp-publisher publish`, from the
+  release commit. Until then the registry serves the previous version.
 
 ## Smithery
 
@@ -157,3 +166,21 @@ the form loads after the type is chosen.
 
 Fill any later fields from the shared metadata. The page also offers a paid submission. Do not
 choose it without the maintainer's approval.
+
+## awesome-mcp-servers
+
+Checked on 2026-12-28. [punkpeye/awesome-mcp-servers](https://github.com/punkpeye/awesome-mcp-servers)
+takes a pull request that adds one line to its README, in alphabetical order within a category.
+Other design servers for coding agents are under **📐 Architecture & Design**.
+
+Its contributing guide requires a backlink to the server's [Glama
+listing](https://glama.ai/mcp/servers/seungdori/web-stylebook-mcp), and the pull request must say
+where the backlink is. Glama already lists the server, but neither the README nor webstylebook.com
+links to it, and its badge still counts 6 tools. Adding the backlink needs the maintainer's approval,
+like the submission.
+
+The line, with the language (📇), scope (🏠) and platform (🍎 🪟 🐧) marks from the list's legend:
+
+```markdown
+- [seungdori/web-stylebook-mcp](https://github.com/seungdori/web-stylebook-mcp) [![seungdori/web-stylebook-mcp MCP server](https://glama.ai/mcp/servers/seungdori/web-stylebook-mcp/badges/score.svg)](https://glama.ai/mcp/servers/seungdori/web-stylebook-mcp) 📇 🏠 🍎 🪟 🐧 - Design judgment for coding agents: 48 styles with six moods each, researched design and UX principles, and a before/after workflow that improves the UI you already have. Local stdio, no API key. `npx -y web-stylebook-mcp@latest`
+```
