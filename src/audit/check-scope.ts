@@ -52,6 +52,8 @@ export const AUDIT_CHECK_SCOPES: Readonly<Record<string, AuditCheckScope>> = {
   'form-errors-are-visible': { interactionPhases: OUTCOME_AFTER_ACTION },
   'navigation-and-route-behavior-works': { interactionPhases: OUTCOME_AFTER_ACTION },
   'navigation-semantics-match-behavior': { interactionPhases: OUTCOME_AFTER_ACTION },
+  // Opt-in interaction-states group: "pointing at a button … visibly changes it" is observed after the pointer moves.
+  'interaction-hover-feedback': { interactionPhases: OUTCOME_AFTER_ACTION },
 };
 
 export function checkScopeOf(checkId: string): AuditCheckScope | undefined {

@@ -30,8 +30,9 @@ args.json` (`tools` lists them, `schema <tool>` shows the arguments, `read <uri>
    and numbers without a source.
 
 That is the whole default. **When the user asks for a review**, call `get_design_audit_plan` with the
-groups that fit (`structure`, `copy`, `assets` and `craft` are answered by `audit_page_structure`,
-`audit_copy` and `audit_rendered_craft`), use `get_design_principle_plan` and `get_ux_principle_plan` with
+groups that fit (`structure`, `copy`, `assets`, `craft` and `interaction-states` are answered by
+`audit_page_structure`, `audit_copy`, `audit_rendered_craft` and `audit_rendered_checks`, which also answers
+overflow, contrast and focus), use `get_design_principle_plan` and `get_ux_principle_plan` with
 `phase: "validation"`, and submit real evidence to `validate_design_audit_result`. Missing evidence is
 NOT_VERIFIED, and `valid` describes contract validity, never design quality. UX principles are contextual
 decision prompts, not universal laws; design principles are a craft review rather than a fixed recipe.

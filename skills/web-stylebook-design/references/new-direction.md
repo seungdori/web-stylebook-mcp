@@ -50,13 +50,16 @@ That is the whole default. The measured audits below are for a review.
 ## When the user asks for a review
 
 1. `get_design_audit_plan` with `styleId`, `surfaces`, `locale`, and in `includeGroups` the groups that
-   fit the request (`structure`, `copy`, `assets` and `craft` are answered by the audit tools).
+   fit the request (`structure`, `copy`, `assets`, `craft` and `interaction-states` are answered by the audit
+   tools). A list replaces the default groups, so name them too for a full review.
 2. Collect evidence for every returned check from the rendered UI, source and interactions:
    - `audit_page_structure` on the rendered HTML and CSS, with the same `styleId` and `productType`.
      A generic pattern is an observation: judge it against the page's task. A missing must-have is a
      defect.
    - `audit_rendered_craft` with the craft probe (`webstylebook://craft/probe.js`) at a phone and a wide
      width. A value inside its band is not a claim that the page is beautiful.
+   - `audit_rendered_checks` with the same probe at three widths and your screenshots, for overflow,
+     text contrast and keyboard focus.
    - `get_design_principle_plan` and `get_ux_principle_plan` with `phase: "validation"`. They check what
      you built and do not decide it. Keep the evidence confidence labels.
 3. `validate_design_audit_result` with the exact plan query, `expectedPlanHash`, a target for each

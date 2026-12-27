@@ -61,7 +61,8 @@ const INFINITE_ANIMATIONS: Record<string, string> = {
 };
 const LOOPING_NAME = /marquee|ticker|scroll|blob|float|drift|shimmer|glow|gradient|orbit|wave|loop|aurora|spin|pulse|flicker|glitch|scan/;
 
-function splitVariants(className: string): string[] {
+/** `md:hover:bg-x` → ['md', 'hover', 'bg-x']: variants first, the utility last; brackets and parentheses stay whole. */
+export function splitVariants(className: string): string[] {
   const parts: string[] = [];
   let depth = 0; let start = 0;
   for (let i = 0; i < className.length; i++) {

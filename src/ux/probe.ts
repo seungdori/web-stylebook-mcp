@@ -319,6 +319,177 @@ export function uxMeasure(doc: any, win: any) {
   const step = /\bstep\s*\d+\s*(?:of|\/)\s*\d+/i.exec(pageText) || /\d+\s*\/\s*\d+\s*단계|단계\s*\d+\s*\/\s*\d+|\d+단계/.exec(pageText) || /ステップ\s*\d+(?:\s*\/\s*\d+)?/.exec(pageText);
   const progress = Boolean(step || doc.querySelector('progress, [role=progressbar], [aria-current=step]'));
 
+  // 6. Probe 3: text contrast (WCAG 1.4.3). The text color is composited over what is painted behind the element: its
+  // own background and its ancestors' down to the first opaque one, else the white canvas. A background image or
+  // gradient, a filter or blend mode, partial opacity, a positioned picture or overlay across the box, or a dark canvas
+  // leaves the pair unknown instead of guessed. Text in disabled controls is exempt, as WCAG allows.
+  const hex = (rgb: number[]) => `#${rgb.slice(0, 3).map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')}`;
+  const over = (top: number[], under: number[]) => [0, 1, 2].map((i) => top[i]! * top[3]! + under[i]! * (1 - top[3]!)).concat(1);
+  const opacityCache = new Map<any, number>();
+  const opacityAll = (el: any): number => {
+    if (!el || el.nodeType !== 1) return 1;
+    let o = opacityCache.get(el);
+    if (o === undefined) { o = (parseFloat(css(el).opacity) || 0) * opacityAll(el.parentElement); opacityCache.set(el, o); }
+    return o;
+  };
+  const OUT_OF_FLOW = /^(absolute|fixed)$/;
+  const paintsCache = new Map<any, boolean>();
+  const paints = (el: any): boolean => {
+    let v = paintsCache.get(el);
+    if (v === undefined) {
+      const s = css(el);
+      v = /^(img|picture|video|canvas|svg|iframe|object|embed)$/i.test(el.tagName) || s.backgroundImage !== 'none' || (rgbOf(s.backgroundColor) || [0, 0, 0, 0])[3]! > 0
+        || !!el.querySelector('img, picture, video, canvas');
+      paintsCache.set(el, v);
+    }
+    return v;
+  };
+  // A sibling that paints a picture or a color across a quarter or more of the box: the usual hero with text over an
+  // image, placed there by absolute positioning, negative margins or a transform. Siblings in plain flow do not overlap.
+  const overlapCache = new Map<any, boolean>();
+  const overlapped = (el: any): boolean => {
+    let v = overlapCache.get(el);
+    if (v !== undefined) return v;
+    v = false;
+    const parent = el.parentElement;
+    if (parent) {
+      const r = el.getBoundingClientRect();
+      for (const sib of (Array.from(parent.children) as any[]).slice(0, 40)) {
+        if (sib === el) continue;
+        const q = sib.getBoundingClientRect();
+        const w = Math.min(r.right, q.right) - Math.max(r.left, q.left), h = Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top);
+        if (w > 0 && h > 0 && w * h >= r.width * r.height * 0.25 && paints(sib) && visible(sib)) { v = true; break; }
+      }
+    }
+    overlapCache.set(el, v);
+    return v;
+  };
+  // A positioned ::before or ::after that paints across a quarter or more of the box: an overlay, not an icon beside the text.
+  const pseudoPaints = (el: any) => ['::before', '::after'].some((pseudo) => {
+    const s = win.getComputedStyle(el, pseudo);
+    if (s.content === 'none' || s.content === 'normal' || !OUT_OF_FLOW.test(s.position)) return false;
+    if (s.backgroundImage === 'none' && !((rgbOf(s.backgroundColor) || [0, 0, 0, 0])[3]! > 0)) return false;
+    const r = el.getBoundingClientRect();
+    const w = parseFloat(s.width), h = parseFloat(s.height);
+    return !(w >= 0 && h >= 0) || w * h >= r.width * r.height * 0.25;
+  });
+  const canvasPaint = (): any => {
+    const scheme = `${css(doc.documentElement).colorScheme || ''}`;
+    const dark = /dark/.test(scheme) && (!/light/.test(scheme) || (win.matchMedia && win.matchMedia('(prefers-color-scheme: dark)').matches));
+    return dark ? { why: 'canvas' } : { rgb: [255, 255, 255, 1] };
+  };
+  const paintCache = new Map<any, any>();
+  const paintBehind = (el: any): any => {
+    if (!el || el.nodeType !== 1) return canvasPaint();
+    const cached = paintCache.get(el);
+    if (cached) return cached;
+    const s = css(el);
+    const bg = rgbOf(s.backgroundColor) || [0, 0, 0, 0];
+    const backdrop = s.backdropFilter || s.webkitBackdropFilter || 'none';
+    let out: any;
+    if (s.backgroundImage !== 'none') out = { why: /gradient\(/.test(s.backgroundImage) ? 'gradient' : 'image' };
+    else if ((s.filter && s.filter !== 'none') || (s.mixBlendMode && s.mixBlendMode !== 'normal') || (bg[3]! < 0.99 && backdrop !== 'none')) out = { why: 'effect' };
+    else if (overlapped(el) || pseudoPaints(el)) out = { why: 'overlay' };
+    else if (bg[3]! >= 0.99) out = { rgb: bg };
+    else {
+      const under = paintBehind(el.parentElement);
+      out = under.why || bg[3]! <= 0 ? under : { rgb: over(bg, under.rgb) };
+    }
+    paintCache.set(el, out);
+    return out;
+  };
+  const everything = Array.from(body.querySelectorAll('*')) as any[];
+  if (everything.length > 10000) LIMITS.push(`contrast: checked the first 10000 of ${everything.length} elements`);
+  let textChecked = 0;
+  let lowest: number | null = null;
+  const below: any[] = [];
+  const unresolved: any[] = [];
+  for (const el of everything.slice(0, 10000)) {
+    if (/^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE|OPTION|OPTGROUP|SELECT|TEXTAREA)$/.test(el.tagName) || el.closest('svg, math')) continue;
+    let own = '';
+    for (const node of Array.from(el.childNodes) as any[]) if (node.nodeType === 3) own += node.textContent;
+    own = own.replace(/\s+/g, ' ').trim();
+    if (!own || !/[\p{L}\p{N}]/u.test(own) || !visible(el)) continue;
+    const r = el.getBoundingClientRect();
+    if (r.width <= 2 || r.height <= 2 || el.closest('[disabled], [aria-disabled="true"]')) continue;
+    const s = css(el);
+    textChecked++;
+    const fillValue = s.webkitTextFillColor && !/currentcolor/i.test(s.webkitTextFillColor) ? s.webkitTextFillColor : s.color;
+    const fg = rgbOf(fillValue);
+    const why = !fg ? 'color' : fg[3]! < 0.05 ? 'text-fill' : opacityAll(el) < 0.99 ? 'opacity' : '';
+    const behind = why ? { why } : paintBehind(el);
+    if (behind.why) { unresolved.push({ sel: selectorOf(el), why: behind.why }); continue; }
+    const fgOn = fg![3]! < 1 ? over(fg!, behind.rgb) : fg!;
+    const a = lum(fgOn), b = lum(behind.rgb);
+    const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    const px = parseFloat(s.fontSize) || 16;
+    const weight = parseInt(s.fontWeight, 10) || 400;
+    const large = px >= 24 || (px >= 18.66 && weight >= 700);
+    // Floored, so a ratio just under 4.5 is never shown as 4.50.
+    const shown = Math.floor(ratio * 100) / 100;
+    if (lowest === null || shown < lowest) lowest = shown;
+    if (ratio < (large ? 3 : 4.5)) below.push({ sel: selectorOf(el), text: short(own, 40), fg: hex(fgOn), bg: hex(behind.rgb), ratio: shown, px: Math.round(px * 10) / 10, weight, large });
+  }
+  const pairs = new Map<string, any>();
+  for (const item of below.slice().sort((x, y) => x.ratio - y.ratio)) { const key = `${item.fg}|${item.bg}|${item.large}`; if (!pairs.has(key)) pairs.set(key, item); }
+  const contrast = {
+    checked: textChecked, below: below.length, unknown: unresolved.length, lowest, capped: everything.length > 10000,
+    samples: [...pairs.values()].slice(0, 6), unknownSamples: unresolved.slice(0, 4),
+  };
+
+  // 7. Probe 3: focus. Each focusable control gets focus from script, and the probe compares how the control and the
+  // boxes that often draw its ring (its ::before and ::after, parent, next sibling, first child and label) look before
+  // and after, with CSS transitions finished first. Focus moves from control to control without a blur, because a
+  // script focus after a blur does not match :focus-visible in Chromium. Focus and scroll go back where they were.
+  const FOCUS_PROPS = ['outline-style', 'outline-width', 'outline-color', 'outline-offset', 'box-shadow', 'border-top-color', 'border-right-color', 'border-bottom-color', 'border-left-color', 'border-top-width', 'border-bottom-width', 'background-color', 'background-image', 'color', 'text-decoration-line', 'text-decoration-color', 'transform', 'opacity', 'filter'];
+  const settle = (els: any[]) => {
+    for (const el of els) {
+      if (!el || typeof el.getAnimations !== 'function') continue;
+      for (const anim of el.getAnimations({ subtree: true })) if (typeof anim.transitionProperty === 'string') { try { anim.finish(); } catch { /* keeps running */ } }
+    }
+  };
+  const focusable = targets.filter((t) => t.el.tabIndex >= 0);
+  if (focusable.length > 40) LIMITS.push(`focus: checked the first 40 of ${focusable.length} controls`);
+  const previous = doc.activeElement;
+  const fx = win.scrollX, fy = win.scrollY;
+  let focusChecked = 0, focusShown = 0, focusNone = 0, focusUnknown = 0;
+  const missing: any[] = [];
+  const shownSamples: any[] = [];
+  let last: any = null;
+  for (const t of focusable.slice(0, 40)) {
+    const el = t.el;
+    const boxes: Array<[any, string | null]> = [[el, null], [el, '::before'], [el, '::after']];
+    for (const other of [el.parentElement, el.nextElementSibling, el.firstElementChild, el.labels && el.labels[0]]) if (other && !boxes.some(([box]) => box === other)) boxes.push([other, null]);
+    const look = () => boxes.map(([box, pseudo]) => { const st = win.getComputedStyle(box, pseudo); return FOCUS_PROPS.map((prop) => st.getPropertyValue(prop)).join('|'); });
+    const els = boxes.map(([box]) => box);
+    settle(els);
+    const before = look();
+    try { el.focus({ preventScroll: true, focusVisible: true }); } catch { continue; }
+    if (doc.activeElement !== el) continue;
+    last = el;
+    settle(els);
+    let focusVisible = false;
+    try { focusVisible = el.matches(':focus-visible'); } catch { /* engine without :focus-visible */ }
+    const after = look();
+    focusChecked++;
+    const changed: string[] = [];
+    before.forEach((value, i) => {
+      if (value === after[i]) return;
+      const x = value.split('|'), y = after[i]!.split('|');
+      FOCUS_PROPS.forEach((prop, k) => { if (x[k] !== y[k] && !changed.includes(prop)) changed.push(prop); });
+    });
+    if (changed.length) { focusShown++; if (shownSamples.length < 3) shownSamples.push({ sel: selectorOf(el), props: changed.slice(0, 4) }); }
+    else if (focusVisible) { focusNone++; if (missing.length < 6) missing.push({ sel: selectorOf(el), label: short(nameOf(el), 40) }); }
+    else focusUnknown++;
+  }
+  if (last) {
+    if (previous && previous !== body && previous !== last && typeof previous.focus === 'function') { try { previous.focus({ preventScroll: true }); } catch { /* left blurred */ } }
+    if (doc.activeElement === last) last.blur();
+    settle([last.parentElement || last]);
+  }
+  if (win.scrollX !== fx || win.scrollY !== fy) win.scrollTo(fx, fy);
+  const focus = { checked: focusChecked, shown: focusShown, none: focusNone, unknown: focusUnknown, missing, shownSamples };
+
   return {
     targets: { count: targets.length, under24: crowded.length, under44, inline: targets.filter((t) => t.inline).length, samples },
     choices: choices.filter((c) => c.count >= 2).sort((a, b) => b.count - a.count).slice(0, 12),
@@ -326,6 +497,8 @@ export function uxMeasure(doc: any, win: any) {
     forms,
     errors,
     status: { live, progress, stepText: step ? short(step[0], 40) : null },
+    contrast,
+    focus,
     limits: LIMITS,
   };
 }

@@ -9,7 +9,7 @@ import { uxMeasure } from '../ux/probe.js';
  * The probe is assembled from the functions below with Function.prototype.toString, so each stays self-contained:
  * no imports, no module constants, nothing a compiler would have to rewrite. The pure ones are unit-tested in Node.
  */
-export const CRAFT_PROBE_VERSION = '2';
+export const CRAFT_PROBE_VERSION = '3';
 export const CRAFT_PROBE_URI = 'webstylebook://craft/probe.js';
 /**
  * Last-line bands the probe applies in the page and audit_rendered_craft applies again (CRAFT_BANDS): a heading's last
@@ -686,6 +686,37 @@ export async function craftMeasure(doc: any, win: any, bands: { headingLastShare
   // Broken Korean words first, so the cap below never drops one for a short last line.
   lines.sort((a, b) => (a.kind === 'mid-word' ? 0 : 1) - (b.kind === 'mid-word' ? 0 : 1));
 
+  // Probe 3: when the page scrolls sideways, the elements that stick out past the viewport from a parent that fits,
+  // farthest first, so a fix can name them. Content inside a box that clips or scrolls sideways does not count.
+  const overflowX = Math.max(0, root.scrollWidth - root.clientWidth);
+  const overflowBy: Array<{ sel: string; px: number }> = [];
+  if (overflowX > 1 && body) {
+    const viewW = root.clientWidth;
+    const all = Array.from(body.querySelectorAll('*')) as any[];
+    if (all.length > 8000) LIMITS.push(`overflow: checked the first 8000 of ${all.length} elements`);
+    const clipCache = new Map<any, boolean>();
+    const clipped = (el: any): boolean => {
+      const parent = el.parentElement;
+      if (!parent || parent === body || parent === root) return false;
+      let v = clipCache.get(parent);
+      if (v === undefined) { v = /^(auto|scroll|hidden|clip)$/.test(css(parent).overflowX) || clipped(parent); clipCache.set(parent, v); }
+      return v;
+    };
+    const past = (el: any) => rectOf(el).right + scrollX - viewW;
+    for (const el of all.slice(0, 8000)) {
+      const s = css(el);
+      if (s.position === 'fixed' || s.display === 'none' || s.display === 'contents') continue;
+      const r = rectOf(el);
+      if (r.width <= 0 || r.height <= 0 || past(el) <= 1) continue;
+      const parent = el.parentElement;
+      if (parent && parent !== body && parent !== root && css(parent).display !== 'contents' && past(parent) > 1) continue;
+      if (clipped(el)) continue;
+      const sel = selectorOf(el);
+      if (!overflowBy.some((o) => o.sel === sel)) overflowBy.push({ sel, px: Math.round(past(el)) });
+    }
+    overflowBy.sort((a, b) => b.px - a.px);
+  }
+
   let inset: number | null = null;
   for (const info of blocks.values()) {
     if ((info.block.textContent || '').trim().length < 20) continue;
@@ -693,9 +724,9 @@ export async function craftMeasure(doc: any, win: any, bands: { headingLastShare
     if (r.width > 0 && (inset === null || r.left + scrollX < inset)) inset = Math.round(r.left + scrollX);
   }
   return {
-    schema: 'webstylebook.craft-measure.v1', probeVersion: '2',
+    schema: 'webstylebook.craft-measure.v1', probeVersion: '3',
     viewport: { width: win.innerWidth, height: win.innerHeight }, lang: root.getAttribute('lang') || '', fontsReady,
-    page: { width: pageW, height: pageH, overflowX: Math.max(0, root.scrollWidth - root.clientWidth), inset, hiddenChars },
+    page: { width: pageW, height: pageH, overflowX, overflowBy: overflowBy.slice(0, 3), inset, hiddenChars },
     styles: styleList.slice(0, 30), faces, scriptPairs, lines: lines.slice(0, 16), collisions: collisions.slice(0, 8),
     color: { neutral: round(neutral / pageArea, 0.001), image: round(image / pageArea, 0.001), hues },
     spacing: spacingList,
@@ -704,7 +735,8 @@ export async function craftMeasure(doc: any, win: any, bands: { headingLastShare
     figures,
     decorations: decorations.slice(0, 10).map(({ area: _area, ...rest }) => rest),
     limits: LIMITS,
-    // Probe 2: what the page offers to act on, judged by audit_rendered_ux.
+    // Probe 2: what the page offers to act on, judged by audit_rendered_ux; probe 3 adds text contrast and focus,
+    // judged by audit_rendered_checks.
     ux: uxMeasure(doc, win),
   };
 }

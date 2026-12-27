@@ -31,11 +31,11 @@ describe('MCP contract', () => {
     expect(instructions).toContain('read-only');
   });
 
-  it('exposes exactly the 18 compute tools, all read-only and without an outputSchema', async () => {
+  it('exposes exactly the 20 compute tools, all read-only and without an outputSchema', async () => {
     const { tools } = await client.listTools();
     expect(tools.map((t) => t.name).sort()).toEqual([
-      'audit_copy', 'audit_page_structure', 'audit_rendered_craft', 'audit_rendered_ux',
-      'compare_design_directions', 'compare_page_revisions', 'compose_design_tokens', 'get_design_audit_plan',
+      'audit_copy', 'audit_page_structure', 'audit_rendered_checks', 'audit_rendered_craft', 'audit_rendered_ux',
+      'build_style_specimen', 'compare_design_directions', 'compare_page_revisions', 'compose_design_tokens', 'get_design_audit_plan',
       'get_design_improvement_plan', 'get_design_principle_plan', 'get_design_reference', 'get_ui_state_plan',
       'get_ux_principle_plan',
       'recommend_design_direction',
@@ -79,7 +79,7 @@ describe('MCP contract', () => {
     expect(body.domains).toContain('design-principles');
     expect(body.domains).toContain('principles');
     expect(body.domains).toContain('references');
-    expect(body.tools).toHaveLength(18);
+    expect(body.tools).toHaveLength(20);
     expect(body.structure).toMatchObject({ schema: 'webstylebook.structure.v2', styles: 48, catalogStyles: 48, globalBannedPatterns: 9 });
     expect(body.structure.rulesetHash).toMatch(/^sha256:[0-9a-f]{64}$/);
     expect(body.resourceUriTemplates).toContain('webstylebook://design-principles/{id}');
@@ -621,11 +621,12 @@ describe('MCP contract', () => {
     }
   });
 
-  it('lists 9 prompts and renders one', async () => {
+  it('lists 10 prompts and renders one', async () => {
     const { prompts } = await client.listPrompts();
     expect(prompts.map((p) => p.name).sort()).toEqual([
       'audit-design-direction', 'audit-design-principles', 'audit-ux-principles', 'build-page',
       'complete-ui-states', 'design-product', 'design-screen', 'improve-ui', 'redesign-with-style',
+      'review-in-fresh-context',
     ]);
     expect([...PROMPT_NAMES].sort()).toEqual(prompts.map((p) => p.name).sort());
     const got = await client.getPrompt({ name: 'design-product', arguments: { product: 'SRE dashboard' } });
@@ -645,5 +646,23 @@ describe('MCP contract', () => {
     expect(text).toContain('marketing-landing');
     expect(text).toContain('locale "ko"');
     await expect(client.getPrompt({ name: 'build-page', arguments: { product: 'x', pageRole: 'homepage' } })).rejects.toThrow();
+  });
+
+  it('review-in-fresh-context judges first impressions before any tool, stays read-only and plans every measured group', async () => {
+    const args = { request: 'a checkout page for a bakery', target: 'http://localhost:3000/checkout' };
+    const text = ((await client.getPrompt({ name: 'review-in-fresh-context', arguments: { ...args, styleId: 'platform-core' } })).messages[0]!.content as any).text as string;
+    const order = ['five seconds', 'keyboard only', 'audit_rendered_checks', 'audit_page_structure', 'build_style_specimen', 'get_design_audit_plan', 'validate_design_audit_result'];
+    const at = order.map((step) => text.indexOf(step));
+    expect(at.every((index) => index >= 0), text).toBe(true);
+    expect([...at].sort((a, b) => a - b)).toEqual(at);
+    expect(text).toContain('"a checkout page for a bakery"');
+    expect(text).toMatch(/Do not read the builder's notes/);
+    expect(text).toMatch(/Stay read-only/);
+    expect(text).toContain('shows "hover"');
+    expect(text).toContain('["build","layout","fidelity","content","behavior","principles","docs","anti-patterns","structure","assets","copy","craft","interaction-states"]');
+    const plain = ((await client.getPrompt({ name: 'review-in-fresh-context', arguments: args })).messages[0]!.content as any).text as string;
+    expect(plain).not.toContain('build_style_specimen');
+    expect(plain).toContain('do not guess one from the page');
+    expect(plain).toMatch(/^5\. Call get_design_audit_plan with includeGroups/m);
   });
 });

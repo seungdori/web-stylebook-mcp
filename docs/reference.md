@@ -82,7 +82,7 @@ Explore before deciding (the `explore` stage). The plan's `exploration` gives ei
 primary task through (first view, hierarchy, navigation, input, states, narrow screens, keyboard,
 repeated use), priorities P0–P3, the symptoms to name what you see, and up to six UX laws to look
 for first, each with `inspect`: the question to ask, the checks an agent can run, the checks only
-research answers, and when the law does not apply. Run the craft probe (probe 2 also measures UX) at
+research answers, and when the law does not apply. Run the craft probe (it also measures UX) at
 a narrow and a wide viewport and pass it to **`audit_rendered_ux`**: it returns candidates such as
 targets under 24×24 px, decisions with many options, competing filled actions, unnamed fields and
 errors that do not say how to fix, each with its symptom, laws and the action that confirms it.
@@ -370,6 +370,37 @@ inside its band, not that the page is beautiful. `craft-decoration-purpose` and 
 need your captures and judgement. `get_design_principle_plan` names the craft techniques that refine
 the principles it selects, and `get_design_improvement_plan` returns them with `category: "craft"`.
 
+## Rendered checks, states and specimens
+
+Probe 3 adds three measurements to the craft probe: how far the page scrolls sideways and which elements stick
+out, the contrast of visible text over its CSS background, and what changed on each control when the probe gave it
+focus. Run it at one width in each band of `no-horizontal-scroll` (≤390px, 391–1439px, ≥1440px) and pass up to
+three results to **`audit_rendered_checks`** with your own screenshots:
+
+| `shows` | Capture | Settles |
+|---|---|---|
+| `page` | each measured viewport as rendered | `no-horizontal-scroll` |
+| `focus` | the screen after pressing Tab | `keyboard-focus-is-visible` |
+| `hover` | a button under the pointer, with `selector` and `changed` | `interaction-hover-feedback` (opt-in; a phone width is not applicable) |
+
+Contrast uses WCAG AA on the unrounded ratio (4.5:1, 3:1 for text of 24px or 18.66px bold) and needs no
+screenshot. Text over an image, a gradient, an overlay or a filter is counted as unknown, and the check stays
+`NOT_VERIFIED` until you judge it on a screenshot. Focus that matches `:focus-visible` but changes nothing is a
+failure; a control that did not match after a script focus is undecided, and the screenshot after Tab settles it.
+The same finding at another width points to the first one, and the text lists each fix once.
+
+`audit_page_structure` with `includeGroups: ["interaction-states"]` reads the state rules of the CSS and Tailwind
+classes you pass in. It reports a focus outline removed with no other focus style (`:focus:not(:focus-visible)`
+removes it only for the pointer), styled buttons and button-like links with no hover rule, and styled disabled
+controls with no `:disabled` or `[aria-disabled]` rule. A page that links stylesheets you did not pass gets
+`NOT_VERIFIED`, not a pass.
+
+**`build_style_specimen`** returns one HTML sheet of a style in one of its moods. Open it in your browser, wait for
+`document.fonts.ready`, capture it at 390×844 and 1440×900, and call the tool again with `captures`. Each capture
+comes back as `ok`, `stale` (another `specimenHash`), `fonts-loading`, `unplanned` or `duplicate`. Once both widths
+are `ok`, `reference` lists the artifacts to cite in the `expected` field of the `style-direction-is-visible`
+screenshot evidence. The server never opens a browser; the sheet loads the style's web fonts in yours.
+
 ## What an agent builds with it
 
 A different brief — *"a marketing landing page for **Throughline**, a B2B SaaS that turns scattered customer feedback (support tickets, sales calls, app reviews, Slack) into one prioritized roadmap."* No layout, no hero, no styling was specified. Following the companion skill, the agent composed the opening **from the product's core idea** instead of reaching for a stock hero: the right half is a bespoke diagram of the product's actual mechanic — feedback sources converging into an auto-ranked roadmap — not a decorative card you could paste onto any other site.
@@ -541,12 +572,14 @@ for a review.
 | **`get_ux_principle_plan`** | A focused apply-and-verify plan selected by observed symptoms, outcomes, surface, phase, or principle ids — with questions, cautions, confidence, references, and `inspect` (how to look for each law on a real page) | Principles are contextual prompts, not universal laws or a substitute for research |
 | **`get_ui_state_plan`** | Required / recommended / domain UI states for a surface (data-table, form, checkout, chat, developer-console) — triggers, must-show, must-not, a11y, motion | Covers the states agents forget: empty, error, loading, edge |
 | **`compose_design_tokens`** | Role-based tokens as `json` / `css-variables` / `tailwind` / `typescript` with the CSS techniques that build the look, or a whole `DESIGN.md` file (`design-md`); opt into the shared visual contract to preserve authored style values and editor changes | Contract mode uses authored color modes and applies only explicitly accepted contrast repairs |
+| **`build_style_specimen`** | One self-contained HTML sheet of a style in one of its moods: the eight type roles, thirteen colors, controls and a surface, from the same CSS variables `compose_design_tokens` returns, with a `specimenHash`; your captures at 390×844 and 1440×900 come back as a reference to cite | The server never renders or screenshots; the sheet shows a look, not a layout to copy |
 | **`get_design_audit_plan`** | Localized, surface-aware checks with stable ids, severity, applicability, required evidence, remediation, user-facing content checks, selected principle checks, and UI-state coverage | The tool plans the audit but never pretends it inspected your project; missing evidence is `NOT_VERIFIED`, not `PASS` |
 | **`validate_design_audit_result`** | Contract validation for the plan query, target matrix, durable evidence references, and one verdict per check/target, with normalized verdicts and stable hashes | It verifies coverage and evidence consistency, not visual quality; `valid: true` is never an overall design pass |
 | **`audit_copy`** | Template lines and unsourced claims in the visible text of a page (or plain copy), each with its selector or line, the matched text and the fix; with `productType`, the voice's register and sentence length; evidence and results for the `copy` group, in at most 16 KiB | Pattern matching, not a reading: a template line is an observation until you judge it, and a clean result does not mean the copy is good |
 | **`audit_rendered_craft`** | Type pairing, tracking and leading by size, size steps, line breaks, color restraint, spacing, icons, images and figures measured on the rendered page by the craft probe: findings per viewport, fixes, differences from reference pages, and evidence and results for the `craft` group, in at most 16 KiB | The host runs the probe and the server judges its JSON; a PASS means a value sits inside its band, not that the page is beautiful |
-| **`audit_rendered_ux`** | UX-law candidates measured on the rendered page by the craft probe (probe 2): targets under 24×24 px without clear space (WCAG 2.5.8), decisions with many options, competing filled actions in the first view, unnamed or placeholder-only fields, long ungrouped forms, text fields for email, phone or URL, missing autocomplete, and untied or generic errors — each with its symptom, laws, a priority hint and the action that confirms it | Candidates, not verdicts: the agent confirms each on the page; states after submit, keyboard and timing need the walkthrough |
-| **`audit_page_structure`** | Generic page patterns found in the HTML and CSS you pass in, each with its location, observed values and fix; with `productType`, the must-haves the page is missing or keeps off the first screen; plus evidence and results for the `structure` audit group | Declared-style heuristics, not a browser; a clean result is not a design pass |
+| **`audit_rendered_checks`** | `no-horizontal-scroll`, `body-text-meets-contrast` and `keyboard-focus-is-visible` answered from up to three probe 3 measurements (one per breakpoint band) and your own screenshots, and the opt-in `interaction-hover-feedback` from the controls you pointed at; evidence and results for `validate_design_audit_result` and the bands still missing, in at most 20 KiB | Contrast comes from CSS colors, so text over an image, a gradient or an overlay stays unknown; focus is given by `element.focus()`, and a verdict the plan asks a screenshot for stays `NOT_VERIFIED` without one |
+| **`audit_rendered_ux`** | UX-law candidates measured on the rendered page by the craft probe (probe 2 or later): targets under 24×24 px without clear space (WCAG 2.5.8), decisions with many options, competing filled actions in the first view, unnamed or placeholder-only fields, long ungrouped forms, text fields for email, phone or URL, missing autocomplete, and untied or generic errors — each with its symptom, laws, a priority hint and the action that confirms it | Candidates, not verdicts: the agent confirms each on the page; states after submit, keyboard and timing need the walkthrough |
+| **`audit_page_structure`** | Generic page patterns found in the HTML and CSS you pass in, each with its location, observed values and fix; with `productType`, the must-haves the page is missing or keeps off the first screen; plus evidence and results for the `structure` audit group; with `includeGroups: ["interaction-states"]`, the `:hover`, `:focus-visible` and `:disabled` rules of its controls | Declared-style heuristics, not a browser; a clean result is not a design pass |
 | **`compare_page_revisions`** | Before/after comparison of a redesign: which links, form fields and labels, field options, form buttons, handlers, test hooks, script selectors, headings, figures, landmarks, visible words, and product must-haves it kept, reworded, or dropped, with `acknowledged` for intended removals; plus evidence and results for a `revisionPreservation` audit plan | Static markup, not a browser; it does not run your scripts or record screenshots |
 
 **Catalog:** 520 real-world design references · 48 styles · 37 interface design principles · 29 UX principles · 51 structured audit checks · 37 components · 5 surfaces · 57 UI-state recipes · 29 motion profiles · 14 product archetypes.
@@ -646,7 +679,14 @@ Foundation detail accepts one optional `locale=en|ko|ja` parameter. `manifest.de
 
 Ready-made MCP prompts for common workflows:
 
-`build-page` · `improve-ui` · `design-product` · `design-screen` · `complete-ui-states` · `redesign-with-style` · `audit-design-direction` · `audit-design-principles` · `audit-ux-principles`
+`build-page` · `improve-ui` · `design-product` · `design-screen` · `complete-ui-states` · `redesign-with-style` · `audit-design-direction` · `review-in-fresh-context` · `audit-design-principles` · `audit-ux-principles`
+
+`review-in-fresh-context` takes `request`, `target` and optionally `styleId` and `locale`, for a reviewer who did
+not build the page: a new session that reads only the request and the page, not the builder's notes. It writes
+down first impressions at 390px and 1440px before any tool, walks the task with the mouse and the keyboard, then
+measures with `audit_rendered_checks`, `audit_rendered_ux`, `audit_rendered_craft`, `audit_page_structure` (with
+`interaction-states`), `audit_copy` and, with a style, `build_style_specimen`, and validates against a plan that
+lists the default groups and every measured group. It stays read-only and reports fixes without applying them.
 
 `build-page` takes `product`, `pageRole` and `locale` and walks one new page from `start_ui_design`
 to a look at the result and one `audit_copy`.
@@ -742,7 +782,7 @@ what is missing as warnings; `coverage.state` is `full` only when both are. A pl
 validator and do not feed `planHash`; `supersedes` and `scopeExclusions` are optional, and the result
 hash includes `scopeExclusions` only when given. With `includeGroups` containing `structure`,
 the plan adds one check per generic page pattern, which needs `manual` evidence of the task judgment when the pattern is there, and `productType` adds one per must-have;
-`audit_page_structure` returns evidence and results for those check ids that the validator accepts as they are. The opt-in `copy` group adds one check per copy pattern of the plan's `locale` (with `productType`, also the voice checks), answered by `audit_copy`; the opt-in `assets` group adds the font and image checks (`assets-font-choice` only with `styleId`), answered by `assets.evidence` and `assets.results` of `audit_page_structure`. The opt-in `craft` group adds the 15 craft checks, answered by `audit_rendered_craft`; `craft-decoration-purpose` and `craft-reference-match` need screenshot and manual evidence. With `revisionPreservation: true`, the plan holds only the `redesign-kept-*` checks that `compare_page_revisions` answers. The result carries content-addressed plan,
+`audit_page_structure` returns evidence and results for those check ids that the validator accepts as they are. The opt-in `copy` group adds one check per copy pattern of the plan's `locale` (with `productType`, also the voice checks), answered by `audit_copy`; the opt-in `assets` group adds the font and image checks (`assets-font-choice` only with `styleId`), answered by `assets.evidence` and `assets.results` of `audit_page_structure`. The opt-in `craft` group adds the 15 craft checks, answered by `audit_rendered_craft`; `craft-decoration-purpose` and `craft-reference-match` need screenshot and manual evidence. The opt-in `interaction-states` group adds `interaction-focus-style`, `interaction-hover-style` and `interaction-disabled-style`, answered by `interactionStates.evidence` and `interactionStates.results` of `audit_page_structure`, and `interaction-hover-feedback`, answered by `audit_rendered_checks`. An `includeGroups` list replaces the default groups, so list them too when you add an opt-in group to a full review. `audit_rendered_checks` also answers `no-horizontal-scroll`, `body-text-meets-contrast` and `keyboard-focus-is-visible` of the default groups. With `revisionPreservation: true`, the plan holds only the `redesign-kept-*` checks that `compare_page_revisions` answers. The result carries content-addressed plan,
 evidence-bundle, and normalized-result hashes for comparable rechecks. The tool never opens the
 artifact references and never turns contract validity into a design-quality score.
 

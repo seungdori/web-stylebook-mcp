@@ -81,7 +81,7 @@ API 키 없음. 모델 호출 없음. 네트워크 없음. 프로젝트 파일�
 (첫 화면, 위계, 메뉴와 이동, 입력, 상태, 좁은 화면, 키보드, 반복 사용), 우선순위 P0~P3, 본 것을 부를
 증상 목록, 먼저 찾아볼 UX 법칙 최대 6개를 줍니다. 법칙마다 `inspect`가 붙습니다. 물어볼 질문,
 에이전트가 직접 할 수 있는 확인, 조사로만 답할 수 있는 확인, 법칙을 적용하지 않는 경우입니다.
-좁은 화면과 넓은 화면에서 craft probe(probe 2는 UX도 잽니다)를 실행해 **`audit_rendered_ux`**에
+좁은 화면과 넓은 화면에서 craft probe(UX도 잽니다)를 실행해 **`audit_rendered_ux`**에
 넘기세요. 24×24px보다 작은 대상, 선택지가 많은 결정, 서로 경쟁하는 채워진 버튼, 이름 없는 필드,
 고치는 방법을 말하지 않는 오류 같은 후보를 돌려줍니다. 후보마다 증상, 법칙, 확인할 행동이 붙습니다.
 `get_ux_principle_plan`에 `symptoms`를 주면 관찰한 증상과 관련된 법칙을 먼저 고릅니다. P3은
@@ -372,6 +372,35 @@ PASS는 잰 값이 기준 범위 안에 있다는 뜻이지 페이지가 아름�
 `craft-reference-match`는 직접 캡처하고 판단해야 합니다. `get_design_principle_plan`은 고른 원칙을 다듬는
 craft 기술을 알려 주고, `get_design_improvement_plan`은 `category: "craft"`로 그 기술을 돌려줍니다.
 
+## 렌더 검사, 상태 규칙, 스타일 견본
+
+probe 3은 craft probe에 측정값 세 가지를 더합니다. 페이지가 가로로 얼마나 스크롤되고 어떤 요소가 튀어나오는지, 보이는
+글자와 그 CSS 배경의 대비, probe가 focus를 준 컨트롤마다 바뀐 것입니다. `no-horizontal-scroll`의 구간(≤390px,
+391–1439px, ≥1440px)마다 한 폭에서 실행하고, 결과 최대 3개를 직접 찍은 스크린샷과 함께 **`audit_rendered_checks`**에
+넘기세요.
+
+| `shows` | 캡처 | 확정하는 검사 |
+|---|---|---|
+| `page` | 잰 뷰포트마다 렌더된 화면 | `no-horizontal-scroll` |
+| `focus` | Tab을 누른 뒤의 화면 | `keyboard-focus-is-visible` |
+| `hover` | 포인터를 올린 버튼, `selector`와 `changed` 포함 | `interaction-hover-feedback`(선택, 휴대폰 폭은 해당 없음) |
+
+대비는 반올림하지 않은 비율로 WCAG AA(4.5:1, 24px 이상이나 굵은 18.66px 이상은 3:1)를 보며 스크린샷이 필요 없습니다.
+이미지, 그라디언트, 덮개, 필터 위의 글자는 판단 못 함으로 세고, 스크린샷으로 판단할 때까지 `NOT_VERIFIED`로 둡니다.
+`:focus-visible`이 맞는데 아무것도 바뀌지 않으면 실패입니다. 스크립트 focus 뒤에 맞지 않은 컨트롤은 판단 못 함이고,
+Tab 뒤의 스크린샷으로 확정합니다. 다른 폭에서 같은 결과는 첫 결과를 가리키고, 텍스트는 수정 방법을 한 번만 적습니다.
+
+`audit_page_structure`에 `includeGroups: ["interaction-states"]`를 주면 넘긴 CSS와 Tailwind 클래스의 상태 규칙을 읽습니다.
+다른 focus 표시 없이 지운 outline(`:focus:not(:focus-visible)`은 포인터에서만 지웁니다), hover 규칙이 없는 꾸민 버튼과
+버튼 모양 링크, `:disabled`나 `[aria-disabled]` 규칙이 없는 꾸민 비활성 컨트롤을 알려 줍니다. 넘기지 않은 스타일시트를
+불러오는 페이지는 통과가 아니라 `NOT_VERIFIED`를 받습니다.
+
+**`build_style_specimen`**은 스타일 하나를 무드 하나로 보여 주는 HTML 견본을 돌려줍니다. 브라우저에서 열고
+`document.fonts.ready`를 기다린 뒤 390×844와 1440×900에서 캡처하고, `captures`를 넣어 도구를 다시 부르세요. 캡처마다
+`ok`, `stale`(다른 `specimenHash`), `fonts-loading`, `unplanned`, `duplicate` 중 하나가 돌아옵니다. 두 폭이 모두 `ok`이면
+`reference`가 `style-direction-is-visible` 스크린샷 증거의 `expected`에 인용할 캡처를 알려 줍니다. 서버는 브라우저를 열지
+않습니다. 견본의 웹 글꼴은 사용자의 브라우저가 불러옵니다.
+
 ## 에이전트가 이걸로 만든 결과물
 
 다른 브리프 — *"흩어진 고객 피드백(지원 티켓, 세일즈 콜, 앱 리뷰, 슬랙)을 하나의 우선순위 로드맵으로 정리해주는 B2B SaaS **Throughline**의 마케팅 랜딩."* 레이아웃도, 히어로도, 스타일도 지정하지 않았습니다. 동반 스킬을 따라 에이전트는 스톡 히어로로 도망치는 대신 **제품의 핵심 아이디어에서** 첫 화면을 구성했습니다 — 오른쪽 절반은 다른 사이트에 복붙할 수 있는 장식 카드가 아니라, 제품의 실제 메커니즘(피드백 소스가 모여 자동 랭킹된 로드맵이 되는)을 그린 맞춤 다이어그램입니다.
@@ -539,12 +568,14 @@ for a review.
 | **`get_ux_principle_plan`** | 관찰한 증상·결과 목표·화면·설계 단계·원칙 ID로 고른 적용/검증 계획 — 질문·주의점·근거 신뢰도·참고 링크와 `inspect`(실제 페이지에서 법칙을 찾는 방법) 포함 | 원칙은 보편 법칙이나 사용자 조사의 대체물이 아니라 맥락별 점검 질문입니다 |
 | **`get_ui_state_plan`** | 표면(데이터 테이블·폼·체크아웃·채팅·개발자 콘솔)의 필수/권장/도메인 UI 상태 — 트리거·표시 필수·금지·접근성·모션 | 에이전트가 잊는 상태까지: 빈·에러·로딩·엣지 |
 | **`compose_design_tokens`** | 역할 기반 토큰을 `json` / `css-variables` / `tailwind` / `typescript`로 출력하고 스타일을 만드는 CSS 기법을 함께 주거나, `DESIGN.md` 파일 하나(`design-md`)로 내보내며, 공통 시각 명세를 선택하면 스타일 원본과 편집값을 보존 | 명세에 작성된 색상 모드를 사용하며, 명시적으로 수락한 대비 수정만 적용합니다 |
+| **`build_style_specimen`** | 스타일 하나를 무드 하나로 보여 주는 독립 HTML 견본: 글자 역할 8개, 색 13개, 컨트롤, 면을 `compose_design_tokens`와 같은 CSS 변수로 만들고 `specimenHash`를 붙입니다. 390×844와 1440×900에서 찍은 캡처를 넘기면 인용할 reference로 돌려줍니다 | 서버는 렌더링도 스크린샷도 하지 않습니다. 견본은 따라 할 배치가 아니라 스타일의 모습을 보여 줍니다 |
 | **`get_design_audit_plan`** | 안정적인 검사 ID·심각도·적용 조건·필요 증거·수정 방향·사용자용 콘텐츠 검사·선택 원칙 검사·UI 상태 범위를 담은 다국어 감사 계획 | 프로젝트를 실제로 봤다고 가장하지 않으며, 증거가 없으면 `PASS`가 아니라 `NOT_VERIFIED`입니다 |
 | **`validate_design_audit_result`** | plan query·대상 행렬·지속 가능한 증거 참조·검사/대상별 판정을 검증하고 정규화 판정과 안정 hash를 반환 | 범위와 증거 정합성을 검증할 뿐 시각 품질을 판정하지 않으며, `valid: true`는 전체 디자인 통과가 아닙니다 |
 | **`audit_copy`** | 페이지의 보이는 텍스트(또는 일반 텍스트)에서 찾은 템플릿 문구와 출처 없는 주장을 selector나 줄, 일치한 문구, 고칠 방향과 함께 줍니다. `productType`을 주면 보이스의 존댓말 체계와 문장 길이도 봅니다. `copy` 그룹의 evidence와 results를 16 KiB 안에 줍니다 | 독해가 아니라 패턴 검사입니다. 템플릿 문구는 판단하기 전까지 관찰이고, 깨끗한 결과가 좋은 문구라는 뜻은 아닙니다 |
 | **`audit_rendered_craft`** | craft probe가 렌더한 화면에서 잰 글꼴 짝, 크기별 자간·행간, 크기 단계, 줄바꿈, 색 절제, 간격, 아이콘·이미지·도판: 뷰포트별 결과, 수정법, 참고 페이지와의 차이, `craft` 그룹용 evidence와 results를 16 KiB 안에 | probe는 호스트가 실행하고 서버는 그 JSON을 판정합니다. PASS는 값이 기준 범위 안에 있다는 뜻이지 페이지가 아름답다는 뜻이 아닙니다 |
-| **`audit_rendered_ux`** | craft probe(probe 2)가 렌더한 화면에서 잰 UX 법칙 후보: 여백 없이 24×24px보다 작은 대상(WCAG 2.5.8), 선택지가 많은 결정, 첫 화면에서 경쟁하는 채워진 버튼, 이름이 없거나 placeholder뿐인 필드, 묶지 않은 긴 폼, 이메일·전화·URL을 받는 텍스트 필드, 빠진 autocomplete, 연결되지 않았거나 막연한 오류 — 후보마다 증상, 법칙, 우선순위 힌트, 확인할 행동 | 판정이 아니라 후보입니다. 에이전트가 페이지에서 하나씩 확인합니다. 제출 후 상태, 키보드, 응답 시간은 직접 해 봐야 합니다 |
-| **`audit_page_structure`** | 넘겨받은 HTML·CSS에서 흔한 페이지 패턴을 찾아, 위치·관찰값·고치는 법과 함께 반환합니다. `productType`을 주면 페이지에 없거나 첫 화면 밖에 있는 필수 요소도 알려 줍니다. `structure` 감사 그룹용 증거와 결과도 만듭니다 | 브라우저가 아니라 선언된 스타일로 판단하며, 결과가 깨끗해도 디자인 통과가 아닙니다 |
+| **`audit_rendered_checks`** | 구간마다 하나씩 잰 probe 3 측정값 최대 3개와 직접 찍은 스크린샷으로 답하는 `no-horizontal-scroll`, `body-text-meets-contrast`, `keyboard-focus-is-visible`, 그리고 포인터로 가리킨 컨트롤로 답하는 선택 검사 `interaction-hover-feedback`: `validate_design_audit_result`용 evidence와 results, 아직 빠진 구간을 20 KiB 안에 | 대비는 CSS 색으로 계산하므로 이미지·그라디언트·덮개 위의 글자는 판단 못 함으로 둡니다. focus는 `element.focus()`로 주고, 계획이 스크린샷을 요구하는 판정은 스크린샷이 없으면 `NOT_VERIFIED`로 둡니다 |
+| **`audit_rendered_ux`** | craft probe(probe 2 이상)가 렌더한 화면에서 잰 UX 법칙 후보: 여백 없이 24×24px보다 작은 대상(WCAG 2.5.8), 선택지가 많은 결정, 첫 화면에서 경쟁하는 채워진 버튼, 이름이 없거나 placeholder뿐인 필드, 묶지 않은 긴 폼, 이메일·전화·URL을 받는 텍스트 필드, 빠진 autocomplete, 연결되지 않았거나 막연한 오류 — 후보마다 증상, 법칙, 우선순위 힌트, 확인할 행동 | 판정이 아니라 후보입니다. 에이전트가 페이지에서 하나씩 확인합니다. 제출 후 상태, 키보드, 응답 시간은 직접 해 봐야 합니다 |
+| **`audit_page_structure`** | 넘겨받은 HTML·CSS에서 흔한 페이지 패턴을 찾아, 위치·관찰값·고치는 법과 함께 반환합니다. `productType`을 주면 페이지에 없거나 첫 화면 밖에 있는 필수 요소도 알려 줍니다. `structure` 감사 그룹용 증거와 결과도 만듭니다. `includeGroups: ["interaction-states"]`를 주면 컨트롤의 `:hover`, `:focus-visible`, `:disabled` 규칙도 봅니다 | 브라우저가 아니라 선언된 스타일로 판단하며, 결과가 깨끗해도 디자인 통과가 아닙니다 |
 | **`compare_page_revisions`** | 리디자인 전후를 비교해 링크, 폼 필드와 라벨, 선택지, 폼 버튼, 핸들러, 테스트 훅, 스크립트 선택자, 제목, 그림, 랜드마크, 보이는 단어 수, 제품 필수 요소 중 무엇을 유지·문구 변경·삭제했는지 알려 줍니다. 의도한 삭제는 `acknowledged`로 표시합니다. `revisionPreservation` 감사 계획용 증거와 결과도 만듭니다 | 브라우저가 아니라 정적 마크업 비교이며, 스크립트를 실행하거나 스크린샷을 남기지 않습니다 |
 
 **카탈로그:** 실제 디자인 레퍼런스 520 · 스타일 48 · 인터페이스 디자인 원칙 37 · UX 원칙 29 · 구조화 감사 검사 51 · 컴포넌트 37 · 표면 5 · UI 상태 레시피 57 · 모션 프로파일 29 · 제품 아키타입 14.
@@ -646,7 +677,13 @@ webstylebook://craft/guide/{locale} · /craft/probe.js · /craft/probe-playwrigh
 
 자주 쓰는 워크플로우용 MCP 프롬프트:
 
-`build-page` · `improve-ui` · `design-product` · `design-screen` · `complete-ui-states` · `redesign-with-style` · `audit-design-direction` · `audit-design-principles` · `audit-ux-principles`
+`build-page` · `improve-ui` · `design-product` · `design-screen` · `complete-ui-states` · `redesign-with-style` · `audit-design-direction` · `review-in-fresh-context` · `audit-design-principles` · `audit-ux-principles`
+
+`review-in-fresh-context`는 `request`, `target`과 선택 인자 `styleId`, `locale`을 받습니다. 페이지를 만들지 않은 검토자가
+만든 사람의 메모 없이 요청과 페이지만 보고 새 세션에서 검토하게 합니다. 도구를 쓰기 전에 390px와 1440px에서 첫인상을
+적고, 마우스와 키보드로 과제를 해 봅니다. 그다음 `audit_rendered_checks`, `audit_rendered_ux`, `audit_rendered_craft`,
+`audit_page_structure`(`interaction-states` 포함), `audit_copy`, 스타일이 있으면 `build_style_specimen`으로 재고, 기본 그룹과
+잰 그룹을 모두 넣은 계획으로 검증합니다. 읽기만 하고, 고칠 내용은 적용하지 않고 보고합니다.
 
 `build-page`는 `product`, `pageRole`, `locale`을 받아 새 페이지 하나를 `start_ui_design`부터
 화면 확인과 `audit_copy` 한 번까지 진행합니다.
@@ -738,7 +775,7 @@ viewport·phase·범위 규칙은 validator에 있고 `planHash`에 들어가지
 `scopeExclusions`는 선택 사항이며, result hash는 `scopeExclusions`를 줬을 때만 그것을 포함합니다.
 `includeGroups`에 `structure`를 넣으면
 plan에 흔한 페이지 패턴마다 검사가 1개씩 붙습니다. 패턴이 있으면 과업을 방해하는지 판단한 `manual` 증거가 필요합니다. `productType`을 주면 필수 요소마다 1개씩 더 붙습니다. `audit_page_structure`는 이 검사 id에 맞는 evidence와
-results를 돌려주고, validator는 그대로 받습니다. 선택 그룹 `copy`는 plan의 `locale`에 해당하는 문구 패턴마다 검사를 1개씩 붙이고(`productType`을 주면 보이스 검사도 붙습니다), `audit_copy`가 답합니다. 선택 그룹 `assets`는 글꼴과 이미지 검사를 붙이고(`assets-font-choice`는 `styleId`가 있을 때만), `audit_page_structure`의 `assets.evidence`와 `assets.results`가 답합니다. 선택 그룹 `craft`는 craft 검사 15개를 붙이고 `audit_rendered_craft`가 답합니다. `craft-decoration-purpose`와 `craft-reference-match`에는 스크린샷과 manual 증거가 필요합니다. `revisionPreservation: true`를 주면 plan에는 `compare_page_revisions`가 답하는 `redesign-kept-*` 검사만 들어갑니다. 재검증 가능한 비교를 위해 plan,
+results를 돌려주고, validator는 그대로 받습니다. 선택 그룹 `copy`는 plan의 `locale`에 해당하는 문구 패턴마다 검사를 1개씩 붙이고(`productType`을 주면 보이스 검사도 붙습니다), `audit_copy`가 답합니다. 선택 그룹 `assets`는 글꼴과 이미지 검사를 붙이고(`assets-font-choice`는 `styleId`가 있을 때만), `audit_page_structure`의 `assets.evidence`와 `assets.results`가 답합니다. 선택 그룹 `craft`는 craft 검사 15개를 붙이고 `audit_rendered_craft`가 답합니다. `craft-decoration-purpose`와 `craft-reference-match`에는 스크린샷과 manual 증거가 필요합니다. 선택 그룹 `interaction-states`는 `interaction-focus-style`, `interaction-hover-style`, `interaction-disabled-style`을 붙이고 `audit_page_structure`의 `interactionStates.evidence`와 `interactionStates.results`가 답합니다. `interaction-hover-feedback`은 `audit_rendered_checks`가 답합니다. `includeGroups` 목록은 기본 그룹을 대신하므로, 전체 리뷰에 선택 그룹을 더할 때는 기본 그룹도 함께 적으세요. `audit_rendered_checks`는 기본 그룹의 `no-horizontal-scroll`, `body-text-meets-contrast`, `keyboard-focus-is-visible`에도 답합니다. `revisionPreservation: true`를 주면 plan에는 `compare_page_revisions`가 답하는 `redesign-kept-*` 검사만 들어갑니다. 재검증 가능한 비교를 위해 plan,
 evidence bundle, 정규화된 result의 content-addressed hash도 반환합니다. 이 툴은 artifact를
 직접 열지 않으며 계약 유효성을 디자인 품질 점수로 바꾸지 않습니다.
 

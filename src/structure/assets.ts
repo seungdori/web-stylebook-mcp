@@ -169,6 +169,16 @@ function googleFamilies(url: string): string[] | null {
   return out;
 }
 
+/** The family a known font CDN stylesheet loads. */
+function cdnFamily(url: string): string | undefined {
+  return Object.entries(CDN_FONT_STYLESHEETS).find(([family, sheet]) => url === sheet || (PRETENDARD.test(family) && PRETENDARD.test(url)) || (/wanted/i.test(family) && /wanted-?sans/i.test(url)))?.[0];
+}
+
+/** A stylesheet that loads fonts (Google Fonts, a known font CDN, or a URL that says font), not page rules. */
+export function isFontStylesheet(url: string): boolean {
+  return !!googleFamilies(url) || !!cdnFamily(url) || /font|typekit|type\.|typography/i.test(url);
+}
+
 function loadedFonts(page: PageModel, sources: readonly string[]) {
   const urls: string[] = [];
   for (const element of page.html.elements) {
@@ -184,8 +194,8 @@ function loadedFonts(page: PageModel, sources: readonly string[]) {
   for (const url of urls) {
     const fromGoogle = googleFamilies(url);
     if (fromGoogle) { google.push(url); for (const family of fromGoogle) families.add(lower(family)); continue; }
-    const cdn = Object.entries(CDN_FONT_STYLESHEETS).find(([family, sheet]) => url === sheet || (PRETENDARD.test(family) && PRETENDARD.test(url)) || (/wanted/i.test(family) && /wanted-?sans/i.test(url)));
-    if (cdn) { families.add(lower(cdn[0])); if (PRETENDARD.test(cdn[0])) families.add('pretendard'); continue; }
+    const cdn = cdnFamily(url);
+    if (cdn) { families.add(lower(cdn)); if (PRETENDARD.test(cdn)) families.add('pretendard'); continue; }
     if (/font|typekit|type\.|typography/i.test(url)) unknownSheet = true;
   }
   const faces: Array<{ family: string; display: boolean }> = [];

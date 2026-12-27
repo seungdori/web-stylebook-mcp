@@ -50,8 +50,13 @@ import {
 import { HEX_COLOR_INPUT } from '../tokens/contrast.js';
 import { DESIGN_MD_PLACEMENTS } from '../tokens/design-md.js';
 import {
-  auditPageStructure, PAGE_LIMITS, StructureAuditError, type StructureAuditResult,
+  auditPageStructure, PAGE_LIMITS, STRUCTURE_OPT_IN_GROUPS, StructureAuditError, type StructureAuditResult,
 } from '../structure/audit.js';
+import {
+  auditRenderedChecks, RENDERED_CHECK_IDS, RENDERED_LIMITS, RenderedChecksError, renderRenderedChecks, SCREENSHOT_SUBJECTS,
+  type AuditRenderedChecksInput,
+} from '../rendered/checks.js';
+import { buildStyleSpecimen, renderStyleSpecimen, SPECIMEN_MAX_CAPTURES } from '../tokens/specimen.js';
 import type { StyleLookSummary } from '../structure/guidance.js';
 import { MUST_HAVE_CONDITION_IDS, MUST_HAVE_CONDITION_REASON } from '../structure/must-haves.js';
 import {
@@ -233,6 +238,7 @@ function toToolError(e: unknown, repo: CatalogRepository): ToolError {
   if (e instanceof ImprovementResultError) return new ToolError('INVALID_INPUT', e.message);
   if (e instanceof CraftAuditError) return new ToolError('INVALID_INPUT', e.message);
   if (e instanceof UxAuditError) return new ToolError('INVALID_INPUT', e.message);
+  if (e instanceof RenderedChecksError) return new ToolError('INVALID_INPUT', e.message);
   if (e instanceof ToolError) return e;
   if (e instanceof StatePlanError) {
     return new ToolError('STATE_SURFACE_NOT_FOUND', e.message, repo.listSurfaces().map((s) => s.id));
@@ -503,7 +509,7 @@ export function registerTools(server: McpServer, repo: CatalogRepository): void 
 
   server.registerTool('get_design_audit_plan', {
     title: 'Build an evidence-backed design audit plan',
-    description: 'Call when the user asks for a review or an audit, not on every new page, to get the checks to verify. Return a localized, surface-aware audit checklist with stable check ids, severity, applicability, required evidence, remediation, verdict definitions, user-facing content checks, selected principle checks, and UI-state coverage. The host should confirm audit coverage and change depth with the user before choosing includeGroups. Include the opt-in "structure" group (with styleId) to add automated checks for generic page patterns, answered by audit_page_structure; add productType to that group for one check per product must-have. Include "copy" (answered by audit_copy; productType adds voice checks), "assets" (fonts and images, answered by audit_page_structure) and "craft" (type, line breaks, color, spacing and assets measured on the rendered page, answered by audit_rendered_craft) the same way. Each selected design or UX principle adds one check per verify sentence (principle-<design|ux>-<id>-verify-<n>) that names the evidence method it accepts: static, browser, agent-review, or participant/analytics; an agent run of its own never answers a sentence that needs participants. This tool does not inspect a project: the host must collect actual rendered/code/interaction evidence, and missing evidence is NOT_VERIFIED rather than PASS.',
+    description: 'Call when the user asks for a review or an audit, not on every new page, to get the checks to verify. Return a localized, surface-aware audit checklist with stable check ids, severity, applicability, required evidence, remediation, verdict definitions, user-facing content checks, selected principle checks, and UI-state coverage. The host should confirm audit coverage and change depth with the user before choosing includeGroups. Include the opt-in "structure" group (with styleId) to add automated checks for generic page patterns, answered by audit_page_structure; add productType to that group for one check per product must-have. Include "copy" (answered by audit_copy; productType adds voice checks), "assets" (fonts and images, answered by audit_page_structure) "craft" (type, line breaks, color, spacing and assets measured on the rendered page, answered by audit_rendered_craft) and "interaction-states" (hover, focus and disabled rules, answered by audit_page_structure with includeGroups, and hover feedback recorded by audit_rendered_checks) the same way. audit_rendered_checks also answers no-horizontal-scroll, body-text-meets-contrast and keyboard-focus-is-visible of the default groups from the probe and your screenshots. Each selected design or UX principle adds one check per verify sentence (principle-<design|ux>-<id>-verify-<n>) that names the evidence method it accepts: static, browser, agent-review, or participant/analytics; an agent run of its own never answers a sentence that needs participants. This tool does not inspect a project: the host must collect actual rendered/code/interaction evidence, and missing evidence is NOT_VERIFIED rather than PASS.',
     inputSchema: auditPlanInputShape,
     annotations: READ_ONLY,
   }, async (args): Promise<ToolResult> => {
@@ -520,7 +526,7 @@ export function registerTools(server: McpServer, repo: CatalogRepository): void 
 
   server.registerTool('audit_page_structure', {
     title: 'Audit a built page for generic structural patterns',
-    description: `Call when the user asks for a review of a page, with its rendered HTML and CSS, to find generic template patterns and missing must-haves. Deterministically inspect submitted page markup (offline; the server never reads files) for the generic SaaS template (centered hero over a gradient blob, all-text centered stack, stock-photo hero, logo strip, "trusted by" band, icon feature cards, testimonial carousel, generic closing CTA banner and the page skeleton they form); with styleId, a pattern that style is built on is not reported. With productType, it also reports which of that product type's must-haves (the same list recommend_design_direction returns) the page is missing (FIX_NOW) or keeps off its first screen, which is estimated from markup (RISK); mustHaveConditions sets named must-haves aside, with a reason, where the page does not need them. Pass the rendered HTML (for example document.documentElement.outerHTML) and the page's CSS text; Tailwind utility classes are understood without the stylesheet. Each finding names the location, the observed values, and what to do about it. Also returns evidence and results shaped for validate_design_audit_result with the "structure" audit group. Each finding carries a claim: a generic pattern is only a shape observation, returned as NOT_VERIFIED until you judge against the page's task whether it gets in the way and submit that judgment as manual evidence; a missing must-have is a required-element result. An assets section checks fonts (declared web fonts are loaded, set font-display: swap and, with styleId, are the style's or its pairings') and images (placeholders, unknown hosts, Unsplash/Pexels credits, alt, reserved size) with evidence and results for the "assets" audit group. Declared-style heuristics, not a browser: a clean result is not a design pass. Limits: html ${PAGE_LIMITS.htmlChars} characters, ${PAGE_LIMITS.cssFiles} stylesheets, ${PAGE_LIMITS.cssTotalChars} CSS characters in total.`,
+    description: `Call when the user asks for a review of a page, with its rendered HTML and CSS, to find generic template patterns and missing must-haves. Deterministically inspect submitted page markup (offline; the server never reads files) for the generic SaaS template (centered hero over a gradient blob, all-text centered stack, stock-photo hero, logo strip, "trusted by" band, icon feature cards, testimonial carousel, generic closing CTA banner and the page skeleton they form); with styleId, a pattern that style is built on is not reported. With productType, it also reports which of that product type's must-haves (the same list recommend_design_direction returns) the page is missing (FIX_NOW) or keeps off its first screen, which is estimated from markup (RISK); mustHaveConditions sets named must-haves aside, with a reason, where the page does not need them. Pass the rendered HTML (for example document.documentElement.outerHTML) and the page's CSS text; Tailwind utility classes are understood without the stylesheet. Each finding names the location, the observed values, and what to do about it. Also returns evidence and results shaped for validate_design_audit_result with the "structure" audit group. Each finding carries a claim: a generic pattern is only a shape observation, returned as NOT_VERIFIED until you judge against the page's task whether it gets in the way and submit that judgment as manual evidence; a missing must-have is a required-element result. An assets section checks fonts (declared web fonts are loaded, set font-display: swap and, with styleId, are the style's or its pairings') and images (placeholders, unknown hosts, Unsplash/Pexels credits, alt, reserved size) with evidence and results for the "assets" audit group. includeGroups ["interaction-states"] adds interactionStates: :hover, :focus-visible and :disabled rules for controls. Declared-style heuristics, not a browser: a clean result is not a design pass. Limits: html ${PAGE_LIMITS.htmlChars} characters, ${PAGE_LIMITS.cssFiles} stylesheets, ${PAGE_LIMITS.cssTotalChars} CSS characters in total.`,
     inputSchema: {
       html: z.string().min(1).max(PAGE_LIMITS.htmlChars),
       css: z.array(z.string().max(PAGE_LIMITS.cssChars)).max(PAGE_LIMITS.cssFiles).optional(),
@@ -530,6 +536,7 @@ export function registerTools(server: McpServer, repo: CatalogRepository): void 
       targetId: z.string().trim().min(1).max(160).optional(),
       viewportWidth: z.number().int().min(PAGE_LIMITS.viewportMin).max(PAGE_LIMITS.viewportMax).optional(),
       locale: LOCALE.optional(),
+      includeGroups: z.array(z.enum(STRUCTURE_OPT_IN_GROUPS)).max(STRUCTURE_OPT_IN_GROUPS.length).describe('opt-in groups to answer as well: "interaction-states" checks the hover, focus and disabled rules').optional(),
     },
     annotations: READ_ONLY,
   }, async (args): Promise<ToolResult> => {
@@ -596,6 +603,31 @@ export function registerTools(server: McpServer, repo: CatalogRepository): void 
     try {
       const result = auditRenderedUx(args as AuditRenderedUxInput);
       return ok(result as unknown as Record<string, unknown>, renderUxAudit(result));
+    } catch (e) { return errorResult(toToolError(e, repo)); }
+  });
+
+  server.registerTool('audit_rendered_checks', {
+    title: 'Answer overflow, contrast, focus and hover checks from the rendered page',
+    description: `Call during a review, after the page renders, to answer audit-plan checks that only the rendered page settles. Run the probe from ${CRAFT_PROBE_URI} (or ${CRAFT_PROBE_PLAYWRIGHT_URI}; probe 3 or later) at up to ${RENDERED_LIMITS.measurements} widths, one in each band of ≤390px, 391–1439px and ≥1440px, and pass each result in measurements. no-horizontal-scroll reads how far the page scrolls sideways and which elements stick out; body-text-meets-contrast reads text colors composited over their CSS backgrounds against WCAG AA (4.5:1, 3:1 for large text), leaving text over images or gradients unknown; keyboard-focus-is-visible reads what changed when the probe gave each control focus. Pass your own screenshots in screenshots (shows "page" for each viewport, "focus" after pressing Tab): a verdict that the plan asks a screenshot for stays NOT_VERIFIED without one. interaction-hover-feedback (opt-in "interaction-states" group, add it to checks) records the controls you pointed at with the mouse at the wider widths (a phone has no hover): pass shows "hover" with the selector and whether it changed. Returns evidence and results for validate_design_audit_result, one target per measurement, and the bands still missing. Read-only and offline: the server never opens the page or the images.`,
+    inputSchema: {
+      measurements: z.array(zCraftMeasurement).min(1).max(RENDERED_LIMITS.measurements).describe('what the probe returned, one per viewport; set targetId to match the audit targets, at most 64 characters to keep the result within its 20 KiB budget'),
+      checks: z.array(z.enum(RENDERED_CHECK_IDS)).min(1).max(RENDERED_CHECK_IDS.length).describe('the checks to answer; default no-horizontal-scroll, body-text-meets-contrast and keyboard-focus-is-visible').optional(),
+      screenshots: z.array(z.object({
+        targetId: z.string().trim().min(1).max(160).describe('a targetId of the measurements'),
+        shows: z.enum(SCREENSHOT_SUBJECTS).describe('page: the viewport as rendered; focus: after pressing Tab; hover: with the pointer on a control'),
+        artifactRef: z.string().trim().min(1).max(200).describe('your own reference to the image, such as a file path'),
+        selector: z.string().trim().min(1).max(200).describe('the control in the picture; required for hover').optional(),
+        changed: z.boolean().describe('hover: the control looked different under the pointer than without it').optional(),
+        contentHash: z.string().regex(/^sha256:[0-9a-f]{64}$/).optional(),
+        capturedAt: z.string().trim().min(1).max(40).optional(),
+      }).strict()).max(RENDERED_LIMITS.screenshots).optional(),
+      locale: LOCALE.optional(),
+    },
+    annotations: READ_ONLY,
+  }, async (args): Promise<ToolResult> => {
+    try {
+      const result = auditRenderedChecks(args as AuditRenderedChecksInput);
+      return ok(result as unknown as Record<string, unknown>, renderRenderedChecks(result));
     } catch (e) { return errorResult(toToolError(e, repo)); }
   });
 
@@ -718,6 +750,34 @@ export function registerTools(server: McpServer, repo: CatalogRepository): void 
           [`webstylebook://styles/${args.primaryStyleId}`]);
       }
       return ok(result as unknown as Record<string, unknown>, renderTokens(result as ComposeDesignTokensResult), [`webstylebook://styles/${args.primaryStyleId}`]);
+    } catch (e) { return errorResult(toToolError(e, repo)); }
+  });
+
+  server.registerTool('build_style_specimen', {
+    title: 'Build a style specimen sheet for the host to capture',
+    description: 'Call when you want to see a style in one of its moods before or beside the page. It returns one self-contained HTML sheet of the style\'s type roles, colors, controls and a surface, built from the same CSS variables compose_design_tokens returns, with a specimenHash and the viewports to capture (390×844 and 1440×900). The server never renders or screenshots: open the html in your browser, wait for fonts, capture each viewport, and call again with captures (specimenHash, width, height, artifactRef, fontsReady). The second call reports each capture as ok, stale, fonts-loading, unplanned or duplicate, lists missing widths, and once both are in returns a reference to cite in the expected field of the style-direction-is-visible screenshot evidence. The sheet shows a look, not a layout to copy. Read-only and offline; the browser loads the style\'s web fonts.',
+    inputSchema: {
+      styleId: z.string().min(1).max(100),
+      mood: z.string().min(1).max(60).describe('one of the style\'s moods (start_ui_design and webstylebook://styles/{id} list them), or "original" for the website\'s own colors').optional(),
+      colorMode: z.enum(['light', 'dark']).describe('without mood: the first mood on a light or dark ground').optional(),
+      locale: LOCALE.optional(),
+      captures: z.array(z.object({
+        specimenHash: z.string().min(1).max(100).describe('identity.specimenHash of the html you captured'),
+        width: z.number().int().min(200).max(4000),
+        height: z.number().int().min(200).max(40000),
+        artifactRef: z.string().trim().min(1).max(500).describe('your own reference to the image, such as a file path'),
+        fontsReady: z.boolean().describe('document.fonts.ready had resolved before the capture'),
+        contentHash: z.string().regex(/^sha256:[0-9a-f]{64}$/).optional(),
+      }).strict()).max(SPECIMEN_MAX_CAPTURES).optional(),
+    },
+    annotations: READ_ONLY,
+  }, async (args): Promise<ToolResult> => {
+    try {
+      if (!repo.getStyle(args.styleId)) {
+        throw new ToolError('STYLE_NOT_FOUND', `unknown style '${args.styleId}'`, nearestIds(args.styleId, repo.allStyles().map((s) => s.id)));
+      }
+      const result = buildStyleSpecimen(args, repo);
+      return ok(result as unknown as Record<string, unknown>, renderStyleSpecimen(result), [`webstylebook://styles/${args.styleId}`]);
     } catch (e) { return errorResult(toToolError(e, repo)); }
   });
 }

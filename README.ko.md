@@ -202,10 +202,10 @@ npx -y web-stylebook-mcp call get_design_improvement_plan --input plan-args.json
 | 용도 | 툴 |
 |---|---|
 | 기존 UI 개선 | `get_design_improvement_plan`, `audit_rendered_ux`, `compare_page_revisions`, `validate_design_improvement_result` |
-| 리뷰 | `get_design_audit_plan`, `audit_page_structure`, `audit_copy`, `audit_rendered_craft`, `validate_design_audit_result` |
+| 리뷰 | `get_design_audit_plan`, `audit_page_structure`, `audit_copy`, `audit_rendered_craft`, `audit_rendered_checks`, `validate_design_audit_result` |
 | 방향 고르기 | `start_ui_design`, `recommend_design_direction`, `compare_design_directions`, `search_design_references`, `get_design_reference` |
 | 원칙과 상태 | `get_design_principle_plan`, `get_ux_principle_plan`, `get_ui_state_plan` |
-| 구현 | `compose_design_tokens` (JSON, CSS 변수, Tailwind, TypeScript, DESIGN.md) |
+| 구현 | `compose_design_tokens` (DESIGN.md도 가능), `build_style_specimen` |
 
 툴별 예시, 결과 계약, 리소스, 프롬프트, CLI는 [레퍼런스](./docs/reference.ko.md)에 있습니다.
 

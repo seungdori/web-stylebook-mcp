@@ -1,0 +1,244 @@
+{
+  "schema": "webstylebook.craft-measure.v1",
+  "probeVersion": "3",
+  "viewport": {
+    "width": 800,
+    "height": 900
+  },
+  "lang": "en",
+  "fontsReady": true,
+  "page": {
+    "width": 800,
+    "height": 900,
+    "overflowX": 0,
+    "overflowBy": [],
+    "inset": 24,
+    "hiddenChars": 0
+  },
+  "styles": [
+    {
+      "size": 16,
+      "weight": 400,
+      "family": "Georgia",
+      "ls": 0,
+      "lh": 1.6,
+      "caps": false,
+      "mono": false,
+      "script": "latin",
+      "role": "body",
+      "count": 5,
+      "chars": 361,
+      "multiLine": 1,
+      "sample": "body > main > p"
+    },
+    {
+      "size": 16,
+      "weight": 400,
+      "family": "Georgia",
+      "ls": 0,
+      "lh": 1.6,
+      "caps": false,
+      "mono": false,
+      "script": "latin",
+      "role": "label",
+      "count": 6,
+      "chars": 141,
+      "multiLine": 0,
+      "sample": "main > div.photo > p"
+    },
+    {
+      "size": 40,
+      "weight": 700,
+      "family": "Georgia",
+      "ls": 0,
+      "lh": 1.15,
+      "caps": false,
+      "mono": false,
+      "script": "latin",
+      "role": "heading",
+      "count": 1,
+      "chars": 26,
+      "multiLine": 0,
+      "sample": "body > main > h1"
+    }
+  ],
+  "faces": [
+    {
+      "script": "latin",
+      "face": "Georgia",
+      "system": true,
+      "defaultFace": true,
+      "weights": [
+        400,
+        700
+      ],
+      "synthesized": [],
+      "roles": [
+        "heading",
+        "body",
+        "label"
+      ],
+      "chars": 429
+    }
+  ],
+  "scriptPairs": [],
+  "lines": [],
+  "collisions": [],
+  "color": {
+    "neutral": 0.735,
+    "image": 0.236,
+    "hues": [
+      {
+        "hue": 186,
+        "area": 0.023,
+        "text": 0,
+        "status": false,
+        "where": [
+          "main > div.card > button.plain"
+        ]
+      },
+      {
+        "hue": 264,
+        "area": 0.006,
+        "text": 0.03,
+        "status": false,
+        "where": [
+          "main > div.card > a.btn",
+          "main > p > a"
+        ]
+      }
+    ]
+  },
+  "spacing": [
+    [
+      16,
+      23
+    ],
+    [
+      24,
+      12
+    ],
+    [
+      10,
+      6
+    ],
+    [
+      8,
+      4
+    ],
+    [
+      12,
+      2
+    ]
+  ],
+  "icons": [],
+  "images": [
+    {
+      "treatment": "square",
+      "count": 2,
+      "sample": "body > main > div.hero"
+    }
+  ],
+  "figures": [],
+  "decorations": [
+    {
+      "sel": "main > div.photo > img",
+      "w": 752,
+      "h": 120,
+      "kind": "empty-alt"
+    }
+  ],
+  "limits": [],
+  "ux": {
+    "targets": {
+      "count": 3,
+      "under24": 0,
+      "under44": 0,
+      "inline": 1,
+      "samples": []
+    },
+    "choices": [],
+    "firstView": {
+      "interactive": 3,
+      "actions": 2,
+      "emphasized": [
+        {
+          "sel": "main > div.card > a.btn",
+          "label": "Start now"
+        },
+        {
+          "sel": "main > div.card > button.plain",
+          "label": "No hover, no focus"
+        }
+      ]
+    },
+    "forms": [],
+    "errors": [],
+    "status": {
+      "live": 0,
+      "progress": false,
+      "stepText": null
+    },
+    "contrast": {
+      "checked": 11,
+      "below": 1,
+      "unknown": 2,
+      "lowest": 2.81,
+      "capped": false,
+      "samples": [
+        {
+          "sel": "body > main > p.muted",
+          "text": "This muted line is too light to read co…",
+          "fg": "#9a9a9a",
+          "bg": "#ffffff",
+          "ratio": 2.81,
+          "px": 16,
+          "weight": 400,
+          "large": false
+        }
+      ],
+      "unknownSamples": [
+        {
+          "sel": "main > div.hero > p",
+          "why": "image"
+        },
+        {
+          "sel": "main > div.photo > p",
+          "why": "overlay"
+        }
+      ]
+    },
+    "focus": {
+      "checked": 3,
+      "shown": 2,
+      "none": 1,
+      "unknown": 0,
+      "missing": [
+        {
+          "sel": "main > div.card > button.plain",
+          "label": "No hover, no focus"
+        }
+      ],
+      "shownSamples": [
+        {
+          "sel": "main > div.card > a.btn",
+          "props": [
+            "outline-style",
+            "outline-color",
+            "outline-offset"
+          ]
+        },
+        {
+          "sel": "main > p > a",
+          "props": [
+            "outline-style",
+            "outline-width",
+            "outline-color",
+            "outline-offset"
+          ]
+        }
+      ]
+    },
+    "limits": []
+  }
+}

@@ -45,5 +45,41 @@ export interface UxMeasurement {
   errors: Array<{ sel: string; text: string }>;
   /** live: aria-live, status, alert, log and progressbar regions; progress: a progress element, aria-current="step" or step text. */
   status: { live: number; progress: boolean; stepText: string | null };
+  /** Probe 3: text contrast, for body-text-meets-contrast in audit_rendered_checks. */
+  contrast?: UxContrast;
+  /** Probe 3: what changes when each control gets focus, for keyboard-focus-is-visible in audit_rendered_checks. */
+  focus?: UxFocus;
   limits: string[];
+}
+
+/** Why the probe could not tell what is painted behind a text element. */
+export const UX_CONTRAST_UNKNOWN = ['image', 'gradient', 'effect', 'overlay', 'opacity', 'text-fill', 'canvas', 'color'] as const;
+
+export interface UxContrast {
+  /** Visible text elements measured: elements with their own text, outside disabled controls. */
+  checked: number;
+  /** Elements under their WCAG AA threshold: 4.5:1, or 3:1 for large text (24px, or 18.66px bold). */
+  below: number;
+  /** Elements whose background the probe could not resolve. */
+  unknown: number;
+  /** The lowest resolved ratio, floored to two decimals; null when nothing resolved. */
+  lowest: number | null;
+  /** The page had more elements than the probe checks. */
+  capped: boolean;
+  /** Failing color pairs, lowest ratio first: one sample per text color, background and size class. */
+  samples: Array<{ sel: string; text: string; fg: string; bg: string; ratio: number; px: number; weight: number; large: boolean }>;
+  unknownSamples: Array<{ sel: string; why: (typeof UX_CONTRAST_UNKNOWN)[number] }>;
+}
+
+export interface UxFocus {
+  /** Controls that took focus from script. */
+  checked: number;
+  /** The control or a box around it changed when focused. */
+  shown: number;
+  /** Nothing changed although the control matched :focus-visible. */
+  none: number;
+  /** Nothing changed and :focus-visible did not match, so a keyboard-only style may not have applied. */
+  unknown: number;
+  missing: Array<{ sel: string; label: string }>;
+  shownSamples: Array<{ sel: string; props: string[] }>;
 }

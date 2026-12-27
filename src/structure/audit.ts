@@ -15,6 +15,7 @@ import {
   type MustHaveCondition, type MustHaveConditionId, type MustHaveId, type MustHaveZone,
 } from './must-haves.js';
 import { assetReports, assetText, type AssetCheckReport } from './assets.js';
+import { interactionStateFix, interactionStateReports, interactionStateText, type InteractionStateReport } from './interaction-states.js';
 
 export const STRUCTURE_AUDIT_SCHEMA = 'webstylebook.structure-audit.v2';
 export const PAGE_LIMITS = {
@@ -44,7 +45,12 @@ export interface AuditPageStructureInput {
   targetId?: string;
   viewportWidth?: number;
   locale?: Lang;
+  /** Opt-in groups this tool also answers; "interaction-states" adds the interactionStates section. */
+  includeGroups?: StructureOptInGroup[];
 }
+
+export const STRUCTURE_OPT_IN_GROUPS = ['interaction-states'] as const;
+export type StructureOptInGroup = (typeof STRUCTURE_OPT_IN_GROUPS)[number];
 
 export class StructureAuditError extends Error {
   constructor(message: string, readonly kind: 'INVALID_INPUT' | 'STYLE_NOT_FOUND' = 'INVALID_INPUT', readonly unknownId?: string) {
@@ -166,6 +172,8 @@ export interface StructureAuditResult {
    * structure group still validates the arrays above; submit these too when the plan includes "assets".
    */
   assets: { checks: AssetCheckReport[]; evidence: StructureEvidence[]; results: StructureResult[] };
+  /** The opt-in "interaction-states" group, present only when includeGroups asks for it; submitted like assets. */
+  interactionStates?: { checks: InteractionStateReport[]; evidence: StructureEvidence[]; results: StructureResult[] };
   limits: string[];
   guidance: string[];
 }
@@ -571,7 +579,35 @@ export function auditPageStructure(input: AuditPageStructureInput, repo: Catalog
     });
   }
 
-  const limits = [label.limits.heuristics, label.limits.notAPass, assetSay.limit];
+  const stateSay = interactionStateText(locale);
+  const withStates = !!input.includeGroups?.includes('interaction-states');
+  let interactionStates: StructureAuditResult['interactionStates'];
+  if (withStates) {
+    const stateChecks = interactionStateReports(page, css);
+    interactionStates = { checks: stateChecks, evidence: [], results: [] };
+    const stateEvidenceId = (outcome: string) => evidenceIdFor(targetId, `states-${outcome}`).replace(/^structure:/, 'states:');
+    for (const outcome of ['failed', 'cant-tell', 'passed', 'inapplicable'] as const) {
+      const group = stateChecks.filter((check) => outcomeOf(check.verdict) === outcome);
+      if (!group.length) continue;
+      interactionStates.evidence.push({
+        id: stateEvidenceId(outcome), targetId, type: 'dom', phase: 'static',
+        summary: group.map((check) => `${check.checkId}: ${check.verdict}${check.count ? ` (${check.count})` : ''}`).join('; '),
+        outcome, contentHash: inputHash,
+      });
+    }
+    for (const check of stateChecks) {
+      const summary = check.verdict === 'NOT_APPLICABLE' ? stateSay.none[check.checkId]
+        : check.count ? `${stateSay.found(check.count)}${check.items.join(', ')}${check.count > check.items.length ? ' …' : ''}` : stateSay.clean;
+      const note = check.note === 'exhausted' ? stateSay.exhausted : check.note === 'linked' ? stateSay.linked : check.note === 'unparsed' ? stateSay.unparsed : '';
+      interactionStates.results.push({
+        checkId: check.checkId, targetId, verdict: check.verdict, evidenceRefs: [stateEvidenceId(outcomeOf(check.verdict))],
+        rationale: [summary, note].filter(Boolean).join(' '),
+        ...(check.verdict === 'FIX_NOW' || check.verdict === 'RISK' ? { remediation: interactionStateFix(check.checkId, locale) } : {}),
+      });
+    }
+  }
+
+  const limits = [label.limits.heuristics, label.limits.notAPass, assetSay.limit, ...(withStates ? [stateSay.limit] : [])];
   if (mustHaveEntry) limits.push(label.mustHave.limit);
   if (page.html.truncated) limits.push(label.limits.truncated(PAGE_LIMITS.maxElements));
   if (page.styles.unparsedSelectors) limits.push(label.limits.unparsed(page.styles.unparsedSelectors));
@@ -629,6 +665,7 @@ export function auditPageStructure(input: AuditPageStructureInput, repo: Catalog
     evidence,
     results,
     assets,
+    ...(interactionStates ? { interactionStates } : {}),
     limits,
     guidance: [
       ...(claims['shape-observation'] ? [label.shape.guidance] : []),
@@ -636,6 +673,7 @@ export function auditPageStructure(input: AuditPageStructureInput, repo: Catalog
       ...label.guidance,
       ...(mustHaveItems.length ? [label.mustHave.plan] : []),
       assetSay.record,
+      ...(withStates ? [stateSay.record] : []),
     ],
   };
 }
