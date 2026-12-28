@@ -12,6 +12,7 @@ import {
 import { AUDIT_CHECK_SCOPES, BREAKPOINT_BANDS } from '../src/audit/check-scope.js';
 import { planDesignAudit, type DesignAuditPlanInput } from '../src/audit/planner.js';
 import { CatalogRepository } from '../src/catalog/repository.js';
+import { interactionStateChecks } from '../src/structure/interaction-states.js';
 import { createWebStylebookServer } from '../src/server.js';
 import { wellFormedAudit } from './helpers/audit-fixture.js';
 
@@ -370,7 +371,13 @@ describe('issue #22 — compatibility', () => {
     expect(criterion('no-horizontal-scroll')).toMatch(/≥320px through ≥1440px/);
     expect(BREAKPOINT_BANDS.at(-1)).toEqual({ id: 'wide', minWidth: 1440 });
 
-    const catalog = new Map(repo.policies.auditChecks.map((check) => [check.id, check]));
+    // Opt-in checks defined in code (the interaction-states group) are scoped too; they count as catalog checks here.
+    const catalog = new Map<string, { evidenceTypes: readonly string[] }>([
+      ...repo.policies.auditChecks.map((check) => [check.id, check] as const),
+      ...interactionStateChecks('en').map((check) => [check.id, check] as const),
+    ]);
+    expect(planDesignAudit({ includeGroups: ['interaction-states'] }, repo).checks
+      .find((check) => check.id === 'interaction-hover-feedback')?.criterion).toMatch(/pointing at/i);
     for (const [id, scope] of Object.entries(AUDIT_CHECK_SCOPES)) {
       expect(catalog.has(id), id).toBe(true);
       if (scope.interactionPhases) expect(catalog.get(id)?.evidenceTypes, id).toContain('interaction');

@@ -67,7 +67,8 @@ for (const locale of ['en', 'ko', 'ja']) {
 }
 const auditCopyMs = (performance.now() - copyBegan) / copyCalls;
 // audit_page_structure: the whole MCP tool result for the fixed problem page (tests/fixtures/page-structure/
-// benchmark-problem-page.html) with every style and none, every language, and every product type and none.
+// benchmark-problem-page.html) with every style and none, every language, and every product type and none,
+// with the opt-in interaction-states section, which only adds to the result.
 const { auditPageStructure, STRUCTURE_AUDIT_BUDGET_BYTES } = await import('../dist/structure/audit.js');
 const { renderStructureAudit } = await import('../dist/structure/render.js');
 const problemPage = readFileSync(new URL('../tests/fixtures/page-structure/benchmark-problem-page.html', import.meta.url), 'utf8');
@@ -76,7 +77,7 @@ let structureCalls = 0;
 const structureBegan = performance.now();
 for (const styleId of [undefined, ...repo.allStyles().map((style) => style.id)]) {
   for (const locale of ['en', 'ko', 'ja']) for (const productType of [undefined, ...PRODUCT_TYPES]) {
-    const result = auditPageStructure({ html: problemPage, locale, ...(styleId ? { styleId } : {}), ...(productType ? { productType } : {}) }, repo);
+    const result = auditPageStructure({ html: problemPage, locale, includeGroups: ['interaction-states'], ...(styleId ? { styleId } : {}), ...(productType ? { productType } : {}) }, repo);
     const bytes = Buffer.byteLength(JSON.stringify(ok(result, renderStructureAudit(result, locale), result.styleId ? [`webstylebook://styles/${result.styleId}`] : [])));
     structureCalls++;
     if (bytes > structureMaximum.bytes) structureMaximum = { bytes, structuredBytes: Buffer.byteLength(JSON.stringify(result)), styleId: styleId ?? '', locale, productType: productType ?? '' };
@@ -113,22 +114,42 @@ for (const locale of ['en', 'ko', 'ja']) for (const surface of [undefined, ...re
   if (bytes > uxMaximum.bytes) uxMaximum = { bytes, locale, surface: surface ?? '' };
 }
 const uxAuditMs = (performance.now() - uxBegan) / uxCalls;
+// audit_rendered_checks: the whole MCP tool result for the interaction-states fixture (tests/fixtures/craft/states-*)
+// at three widths, which fails every check, with a page and a focus screenshot per width and hover screenshots at the
+// two wider ones, for every language.
+const { auditRenderedChecks, renderRenderedChecks, RENDERED_CHECKS_BUDGET_BYTES, RENDERED_CHECK_IDS } = await import('../dist/rendered/checks.js');
+const renderedPages = [390, 800, 1440].map((width) => ({ ...craftFixture(`states-${width}`), targetId: `states-${width}` }));
+const renderedShots = renderedPages.flatMap((page) => (page.viewport.width > 390 ? ['page', 'focus', 'hover'] : ['page', 'focus']).map((shows) => ({
+  targetId: page.targetId, shows, artifactRef: `artifacts/${page.targetId}-${shows}.png`,
+  ...(shows === 'page' ? {} : { selector: 'main > div.card > button.plain' }), ...(shows === 'hover' ? { changed: false } : {}),
+})));
+let renderedMaximum = { bytes: 0, locale: '' };
+let renderedCalls = 0;
+const renderedBegan = performance.now();
+for (const locale of ['en', 'ko', 'ja']) {
+  const result = auditRenderedChecks({ measurements: renderedPages, screenshots: renderedShots, checks: [...RENDERED_CHECK_IDS], locale });
+  const bytes = Buffer.byteLength(JSON.stringify(ok(result, renderRenderedChecks(result))));
+  renderedCalls++;
+  if (bytes > renderedMaximum.bytes) renderedMaximum = { bytes, locale };
+}
+const renderedChecksMs = (performance.now() - renderedBegan) / renderedCalls;
 const packed = JSON.parse(execFileSync('npm', ['pack', '--dry-run', '--json'], { encoding: 'utf8' }))[0];
 const report = {
   schema: 'webstylebook.visual-benchmark.v1', runtime: process.version, platform: process.platform,
   catalogHash: repo.contentHash, visualHash: repo.visualContractMetadata.contentHash,
   startupMs, firstContractCallMs, warmContractCallMs, warmLegacyCallMs,
-  measurement: 'composeDesignTokens return object, excluding the MCP text fallback and envelope; start_ui_design, audit_copy, audit_page_structure, audit_rendered_craft and audit_rendered_ux whole MCP tool result',
+  measurement: 'composeDesignTokens return object, excluding the MCP text fallback and envelope; start_ui_design, audit_copy, audit_page_structure, audit_rendered_craft, audit_rendered_ux and audit_rendered_checks whole MCP tool result',
   maximumSelectedComposedJsonResult: maximum,
   maximumStartUiDesignToolResult: { ...startMaximum, calls: startCalls, warmCallMs: startUiDesignMs },
   maximumAuditCopyToolResult: { ...copyMaximum, calls: copyCalls, warmCallMs: auditCopyMs },
   maximumAuditPageStructureToolResult: { ...structureMaximum, calls: structureCalls, warmCallMs: structureAuditMs },
   maximumAuditRenderedCraftToolResult: { ...craftMaximum, calls: craftCalls, warmCallMs: craftAuditMs },
   maximumAuditRenderedUxToolResult: { ...uxMaximum, calls: uxCalls, warmCallMs: uxAuditMs },
+  maximumAuditRenderedChecksToolResult: { ...renderedMaximum, calls: renderedCalls, warmCallMs: renderedChecksMs },
   visualArtifactBytes: statSync(new URL('../generated/visual-contracts.v1.json', import.meta.url)).size,
   catalogBytes: statSync(new URL('../generated/catalog.v1.json', import.meta.url)).size,
   packageBytes: packed.size, packageUnpackedBytes: packed.unpackedSize,
-  budgets: { selectedComposedJsonResultBytes: 48 * 1024, startUiDesignToolResultBytes: START_UI_DESIGN_BUDGET_BYTES, auditCopyToolResultBytes: COPY_AUDIT_BUDGET_BYTES, auditPageStructureToolResultBytes: STRUCTURE_AUDIT_BUDGET_BYTES, auditRenderedCraftToolResultBytes: CRAFT_AUDIT_BUDGET_BYTES, auditRenderedUxToolResultBytes: UX_AUDIT_BUDGET_BYTES, visualArtifactBytes: 1024 * 1024, packageBytes: 1536 * 1024 },
+  budgets: { selectedComposedJsonResultBytes: 48 * 1024, startUiDesignToolResultBytes: START_UI_DESIGN_BUDGET_BYTES, auditCopyToolResultBytes: COPY_AUDIT_BUDGET_BYTES, auditPageStructureToolResultBytes: STRUCTURE_AUDIT_BUDGET_BYTES, auditRenderedCraftToolResultBytes: CRAFT_AUDIT_BUDGET_BYTES, auditRenderedUxToolResultBytes: UX_AUDIT_BUDGET_BYTES, auditRenderedChecksToolResultBytes: RENDERED_CHECKS_BUDGET_BYTES, visualArtifactBytes: 1024 * 1024, packageBytes: 1536 * 1024 },
 };
 process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
-if (maximum.bytes > report.budgets.selectedComposedJsonResultBytes || startMaximum.bytes > report.budgets.startUiDesignToolResultBytes || copyMaximum.bytes > report.budgets.auditCopyToolResultBytes || structureMaximum.bytes > report.budgets.auditPageStructureToolResultBytes || craftMaximum.bytes > report.budgets.auditRenderedCraftToolResultBytes || uxMaximum.bytes > report.budgets.auditRenderedUxToolResultBytes || report.visualArtifactBytes > report.budgets.visualArtifactBytes || report.packageBytes > report.budgets.packageBytes) process.exitCode = 1;
+if (maximum.bytes > report.budgets.selectedComposedJsonResultBytes || startMaximum.bytes > report.budgets.startUiDesignToolResultBytes || copyMaximum.bytes > report.budgets.auditCopyToolResultBytes || structureMaximum.bytes > report.budgets.auditPageStructureToolResultBytes || craftMaximum.bytes > report.budgets.auditRenderedCraftToolResultBytes || uxMaximum.bytes > report.budgets.auditRenderedUxToolResultBytes || renderedMaximum.bytes > report.budgets.auditRenderedChecksToolResultBytes || report.visualArtifactBytes > report.budgets.visualArtifactBytes || report.packageBytes > report.budgets.packageBytes) process.exitCode = 1;

@@ -46,10 +46,12 @@ export const TOOL_NAMES = [
   'validate_design_audit_result',
   'get_ui_state_plan',
   'compose_design_tokens',
+  'build_style_specimen',
   'audit_page_structure',
   'audit_copy',
   'audit_rendered_craft',
   'audit_rendered_ux',
+  'audit_rendered_checks',
   'compare_page_revisions',
 ] as const;
 
@@ -61,6 +63,7 @@ export const PROMPT_NAMES = [
   'complete-ui-states',
   'redesign-with-style',
   'audit-design-direction',
+  'review-in-fresh-context',
   'audit-design-principles',
   'audit-ux-principles',
 ] as const;

@@ -522,7 +522,8 @@ const TARGET_BYTES = Math.floor(CRAFT_AUDIT_BUDGET_BYTES * 0.95);
 /** A longer targetId is repeated in every result and evidence id; past this length ids and pointers use a short form. */
 const SHORT_TARGET_ID = 32;
 /** How a later target refers to an earlier one: its targetId, or for a long id its viewport, with its position when two targets share one. */
-function pointerTo(targets: ReadonlyArray<{ targetId: string; viewport: { width: number; height: number } }>, index: number): string {
+/** How a later result names an earlier target: its id when short, else its viewport size (with its position when two share it). */
+export function pointerTo(targets: ReadonlyArray<{ targetId: string; viewport: { width: number; height: number } }>, index: number): string {
   const { targetId, viewport } = targets[index]!;
   if (targetId.length <= SHORT_TARGET_ID) return targetId;
   const size = `${viewport.width}×${viewport.height}`;

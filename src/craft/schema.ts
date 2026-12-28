@@ -16,7 +16,7 @@ export const zCraftMeasurement = z.object({
   viewport: z.object({ width: num.positive(), height: num.positive() }),
   lang: z.string().max(40),
   fontsReady: z.boolean(),
-  page: z.object({ width: num, height: num, overflowX: num, inset: num.nullable(), hiddenChars: num.optional() }),
+  page: z.object({ width: num, height: num, overflowX: num, overflowBy: z.array(z.object({ sel, px: num })).max(5).optional(), inset: num.nullable(), hiddenChars: num.optional() }),
   styles: z.array(z.object({
     size: num, weight: num, italic: z.boolean().optional(), family: z.string().max(200), ls: num, lh: num.nullable(), caps: z.boolean(), mono: z.boolean(),
     script, role, count: num, chars: num, multiLine: num, sample: sel,

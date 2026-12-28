@@ -194,8 +194,9 @@ skill.
 4. Look at the page at a phone and a desktop width and fix what looks wrong or does not work.
 5. `audit_copy` once on the rendered HTML, for template lines and numbers without a source.
 
-The other audits (`get_design_audit_plan`, `audit_page_structure`, `audit_rendered_craft`, the principle
-plans and `validate_design_audit_result`) are for when the user asks for a review.
+The other audits (`get_design_audit_plan`, `audit_page_structure`, `audit_rendered_craft`,
+`audit_rendered_checks`, the principle plans and `validate_design_audit_result`) are for when the user asks
+for a review; the `review-in-fresh-context` prompt runs one by someone who did not build the page.
 
 Read [the new-direction workflow](references/new-direction.md) for the full steps, the review
 and when to show candidate directions. Honor an already chosen direction and existing

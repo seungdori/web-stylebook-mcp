@@ -6,10 +6,29 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `audit_rendered_checks` answers `no-horizontal-scroll`, `body-text-meets-contrast` and `keyboard-focus-is-visible`
+  from the craft probe at three widths and your screenshots, and records hover feedback from the controls you pointed
+  at (#19).
+- The craft probe (probe 3) also measures which elements stick out sideways, the contrast of text over its CSS
+  background, and what changes on each control when it gets focus (#19).
+- An opt-in `interaction-states` audit group. `audit_page_structure` with `includeGroups: ["interaction-states"]`
+  finds focus outlines removed with nothing in their place, and styled buttons or disabled controls without a hover or
+  disabled rule (#19).
+- `build_style_specimen` returns one HTML sheet of a style in a mood for your browser to capture. Your captures come
+  back as a reference for the `style-direction-is-visible` check (#19).
+- The `review-in-fresh-context` prompt runs a read-only review by someone who did not build the page (#19).
+
+### Unchanged
+
+- Plans requested without `interaction-states` keep their checks and hash. Dependencies.
+
 ### For maintainers
 
 - `docs/listings.md` says that the official MCP Registry lists the server from 0.27.1 (2026-12-25), and has the
   prepared awesome-mcp-servers line with the Glama backlink it requires (#8).
+- `visual:benchmark` measures `audit_rendered_checks` and `audit_page_structure` with the interaction-state checks.
 
 ## [0.27.1] — 2026-12-25
 

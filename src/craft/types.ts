@@ -106,8 +106,12 @@ export interface CraftMeasurement {
   lang: string;
   /** document.fonts had finished loading when the probe measured. */
   fontsReady: boolean;
-  /** hiddenChars: characters of text the probe skipped as invisible (opacity under 0.05), such as reveal-on-scroll content. */
-  page: { width: number; height: number; overflowX: number; inset: number | null; hiddenChars?: number };
+  /**
+   * overflowX: how far the page scrolls sideways, px. overflowBy (probe 3): up to three elements that stick out past the
+   * viewport from a parent that fits, farthest first. hiddenChars: characters of text the probe skipped as invisible
+   * (opacity under 0.05), such as reveal-on-scroll content.
+   */
+  page: { width: number; height: number; overflowX: number; overflowBy?: Array<{ sel: string; px: number }>; inset: number | null; hiddenChars?: number };
   styles: CraftTextStyle[];
   faces: CraftFaceUse[];
   scriptPairs: CraftScriptPair[];
@@ -122,6 +126,6 @@ export interface CraftMeasurement {
   decorations: Array<{ sel: string; w: number; h: number; kind: 'aria-hidden' | 'empty-alt' | 'presentation' | 'background' }>;
   /** Parts the probe could not finish, for example a cap reached. */
   limits: string[];
-  /** Probe 2 and later: what the page offers to act on, for audit_rendered_ux. */
+  /** Probe 2 and later: what the page offers to act on, for audit_rendered_ux; probe 3 adds contrast and focus for audit_rendered_checks. */
   ux?: UxMeasurement;
 }

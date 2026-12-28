@@ -92,6 +92,7 @@ describe('audit L12 — all workflow prompts render a non-empty user message', (
     'audit-design-direction': { styleId: 'platform-core', summary: 'a settings page' },
     'audit-design-principles': { summary: 'a settings page', surface: 'settings' },
     'audit-ux-principles': { summary: 'a settings page', surface: 'settings' },
+    'review-in-fresh-context': { request: 'a checkout page for a bakery', target: 'http://localhost:3000/checkout' },
   };
   beforeAll(async () => {
     const server = createWebStylebookServer();

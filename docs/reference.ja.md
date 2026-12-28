@@ -70,7 +70,7 @@ API キーは不要です。モデル呼び出しもネットワークも使い�
 
 各原論は、観察、条件付きの対処、反例、維持すべき点、観察可能な検査をつなげています。関連するルールを適用し、実際のソースを編集してください。製品の固有性と既存の動作は維持します。新しいスタイルは任意です。既定は 6 件で、最大は 12 件です。除外された一致は `coverage.omittedIds` に示されます。取得対象を絞るには `category` か、明示的な `foundationIds` を使います。フィルターは AND で組み合わせ、同じフィルター内の concerns は OR で扱います。`webstylebook://foundations` を参照してください。
 
-修正を決める前に探索します(`explore` 段階)。計画の `exploration` は、主なタスクを実際に行う 8 つの領域(最初の画面、階層、ナビゲーション、入力、状態、狭い画面、キーボード、繰り返しの利用)、優先度 P0〜P3、見たものを呼ぶ症状の一覧、最初に探す UX 法則を最大 6 件返します。法則ごとに `inspect` が付きます。問うべき質問、エージェントが自分で行える確認、調査でしか答えられない確認、法則が当てはまらない場合です。狭い画面と広い画面で craft probe(probe 2 は UX も測ります)を実行し、**`audit_rendered_ux`** に渡します。24×24px 未満の操作対象、選択肢の多い判断、競合する塗りつぶしボタン、名前のない入力欄、直し方を示さないエラーなどの候補を返し、候補ごとに症状、法則、確認する操作が付きます。`get_ux_principle_plan` に `symptoms` を渡すと、観察した症状に関係する法則を優先して選びます。P3 は見た目の仕上げで、それだけでは UX 改善になりません。
+修正を決める前に探索します(`explore` 段階)。計画の `exploration` は、主なタスクを実際に行う 8 つの領域(最初の画面、階層、ナビゲーション、入力、状態、狭い画面、キーボード、繰り返しの利用)、優先度 P0〜P3、見たものを呼ぶ症状の一覧、最初に探す UX 法則を最大 6 件返します。法則ごとに `inspect` が付きます。問うべき質問、エージェントが自分で行える確認、調査でしか答えられない確認、法則が当てはまらない場合です。狭い画面と広い画面で craft probe(UX も測ります)を実行し、**`audit_rendered_ux`** に渡します。24×24px 未満の操作対象、選択肢の多い判断、競合する塗りつぶしボタン、名前のない入力欄、直し方を示さないエラーなどの候補を返し、候補ごとに症状、法則、確認する操作が付きます。`get_ux_principle_plan` に `symptoms` を渡すと、観察した症状に関係する法則を優先して選びます。P3 は見た目の仕上げで、それだけでは UX 改善になりません。
 
 実装後は、`plan`（`get_design_improvement_plan` に送った入力そのもの）、`expectedPlanHash`（返された `workflow.planHash`）、そして実際のキャプチャ、変更されたファイルや差分、観察した検査、対象ごとの結果、制約を含む `submission` を渡して、**`validate_design_improvement_result`** を呼び出します。 探索で見つけたもの(`findings`)と確認した領域(`exploration`)も入れます。発見事項ごとに症状、法則、優先度、結果を書き、`fixed` には実装した変更と合格した再確認が必要です。どちらも検証バージョン 4 では任意(省くとこれらの規則は適用されません)、バージョン 5 から必須です。
 
@@ -334,6 +334,22 @@ PASS は測った値が基準範囲内にあるという意味で、ページが
 `craft-reference-match` は自分で撮影して判断する必要があります。`get_design_principle_plan` は選んだ原則を磨く
 craft の技術を示し、`get_design_improvement_plan` は `category: "craft"` でその技術を返します。
 
+## 描画検査、状態の規則、スタイル見本
+
+probe 3 は craft probe に三つの測定を加えます。ページが横にどれだけスクロールし、どの要素がはみ出すか。見える文字とその CSS の背景のコントラスト。probe がフォーカスを与えたコントロールごとに何が変わったか。`no-horizontal-scroll` の帯(≤390px、391–1439px、≥1440px)ごとに一つの幅で実行し、結果を最大 3 件、自分で撮ったスクリーンショットと一緒に **`audit_rendered_checks`** に渡してください。
+
+| `shows` | 撮影するもの | 確定する検査 |
+|---|---|---|
+| `page` | 測ったビューポートごとの描画した画面 | `no-horizontal-scroll` |
+| `focus` | Tab を押した後の画面 | `keyboard-focus-is-visible` |
+| `hover` | ポインターを当てたボタン、`selector` と `changed` 付き | `interaction-hover-feedback`(オプション、スマートフォンの幅は対象外) |
+
+コントラストは丸める前の比で WCAG AA(4.5:1、24px 以上または太字 18.66px 以上は 3:1)を判定し、スクリーンショットは不要です。画像・グラデーション・覆い・フィルターの上の文字は判断できずと数え、スクリーンショットで判断するまで `NOT_VERIFIED` のままです。`:focus-visible` に一致するのに何も変わらなければ不合格です。スクリプトでのフォーカス後に一致しなかったコントロールは判断できずとし、Tab 後のスクリーンショットで確定します。別の幅で同じ結果は最初の結果を指し、テキストは直し方を一度だけ書きます。
+
+`audit_page_structure` に `includeGroups: ["interaction-states"]` を指定すると、渡した CSS と Tailwind のクラスの状態の規則を読みます。ほかのフォーカス表示なしに消した outline(`:focus:not(:focus-visible)` はポインターのときだけ消します)、hover の規則がない装飾したボタンとボタン型リンク、`:disabled` や `[aria-disabled]` の規則がない装飾した無効のコントロールを示します。渡していないスタイルシートを読み込むページは、合格ではなく `NOT_VERIFIED` になります。
+
+**`build_style_specimen`** はスタイルをひとつのムードで見せる HTML 見本を返します。ブラウザで開き、`document.fonts.ready` を待ってから 390×844 と 1440×900 で撮影し、`captures` を付けてもう一度呼んでください。キャプチャごとに `ok`、`stale`(別の `specimenHash`)、`fonts-loading`、`unplanned`、`duplicate` のいずれかが返ります。両方の幅が `ok` になると、`reference` が `style-direction-is-visible` のスクリーンショット証拠の `expected` に引用するキャプチャを示します。サーバーはブラウザを開きません。見本の Web フォントはあなたのブラウザが読み込みます。
+
 ## エージェントがこれで作るもの
 
 別の依頼です。*「**Throughline** のマーケティング用ランディングページ。散らばった顧客のフィードバック（サポートチケット、営業通話、アプリレビュー、Slack）を、優先順位付きの 1 つのロードマップにまとめる B2B SaaS です。」* レイアウトも、ヒーローも、スタイルも指定されていません。付属スキルに従い、エージェントは既製のヒーローに頼らず、製品の中核となるアイデアからオープニングを組み立てました。右半分は、製品の実際の仕組みを表す専用の図です。フィードバックの各ソースが、自動で順位付けされたロードマップに集まっていきます。どのサイトにも貼り付けられる装飾的なカードではありません。
@@ -490,12 +506,14 @@ for a review.
 | **`get_ux_principle_plan`** | 観察した症状、成果、対象画面、フェーズ、原則 ID で絞り込んだ、適用と検証の計画。確認事項、注意点、確信度、参照と `inspect`(実際のページで法則を探す方法)を含みます | 原則は文脈に応じた指針であり、普遍的な法則ではなく、調査の代わりにもなりません |
 | **`get_ui_state_plan`** | 対象画面（data-table、form、checkout、chat、developer-console）ごとの必須・推奨・ドメイン固有の UI 状態。トリガー、表示必須、表示禁止、a11y、モーション | エージェントが見落としやすい状態（空、エラー、読み込み中、エッジケース）を網羅します |
 | **`compose_design_tokens`** | ロールごとのトークンを `json` / `css-variables` / `tailwind` / `typescript` の形式で、見た目を作る CSS の技法と一緒に返します。または `DESIGN.md` ファイル全体（`design-md`）を返します。共有のビジュアル契約を指定すると、作成時のスタイル値とエディターでの変更を保持します | 契約モードでは、作成時の配色モードを使い、明示的に承認されたコントラスト修正だけを適用します |
+| **`build_style_specimen`** | スタイルをひとつのムードで見せる自己完結した HTML 見本:8 つの文字の役割、13 色、コントロール、面を `compose_design_tokens` と同じ CSS 変数で作り、`specimenHash` を付けます。390×844 と 1440×900 で撮影したキャプチャを渡すと、引用する reference として返します | サーバーは描画もスクリーンショットもしません。見本は真似る配置ではなく、スタイルの見た目を示します |
 | **`get_design_audit_plan`** | ローカライズされ、対象画面を考慮した検査。安定 ID、重大度、適用条件、必要な証拠、修正案、ユーザー向けコンテンツの検査、選ばれた原則の検査、UI 状態の網羅を含みます | 監査の計画を立てるだけで、プロジェクトを検査したように振る舞うことはありません。証拠が欠けている項目は `PASS` ではなく `NOT_VERIFIED` になります |
 | **`validate_design_audit_result`** | プラン照会、ターゲットの組み合わせ表、永続的な証拠参照、項目とターゲットごとに 1 つの判定について契約を検証します。判定の正規化と安定したハッシュを付けます | 網羅性と証拠の整合性を検証するもので、見た目の品質は検証しません。`valid: true` が、デザイン全体の合格を意味することはありません |
 | **`audit_copy`** | ページの表示テキスト（またはプレーンテキスト）にあるテンプレートの文言と出典のない主張を、セレクターか行、一致した文言、直し方とともに返します。`productType` を指定すると、声の文体と文の長さも確認します。`copy` グループの証拠と結果を 16 KiB 以内で返します | 読解ではなくパターン検査です。テンプレートの文言は判断するまで観察であり、問題がない結果は良い文言を意味しません |
 | **`audit_rendered_craft`** | craft probe が描画した画面で測った書体の組み合わせ、サイズ別の字間と行送り、サイズ段階、改行、色の節制、余白、アイコン・画像・図版:ビューポートごとの結果、修正方法、参考ページとの差、`craft` グループ用の evidence と results を 16 KiB 以内で | probe はホストが実行し、サーバーはその JSON を判定します。PASS は値が基準範囲内にあるという意味で、ページが美しいという意味ではありません |
-| **`audit_rendered_ux`** | craft probe(probe 2)が描画した画面で測った UX 法則の候補: 余白なしで 24×24px 未満の操作対象(WCAG 2.5.8)、選択肢の多い判断、最初の画面で競合する塗りつぶしの操作、名前がないか placeholder だけの入力欄、まとまりのない長いフォーム、メール・電話・URL を受けるテキスト欄、autocomplete の欠落、結び付いていないか曖昧なエラー。候補ごとに症状、法則、優先度の目安、確認する操作 | 判定ではなく候補です。エージェントがページで一つずつ確認します。送信後の状態、キーボード、応答時間は実際の操作が必要です |
-| **`audit_page_structure`** | 渡された HTML と CSS に含まれる、よくあるページパターン。それぞれに場所、観測値、直し方を添えます。`productType` を指定すると、ページに不足している、またはファーストビューから外れている必須要素を示します。さらに `structure` 監査グループの証拠と結果も返します | 宣言されたスタイルに基づくヒューリスティックで、ブラウザは使いません。問題がなくても、デザインの合格を意味しません |
+| **`audit_rendered_checks`** | 帯ごとに一つずつ測った probe 3 の測定値(最大 3 件)と自分で撮ったスクリーンショットから答える `no-horizontal-scroll`、`body-text-meets-contrast`、`keyboard-focus-is-visible`、そしてポインターで指したコントロールから答えるオプションの `interaction-hover-feedback`:`validate_design_audit_result` 用の evidence と results、まだ足りない帯を 20 KiB 以内で | コントラストは CSS の色から計算するため、画像・グラデーション・覆いの上の文字は判断できずとします。フォーカスは `element.focus()` で与え、計画がスクリーンショットを求める判定はスクリーンショットがなければ `NOT_VERIFIED` のままです |
+| **`audit_rendered_ux`** | craft probe(probe 2 以降)が描画した画面で測った UX 法則の候補: 余白なしで 24×24px 未満の操作対象(WCAG 2.5.8)、選択肢の多い判断、最初の画面で競合する塗りつぶしの操作、名前がないか placeholder だけの入力欄、まとまりのない長いフォーム、メール・電話・URL を受けるテキスト欄、autocomplete の欠落、結び付いていないか曖昧なエラー。候補ごとに症状、法則、優先度の目安、確認する操作 | 判定ではなく候補です。エージェントがページで一つずつ確認します。送信後の状態、キーボード、応答時間は実際の操作が必要です |
+| **`audit_page_structure`** | 渡された HTML と CSS に含まれる、よくあるページパターン。それぞれに場所、観測値、直し方を添えます。`productType` を指定すると、ページに不足している、またはファーストビューから外れている必須要素を示します。さらに `structure` 監査グループの証拠と結果も返します。`includeGroups: ["interaction-states"]` を指定すると、コントロールの `:hover`、`:focus-visible`、`:disabled` の規則も調べます | 宣言されたスタイルに基づくヒューリスティックで、ブラウザは使いません。問題がなくても、デザインの合格を意味しません |
 | **`compare_page_revisions`** | リデザインの変更前後比較。残した、言い換えた、削除したリンク、フォームの項目とラベル、項目の選択肢、フォームのボタン、ハンドラー、テストフック、スクリプトのセレクター、見出し、図版、ランドマーク、表示される単語、製品の必須要素を示します。意図した削除は `acknowledged` で記録できます。さらに `revisionPreservation` 監査計画の証拠と結果も返します | 静的なマークアップを比較するもので、ブラウザではありません。スクリプトは実行せず、スクリーンショットも記録しません |
 
 **カタログ:** 実在のデザイン参考事例 520 件 · スタイル 48 件 · インターフェースのデザイン原則 37 件 · UX 原則 29 件 · 構造化された監査項目 51 件 · コンポーネント 37 件 · 対象画面 5 種 · UI 状態のレシピ 57 件 · モーションプロファイル 29 件 · プロダクトアーキタイプ 14 種。
@@ -595,7 +613,9 @@ webstylebook://craft/guide/{locale} · /craft/probe.js · /craft/probe-playwrigh
 
 よく使うワークフロー向けの、すぐに使える MCP プロンプト:
 
-`build-page` · `improve-ui` · `design-product` · `design-screen` · `complete-ui-states` · `redesign-with-style` · `audit-design-direction` · `audit-design-principles` · `audit-ux-principles`
+`build-page` · `improve-ui` · `design-product` · `design-screen` · `complete-ui-states` · `redesign-with-style` · `audit-design-direction` · `review-in-fresh-context` · `audit-design-principles` · `audit-ux-principles`
+
+`review-in-fresh-context` は `request`、`target` と、省略できる `styleId`、`locale` を受け取ります。ページを作っていないレビュー担当が、作った人のメモを読まずに、依頼とページだけを見て新しいセッションで確かめます。ツールを使う前に 390px と 1440px で第一印象を書き、マウスとキーボードでタスクを試します。その後 `audit_rendered_checks`、`audit_rendered_ux`、`audit_rendered_craft`、`audit_page_structure`(`interaction-states` 付き)、`audit_copy`、スタイルがあれば `build_style_specimen` で測り、既定のグループと測ったグループをすべて含む計画で検証します。読み取りだけで、直し方は適用せずに報告します。
 
 `build-page` は `product`、`pageRole`、`locale` を受け取り、新しいページひとつを `start_ui_design` から、画面の確認と 1 回の `audit_copy` まで進めます。
 
@@ -660,7 +680,7 @@ webstylebook://craft/guide/{locale} · /craft/probe.js · /craft/probe-playwrigh
 
 `validate_design_audit_result` は、プランを再生成したうえで、次のものを拒否します。古いプランのハッシュ、欠けた結果のスロットや重複したスロット、壊れた証拠の参照、別のターゲットの証拠、別のルートの証拠、不正な領域、根拠のない `NOT_APPLICABLE`（合格、不合格、判定不能の証拠を引用するものを含む）。さらに、必要な証拠や操作後の結果がない `PASS`、指定されたビューポートの外の `PASS`、不合格の証拠と矛盾する `PASS` も拒否します。欠けている結果のスロットは、隠さず `NOT_VERIFIED` として補われます。`coverage.reportingState` は、提出したターゲットのすべてのスロットに結果があるかを示します。`coverage.scope` は、プランの対象画面、必要な状態（`stateCoverage`）、ビューポート範囲を、検証済みの結果があるターゲットと比べ、不足しているものを警告として挙げます。`coverage.state` は、両方が満たされたときにだけ `full` になります。`global` のみを指定したプランは、基準として `submitted-targets-only` を報告します。これらのビューポート、フェーズ、範囲の規則は検証ツールの中にあり、`planHash` には含まれません。`supersedes` と `scopeExclusions` は任意です。結果のハッシュには、`scopeExclusions` を指定した場合にだけそれが含まれます。
 
-`includeGroups` に `structure` を含めると、よくあるページパターンごとに検査が 1 つずつ追加されます。パターンがある場合は、タスクを妨げるかどうかを判断した `manual` の証拠が必要です。`productType` を指定すると、必須要素ごとに検査が 1 つずつ追加されます。`audit_page_structure` は、検証ツールがそのまま受け入れる検査 ID について、証拠と結果を返します。オプションの `copy` グループは、プランの `locale` の文言パターンごとに検査を 1 つずつ追加し（`productType` を指定すると声の検査も追加されます）、`audit_copy` が回答します。オプションの `assets` グループはフォントと画像の検査を追加し（`assets-font-choice` は `styleId` があるときだけ）、`audit_page_structure` の `assets.evidence` と `assets.results` が回答します。オプションの `craft` グループは craft の検査 15 個を追加し、`audit_rendered_craft` が回答します。`craft-decoration-purpose` と `craft-reference-match` にはスクリーンショットと manual の証拠が必要です。`revisionPreservation: true` を指定すると、プランには `compare_page_revisions` が回答する `redesign-kept-*` の検査だけが含まれます。結果には、再チェックを比較できるように、コンテンツアドレス方式のプランのハッシュ、証拠バンドルのハッシュ、正規化された結果のハッシュが含まれます。このツールは証拠の参照先を開かず、契約が有効かどうかをデザインの品質スコアに変換することもありません。
+`includeGroups` に `structure` を含めると、よくあるページパターンごとに検査が 1 つずつ追加されます。パターンがある場合は、タスクを妨げるかどうかを判断した `manual` の証拠が必要です。`productType` を指定すると、必須要素ごとに検査が 1 つずつ追加されます。`audit_page_structure` は、検証ツールがそのまま受け入れる検査 ID について、証拠と結果を返します。オプションの `copy` グループは、プランの `locale` の文言パターンごとに検査を 1 つずつ追加し（`productType` を指定すると声の検査も追加されます）、`audit_copy` が回答します。オプションの `assets` グループはフォントと画像の検査を追加し（`assets-font-choice` は `styleId` があるときだけ）、`audit_page_structure` の `assets.evidence` と `assets.results` が回答します。オプションの `craft` グループは craft の検査 15 個を追加し、`audit_rendered_craft` が回答します。`craft-decoration-purpose` と `craft-reference-match` にはスクリーンショットと manual の証拠が必要です。オプションの `interaction-states` グループは `interaction-focus-style`、`interaction-hover-style`、`interaction-disabled-style` を追加し、`audit_page_structure` の `interactionStates.evidence` と `interactionStates.results` が回答します。`interaction-hover-feedback` は `audit_rendered_checks` が回答します。`includeGroups` の一覧は既定のグループを置き換えるため、全体のレビューにオプションのグループを加えるときは既定のグループも書いてください。`audit_rendered_checks` は既定のグループの `no-horizontal-scroll`、`body-text-meets-contrast`、`keyboard-focus-is-visible` にも回答します。`revisionPreservation: true` を指定すると、プランには `compare_page_revisions` が回答する `redesign-kept-*` の検査だけが含まれます。結果には、再チェックを比較できるように、コンテンツアドレス方式のプランのハッシュ、証拠バンドルのハッシュ、正規化された結果のハッシュが含まれます。このツールは証拠の参照先を開かず、契約が有効かどうかをデザインの品質スコアに変換することもありません。
 
 このリポジトリには、契約の品質を再現できるベンチマークが含まれています:
 

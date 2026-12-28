@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { UX_PERSONAL_FIELDS } from './types.js';
+import { UX_CONTRAST_UNKNOWN, UX_PERSONAL_FIELDS } from './types.js';
 
 /** Input bounds for measurement.ux: the probe's own caps with headroom, so a hand-edited one cannot grow without limit. */
 const num = z.number().finite();
@@ -24,5 +24,17 @@ export const zUxMeasurement = z.object({
   })).max(10),
   errors: z.array(z.object({ sel, text: label })).max(10),
   status: z.object({ live: num, progress: z.boolean(), stepText: z.string().max(60).nullable() }),
-  limits: z.array(z.string().max(200)).max(10),
+  contrast: z.object({
+    checked: num, below: num, unknown: num, lowest: num.nullable(), capped: z.boolean(),
+    samples: z.array(z.object({
+      sel, text: label, fg: z.string().max(9), bg: z.string().max(9), ratio: num, px: num, weight: num, large: z.boolean(),
+    })).max(8),
+    unknownSamples: z.array(z.object({ sel, why: z.enum(UX_CONTRAST_UNKNOWN) })).max(6),
+  }).optional(),
+  focus: z.object({
+    checked: num, shown: num, none: num, unknown: num,
+    missing: z.array(z.object({ sel, label })).max(8),
+    shownSamples: z.array(z.object({ sel, props: z.array(z.string().max(40)).max(6) })).max(4),
+  }).optional(),
+  limits: z.array(z.string().max(200)).max(12),
 });
