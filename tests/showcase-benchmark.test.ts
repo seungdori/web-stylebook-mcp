@@ -14,7 +14,10 @@ const showcase = fileURLToPath(new URL('../showcase/', import.meta.url));
 const key = JSON.parse(readFileSync(join(showcase, 'key.json'), 'utf8')) as { assignments: Record<string, { left: string; right: string }> };
 const briefIds = Object.keys(key.assignments);
 const scratch = mkdtempSync(join(tmpdir(), 'wsb-benchmark-test-'));
-afterAll(() => rmSync(scratch, { recursive: true, force: true }));
+// The judge reads its folder's path, so the trial folders need a parent that names neither arm nor the server; the
+// test runner's TMPDIR may not (the local pre-push checks run under a folder named after this repository).
+const neutral = mkdtempSync('/tmp/judge-test-');
+afterAll(() => { rmSync(scratch, { recursive: true, force: true }); rmSync(neutral, { recursive: true, force: true }); });
 
 type Pick = 'left' | 'right' | 'tie';
 const answer = (ship: Pick, lessGeneric: Pick = ship, defects: { left?: string[]; right?: string[] } = {}) => ({
@@ -68,8 +71,8 @@ describe('blind benchmark: what a judge is given', () => {
 
   it('copies the brief and the four screenshots into a fresh folder, exchanging the sides for a swapped trial', () => {
     const brief = briefIds[0]!;
-    const original = prepareTrial({ brief, orientation: 'original' }, { screenshotsDir: join(showcase, 'screenshots'), briefText: 'The brief.' });
-    const swapped = prepareTrial({ brief, orientation: 'swapped' }, { screenshotsDir: join(showcase, 'screenshots'), briefText: 'The brief.' });
+    const original = prepareTrial({ brief, orientation: 'original' }, { screenshotsDir: join(showcase, 'screenshots'), briefText: 'The brief.', root: neutral });
+    const swapped = prepareTrial({ brief, orientation: 'swapped' }, { screenshotsDir: join(showcase, 'screenshots'), briefText: 'The brief.', root: neutral });
     try {
       for (const dir of [original, swapped]) expect(readdirSync(dir).sort()).toEqual(['brief.txt', ...IMAGE_FILES].sort());
       const bytes = (path: string) => readFileSync(path).toString('base64');
@@ -77,9 +80,12 @@ describe('blind benchmark: what a judge is given', () => {
       expect(bytes(join(swapped, 'left-1440.webp'))).toBe(bytes(join(showcase, 'screenshots', brief, 'right-1440.webp')));
       expect(bytes(join(swapped, 'right-390.webp'))).toBe(bytes(join(showcase, 'screenshots', brief, 'left-390.webp')));
       expect(readFileSync(join(original, 'brief.txt'), 'utf8')).toBe('The brief.\n');
-      expect(original).not.toMatch(/mcp|control/i);
+      expect(original.startsWith(neutral)).toBe(true);
     } finally {
       for (const dir of [original, swapped]) rmSync(dir, { recursive: true, force: true });
+    }
+    for (const root of [join(neutral, 'web-stylebook-mcp-run'), join(neutral, 'control')]) {
+      expect(() => prepareTrial({ brief, orientation: 'original' }, { screenshotsDir: join(showcase, 'screenshots'), briefText: 'x', root }), root).toThrow(/--trial-root/);
     }
   });
 });
@@ -169,12 +175,12 @@ describe('blind benchmark: a run', () => {
       return { events: stream(dir, answer(sideOf('mcp', trial))), exitCode: 0 };
     };
     const quiet = () => {};
-    const first = await runBenchmark({ rounds: 1, judges: ['judge-a'], only, out, concurrency: 2 }, { runJudge, log: quiet });
+    const first = await runBenchmark({ rounds: 1, judges: ['judge-a'], only, out, concurrency: 2, trialRoot: neutral }, { runJudge, log: quiet });
     expect(seen).toHaveLength(4);
     expect(first.scores.trials).toEqual({ recorded: 4, counted: 3, failed: 1, auditFailed: 0 });
     // The trial without an answer runs again; the judged ones do not.
     seen.length = 0;
-    const second = await runBenchmark({ rounds: 1, judges: ['judge-a'], only, out }, { runJudge, log: quiet });
+    const second = await runBenchmark({ rounds: 1, judges: ['judge-a'], only, out, trialRoot: neutral }, { runJudge, log: quiet });
     expect(seen).toEqual(['judge-a/r1/' + only[0] + '/original']);
     expect(second.scores.questions.ship.overall).toMatchObject({ n: 4, mcp: 4, mcpPreference: 1 });
     expect(readFileSync(join(out, 'judgments.jsonl'), 'utf8').trim().split('\n')).toHaveLength(5);
@@ -186,12 +192,13 @@ describe('blind benchmark: a run', () => {
     expect(JSON.parse(readFileSync(join(out, 'mcp-config.json'), 'utf8'))).toEqual({ mcpServers: {} });
   });
 
-  it('plans without writing on a dry run, and rejects a brief that briefs.json does not have', async () => {
+  it('plans without writing on a dry run, and rejects a brief that briefs.json does not have or a trial folder that names an arm', async () => {
     const out = join(scratch, 'dry');
-    const dry = await runBenchmark({ rounds: 2, out, dryRun: true }, { log: () => {} });
+    const dry = await runBenchmark({ rounds: 2, out, dryRun: true, trialRoot: neutral }, { log: () => {} });
     expect(dry).toMatchObject({ dryRun: true, planned: 2 * briefIds.length * 2 * 2, toRun: 2 * briefIds.length * 2 * 2 });
     expect(existsSync(out)).toBe(false);
-    await expect(runBenchmark({ out, only: ['no-such-brief'], dryRun: true }, { log: () => {} })).rejects.toThrow(/no-such-brief/);
-    await expect(runBenchmark({ out, rounds: 0, dryRun: true }, { log: () => {} })).rejects.toThrow(/--rounds/);
+    await expect(runBenchmark({ out, only: ['no-such-brief'], dryRun: true, trialRoot: neutral }, { log: () => {} })).rejects.toThrow(/no-such-brief/);
+    await expect(runBenchmark({ out, rounds: 0, dryRun: true, trialRoot: neutral }, { log: () => {} })).rejects.toThrow(/--rounds/);
+    await expect(runBenchmark({ out, dryRun: true, trialRoot: join(neutral, 'mcp') }, { log: () => {} })).rejects.toThrow(/--trial-root/);
   });
 });

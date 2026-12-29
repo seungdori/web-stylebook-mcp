@@ -9,7 +9,7 @@
 //
 //   node benchmark.mjs --rounds 3 [--judges claude-opus-5-5,claude-sonnet-5-5] [--effort high] [--concurrency 2]
 //                      [--only brief,...] [--out dir] [--max-budget-usd 1] [--timeout-min 10] [--resamples 2000]
-//                      [--claude path] [--dry-run] [--score-only] [--keep]
+//                      [--trial-root dir] [--claude path] [--dry-run] [--score-only] [--keep]
 //
 // judgments.jsonl in --out holds one line per trial; a rerun with the same --out skips the trials that have a judgment
 // and runs the others again. scores.json and scores.md are written from all of them.
@@ -98,9 +98,15 @@ export function planTrials({ briefIds, judges, rounds }) {
   return trials;
 }
 
+/** The folder the trial folders go in. The judge reads its path, so a path that names an arm or the server is refused. */
+export function neutralRoot(root) {
+  if (/mcp|control|stylebook/i.test(resolve(root))) throw new Error(`the trial folders would sit in ${resolve(root)}, whose path names an arm or the server; pass --trial-root with a neutral folder`);
+  return root;
+}
+
 /** A fresh folder with brief.txt and the four screenshots, the sides exchanged for a swapped trial. */
-export function prepareTrial(trial, { screenshotsDir, briefText }) {
-  const dir = mkdtempSync(join(tmpdir(), 'blind-judge-'));
+export function prepareTrial(trial, { screenshotsDir, briefText, root = tmpdir() }) {
+  const dir = mkdtempSync(join(neutralRoot(root), 'blind-judge-'));
   writeFileSync(join(dir, 'brief.txt'), `${briefText}\n`);
   for (const side of SIDES) {
     const source = trial.orientation === 'swapped' ? other(side) : side;
@@ -369,7 +375,8 @@ export function loadInputs(showcaseDir = SHOWCASE_DIR) {
  * judgments.jsonl, and writes scores.json and scores.md. runJudge is the judge session; tests pass a stub.
  */
 export async function runBenchmark(options, { runJudge = claudeJudge, log = (line) => process.stderr.write(`${line}\n`), showcaseDir = SHOWCASE_DIR } = {}) {
-  const { rounds = 3, judges = DEFAULT_JUDGES, effort, concurrency = 2, only, out = join(ROOT, '_benchmark'), maxBudgetUsd, timeoutMs = 10 * 60_000, resamples = 2000, claudeBin = 'claude', dryRun = false, scoreOnly = false, keep = false } = options;
+  const { rounds = 3, judges = DEFAULT_JUDGES, effort, concurrency = 2, only, out = join(ROOT, '_benchmark'), maxBudgetUsd, timeoutMs = 10 * 60_000, resamples = 2000, claudeBin = 'claude', trialRoot = tmpdir(), dryRun = false, scoreOnly = false, keep = false } = options;
+  neutralRoot(trialRoot);
   if (!Number.isInteger(rounds) || rounds < 1) throw new Error('--rounds takes a whole number of at least 1');
   if (!judges.length) throw new Error('--judges names no model');
   const inputs = loadInputs(showcaseDir);
@@ -383,7 +390,7 @@ export async function runBenchmark(options, { runJudge = claudeJudge, log = (lin
 
   if (dryRun) {
     const done = new Set(latestRecords(readRecords(judgmentsPath)).filter((r) => r.judgment).map((r) => r.id));
-    return { dryRun: true, planned: trials.length, toRun: trials.filter((t) => !done.has(t.id)).length, example: { trial: trials[0], command: [claudeBin, ...argsFor(trials[0])], prompt: judgePrompt(join(tmpdir(), 'blind-judge-XXXXXX')) } };
+    return { dryRun: true, planned: trials.length, toRun: trials.filter((t) => !done.has(t.id)).length, example: { trial: trials[0], command: [claudeBin, ...argsFor(trials[0])], prompt: judgePrompt(join(trialRoot, 'blind-judge-XXXXXX')) } };
   }
 
   mkdirSync(out, { recursive: true });
@@ -402,7 +409,7 @@ export async function runBenchmark(options, { runJudge = claudeJudge, log = (lin
   const worker = async () => {
     while (next < queue.length) {
       const trial = queue[next++];
-      const dir = prepareTrial(trial, { screenshotsDir: inputs.screenshotsDir, briefText: briefText[trial.brief] });
+      const dir = prepareTrial(trial, { screenshotsDir: inputs.screenshotsDir, briefText: briefText[trial.brief], root: trialRoot });
       const began = Date.now();
       try {
         const run = await runJudge({ bin: claudeBin, args: argsFor(trial), dir, prompt: judgePrompt(dir), timeoutMs, trial });
@@ -444,7 +451,7 @@ function parseArgs(argv) {
     rounds: number('--rounds'), judges: list('--judges'), effort: value('--effort'), concurrency: number('--concurrency'),
     only: list('--only'), out: value('--out') && resolve(value('--out')), maxBudgetUsd: number('--max-budget-usd'),
     timeoutMs: value('--timeout-min') === undefined ? undefined : Number(value('--timeout-min')) * 60_000, resamples: number('--resamples'),
-    claudeBin: value('--claude') ?? process.env.SHOWCASE_CLAUDE_BIN, dryRun: argv.includes('--dry-run'), scoreOnly: argv.includes('--score-only'), keep: argv.includes('--keep'),
+    claudeBin: value('--claude') ?? process.env.SHOWCASE_CLAUDE_BIN, trialRoot: value('--trial-root') && resolve(value('--trial-root')), dryRun: argv.includes('--dry-run'), scoreOnly: argv.includes('--score-only'), keep: argv.includes('--keep'),
   };
 }
 
