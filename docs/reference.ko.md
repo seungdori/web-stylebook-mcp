@@ -393,10 +393,13 @@ Tab 뒤의 스크린샷으로 확정합니다. 다른 폭에서 같은 결과는
 probe 4는 렌더의 테마도 기록합니다. 브라우저가 `prefers-color-scheme: dark`나 `forced-colors: active`를 요청받았는지,
 루트의 `color-scheme`, 칠한 면적 가운데 어두운 비율입니다. 선택 그룹 `themes`를 쓰려면 페이지를 다크 테마로 다시
 렌더하고(Playwright `page.emulateMedia({ colorScheme: 'dark' })`나 페이지의 테마 전환 버튼), `forced-colors: active`로도
-렌더해 각각 재세요. 그리고 `theme-*` 검사를 `checks`에 넣으세요. `theme-dark-text-contrast`와 `theme-dark-color-scheme`은
-다크 렌더에서, `theme-forced-colors-focus`는 강제 색상 렌더에서 Tab을 누른 뒤 판정합니다. 다른 렌더에서는
-`NOT_APPLICABLE`입니다. 다크 설정에서도 밝게 그려지는 페이지에는 판정할 다크 테마가 없습니다. 강제 색상 모드는 페이지의 색을
-바꾸므로, 그 렌더에서 `body-text-meets-contrast`는 `NOT_VERIFIED`입니다. 대상마다 `theme`이 있으니 대상과 함께 제출하세요.
+렌더해 각각 재세요. `theme-*` 검사는 따로 한 번 호출해서 물으세요. 이 호출은 측정값을 5개까지 받습니다. 다른 호출에 넘긴
+밝은 렌더와 다크 렌더, 강제 색상 렌더를 함께 넘겨야 모든 대상에 테마 결과가 생깁니다. `theme-dark-text-contrast`와
+`theme-dark-color-scheme`은 다크 렌더에서, `theme-forced-colors-focus`는 강제 색상 렌더에서 Tab을 누른 뒤 판정합니다.
+다른 렌더에서는 `NOT_APPLICABLE`입니다. 다크 설정에서도 밝게 그려지는 페이지에는 판정할 다크 테마가 없습니다. 다크 렌더와
+강제 색상 렌더의 기본 검사는 `theme-*` 검사가 없는 호출에서 답하고, 수정 방법은 그 테마에 맞춥니다. 강제 색상 모드는
+페이지의 색을 바꾸므로, 그 렌더에서 `body-text-meets-contrast`는 `NOT_VERIFIED`입니다. 대상마다 `theme`이 있으니 대상과
+함께 제출하세요. 모든 호출의 evidence와 results도 함께 제출하세요. 테마 호출의 evidence id는 `themes:`로 시작합니다.
 `scripts/craft-measure.mjs --media prefers-color-scheme=dark`(또는 `--media forced-colors=active`)로 같은 방식으로 잴 수 있습니다.
 
 `audit_page_structure`에 `includeGroups: ["interaction-states"]`를 주면 넘긴 CSS와 Tailwind 클래스의 상태 규칙을 읽습니다.
@@ -582,7 +585,7 @@ for a review.
 | **`validate_design_audit_result`** | plan query·대상 행렬·지속 가능한 증거 참조·검사/대상별 판정을 검증하고 정규화 판정과 안정 hash를 반환 | 범위와 증거 정합성을 검증할 뿐 시각 품질을 판정하지 않으며, `valid: true`는 전체 디자인 통과가 아닙니다 |
 | **`audit_copy`** | 페이지의 보이는 텍스트(또는 일반 텍스트)에서 찾은 템플릿 문구와 출처 없는 주장을 selector나 줄, 일치한 문구, 고칠 방향과 함께 줍니다. `productType`을 주면 보이스의 존댓말 체계와 문장 길이도 봅니다. `copy` 그룹의 evidence와 results를 16 KiB 안에 줍니다 | 독해가 아니라 패턴 검사입니다. 템플릿 문구는 판단하기 전까지 관찰이고, 깨끗한 결과가 좋은 문구라는 뜻은 아닙니다 |
 | **`audit_rendered_craft`** | craft probe가 렌더한 화면에서 잰 글꼴 짝, 크기별 자간·행간, 크기 단계, 줄바꿈, 색 절제, 간격, 아이콘·이미지·도판: 뷰포트별 결과, 수정법, 참고 페이지와의 차이, `craft` 그룹용 evidence와 results를 16 KiB 안에 | probe는 호스트가 실행하고 서버는 그 JSON을 판정합니다. PASS는 값이 기준 범위 안에 있다는 뜻이지 페이지가 아름답다는 뜻이 아닙니다 |
-| **`audit_rendered_checks`** | 구간마다 하나씩 잰 probe 3 측정값 최대 3개와 직접 찍은 스크린샷으로 답하는 `no-horizontal-scroll`, `body-text-meets-contrast`, `keyboard-focus-is-visible`, 포인터로 가리킨 컨트롤로 답하는 선택 검사 `interaction-hover-feedback`, 다크 렌더와 강제 색상 렌더의 probe 4 측정값으로 답하는 선택 검사 `theme-*`: `validate_design_audit_result`용 evidence와 results, 아직 빠진 구간을 24 KiB 안에 | 대비는 CSS 색으로 계산하므로 이미지·그라디언트·덮개 위의 글자는 판단 못 함으로 둡니다. focus는 `element.focus()`로 주고, 계획이 스크린샷을 요구하는 판정은 스크린샷이 없으면 `NOT_VERIFIED`로 둡니다 |
+| **`audit_rendered_checks`** | 구간마다 하나씩 잰 probe 3 측정값 최대 3개와 직접 찍은 스크린샷으로 답하는 `no-horizontal-scroll`, `body-text-meets-contrast`, `keyboard-focus-is-visible`, 포인터로 가리킨 컨트롤로 답하는 선택 검사 `interaction-hover-feedback`, 측정값 최대 5개를 받는 별도 호출에서 다크 렌더와 강제 색상 렌더의 probe 4 측정값으로 답하는 선택 검사 `theme-*`: `validate_design_audit_result`용 evidence와 results, 아직 빠진 구간을 20 KiB 안에 | 대비는 CSS 색으로 계산하므로 이미지·그라디언트·덮개 위의 글자는 판단 못 함으로 둡니다. focus는 `element.focus()`로 주고, 계획이 스크린샷을 요구하는 판정은 스크린샷이 없으면 `NOT_VERIFIED`로 둡니다 |
 | **`audit_rendered_ux`** | craft probe(probe 2 이상)가 렌더한 화면에서 잰 UX 법칙 후보: 여백 없이 24×24px보다 작은 대상(WCAG 2.5.8), 선택지가 많은 결정, 첫 화면에서 경쟁하는 채워진 버튼, 이름이 없거나 placeholder뿐인 필드, 묶지 않은 긴 폼, 이메일·전화·URL을 받는 텍스트 필드, 빠진 autocomplete, 연결되지 않았거나 막연한 오류 — 후보마다 증상, 법칙, 우선순위 힌트, 확인할 행동 | 판정이 아니라 후보입니다. 에이전트가 페이지에서 하나씩 확인합니다. 제출 후 상태, 키보드, 응답 시간은 직접 해 봐야 합니다 |
 | **`audit_page_structure`** | 넘겨받은 HTML·CSS에서 흔한 페이지 패턴을 찾아, 위치·관찰값·고치는 법과 함께 반환합니다. `productType`을 주면 페이지에 없거나 첫 화면 밖에 있는 필수 요소도 알려 줍니다. `structure` 감사 그룹용 증거와 결과도 만듭니다. `includeGroups: ["interaction-states"]`를 주면 컨트롤의 `:hover`, `:focus-visible`, `:disabled` 규칙도 봅니다 | 브라우저가 아니라 선언된 스타일로 판단하며, 결과가 깨끗해도 디자인 통과가 아닙니다 |
 | **`compare_page_revisions`** | 리디자인 전후를 비교해 링크, 폼 필드와 라벨, 선택지, 폼 버튼, 핸들러, 테스트 훅, 스크립트 선택자, 제목, 그림, 랜드마크, 보이는 단어 수, 제품 필수 요소 중 무엇을 유지·문구 변경·삭제했는지 알려 줍니다. 의도한 삭제는 `acknowledged`로 표시합니다. `revisionPreservation` 감사 계획용 증거와 결과도 만듭니다 | 브라우저가 아니라 정적 마크업 비교이며, 스크립트를 실행하거나 스크린샷을 남기지 않습니다 |

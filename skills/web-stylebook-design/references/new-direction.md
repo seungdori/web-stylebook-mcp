@@ -59,7 +59,8 @@ That is the whole default. The measured audits below are for a review.
    - `audit_rendered_craft` with the craft probe (`webstylebook://craft/probe.js`) at a phone and a wide
      width. A value inside its band is not a claim that the page is beautiful.
    - `audit_rendered_checks` with the same probe at three widths and your screenshots, for overflow,
-     text contrast and keyboard focus.
+     text contrast and keyboard focus. For the `themes` group, call it again with only the `theme-*` checks,
+     on those renders and on a dark and a forced-colors one (up to five measurements).
    - `get_design_principle_plan` and `get_ux_principle_plan` with `phase: "validation"`. They check what
      you built and do not decide it. Keep the evidence confidence labels.
 3. `validate_design_audit_result` with the exact plan query, `expectedPlanHash`, a target for each

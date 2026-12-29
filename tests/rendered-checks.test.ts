@@ -10,8 +10,9 @@ import { zCraftMeasurement } from '../src/craft/schema.js';
 import type { CraftMeasurement } from '../src/craft/types.js';
 import {
   DEFAULT_RENDERED_CHECKS, RENDERED_CHECKS_BUDGET_BYTES, RENDERED_CHECK_IDS, RenderedChecksError, auditRenderedChecks, renderRenderedChecks,
-  type RenderedScreenshot,
+  type RenderedCheckId, type RenderedScreenshot,
 } from '../src/rendered/checks.js';
+import { THEME_CHECK_IDS } from '../src/rendered/themes.js';
 import { createWebStylebookServer } from '../src/server.js';
 
 const fixture = (name: string): CraftMeasurement => JSON.parse(readFileSync(new URL(`./fixtures/craft/${name}.json`, import.meta.url), 'utf8'));
@@ -22,6 +23,8 @@ const shot = (targetId: string, shows: RenderedScreenshot['shows'], extra: Parti
 const pagesAndFocus = (ids: string[]) => ids.flatMap((id) => [shot(id, 'page'), shot(id, 'focus', { selector: 'button.plain' })]);
 const ids = WIDTHS.map((width) => `states-${width}`);
 const verdicts = (result: ReturnType<typeof auditRenderedChecks>, checkId: string) => result.results.filter((r) => r.checkId === checkId).map((r) => `${r.targetId}:${r.verdict}`);
+/** Every check a call may ask beside the default ones: the theme checks take a call of their own. */
+const OTHERS: RenderedCheckId[] = [...DEFAULT_RENDERED_CHECKS, 'interaction-hover-feedback'];
 
 describe('probe 3 measurements', () => {
   it('parse with the shared schema, and older probes still parse', () => {
@@ -118,7 +121,7 @@ describe('auditRenderedChecks', () => {
   });
 
   it('records hover from the host, calls a phone viewport not applicable, and asks for captures at the wider ones', () => {
-    const checks = [...RENDERED_CHECK_IDS];
+    const checks = OTHERS;
     const asked = auditRenderedChecks({ measurements: states(), checks });
     expect(verdicts(asked, 'interaction-hover-feedback')).toEqual(['states-390:NOT_APPLICABLE', 'states-800:NOT_VERIFIED', 'states-1440:NOT_VERIFIED']);
     expect(asked.results.find((r) => r.checkId === 'interaction-hover-feedback' && r.targetId === 'states-800')!.rationale).toContain('shows "hover"');
@@ -142,28 +145,41 @@ describe('auditRenderedChecks', () => {
     expect(() => auditRenderedChecks({ measurements: [m[0]!, { ...m[1]!, targetId: m[0]!.targetId }] })).toThrow(/unique/);
     expect(() => auditRenderedChecks({ measurements: m, screenshots: [shot('elsewhere', 'page')] })).toThrow(/no measurement has/);
     expect(() => auditRenderedChecks({ measurements: m, screenshots: [shot('states-800', 'hover', { selector: 'a.btn' })] })).toThrow(/needs selector and changed/);
+    // The theme checks take a call of their own, with up to five measurements.
+    expect(() => auditRenderedChecks({ measurements: m, checks: ['body-text-meets-contrast', 'theme-dark-text-contrast'] })).toThrow(/call of their own/);
+    const five = [...m, { ...m[0]!, targetId: 'fourth' }, { ...m[1]!, targetId: 'fifth' }];
+    expect(auditRenderedChecks({ measurements: five, checks: [...THEME_CHECK_IDS] }).results).toHaveLength(15);
+    expect(() => auditRenderedChecks({ measurements: [...five, { ...m[2]!, targetId: 'sixth' }], checks: [...THEME_CHECK_IDS] })).toThrow(/at most 5/);
+    expect(() => auditRenderedChecks({ measurements: five.slice(0, 4) })).toThrow(/at most 3 measurements per call \(5 in a call of only theme-\* checks\)/);
     // Without targetIds, two measurements at one width still get distinct targets.
     const twins = auditRenderedChecks({ measurements: [fixture('states-390'), fixture('states-390')] });
     expect(twins.targets.map((t) => t.targetId)).toEqual(['viewport-390-1', 'viewport-390-2']);
   });
 
-  // The states fixtures (probe 3) leave every theme check NOT_VERIFIED; the themes fixtures (probe 4: light, dark and
-  // forced colors at 1440px) answer each check on some target, with findings on the dark and the forced-colors ones.
-  const budgetCases = {
-    states: () => states(),
-    themes: () => ['', '-dark', '-forced'].map((theme) => fixture(`themes-defects-1440${theme}`)),
+  // The heaviest input of each kind of call: three measurements and the four checks of the default and
+  // interaction-states groups on the states fixtures (probe 3, every default check failing) or on the themes fixtures
+  // (light, dark and forced colors at 1440px), and the theme checks on five renders, the dark one and four
+  // forced-colors ones that each cite a focus capture.
+  const budgetCases: Record<string, { checks: RenderedCheckId[]; measurements: () => CraftMeasurement[]; screenshots: number }> = {
+    states: { checks: OTHERS, measurements: () => states(), screenshots: 9 },
+    themes: { checks: OTHERS, measurements: () => ['', '-dark', '-forced'].map((theme) => fixture(`themes-defects-1440${theme}`)), screenshots: 9 },
+    'theme checks': { checks: [...THEME_CHECK_IDS], measurements: () => ['-dark', '-forced', '-forced', '-forced', '-forced'].map((theme) => fixture(`themes-defects-1440${theme}`)), screenshots: 4 },
   };
-  it.each(Object.keys(budgetCases) as Array<keyof typeof budgetCases>)(`stays under ${RENDERED_CHECKS_BUDGET_BYTES / 1024} KiB with three 64-character targetIds, nine screenshots with 120-character artifactRefs and every check (%s)`, (name) => {
+  it.each(Object.keys(budgetCases))(`stays under ${RENDERED_CHECKS_BUDGET_BYTES / 1024} KiB with 64-character targetIds, nine screenshots with 120-character artifactRefs and every check of one call (%s)`, (name) => {
+    const { checks, measurements: make, screenshots: cited } = budgetCases[name]!;
     for (const locale of ['en', 'ko', 'ja'] as const) {
-      const measurements = budgetCases[name]().map((m, i) => ({ ...m, targetId: `https://example.com/checkout/${m.viewport.width}-${i}`.padEnd(64, '-') }));
-      const screenshots = measurements.flatMap((m) => (['page', 'focus', 'hover'] as const).map((shows) => ({
+      const measurements = make().map((m, i) => ({ ...m, targetId: `https://example.com/checkout/${m.viewport.width}-${i}`.padEnd(64, '-') }));
+      // Focus captures come first in a theme call, which cites only those of the forced-colors renders.
+      const subjects = cited === 9 ? (['page', 'focus', 'hover'] as const) : (['focus', 'page'] as const);
+      const screenshots = subjects.flatMap((shows) => measurements.map((m) => ({
         targetId: m.targetId, shows, artifactRef: `artifacts/${m.viewport.width}/${shows}`.padEnd(120, 'a'),
         ...(shows === 'page' ? {} : { selector: 'main > div.card > button.plain'.padEnd(200, 'x') }), ...(shows === 'hover' ? { changed: false } : {}),
         contentHash: `sha256:${'f'.repeat(64)}`, capturedAt: '2026-12-28T08:00:00.000Z',
-      })));
-      const result = auditRenderedChecks({ measurements, screenshots, checks: [...RENDERED_CHECK_IDS], locale });
+      }))).slice(0, 9);
+      const result = auditRenderedChecks({ measurements, screenshots, checks, locale });
       const bytes = Buffer.byteLength(JSON.stringify({ content: [{ type: 'text', text: renderRenderedChecks(result) }], structuredContent: result }));
       expect(bytes, locale).toBeLessThan(RENDERED_CHECKS_BUDGET_BYTES);
+      expect(result.evidence.filter((e) => e.type === 'screenshot'), locale).toHaveLength(cited);
       expect(result.evidence.every((e) => e.id.length <= 64), locale).toBe(true);
     }
   });

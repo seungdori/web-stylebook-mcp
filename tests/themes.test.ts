@@ -12,7 +12,7 @@ import { CatalogRepository } from '../src/catalog/repository.js';
 import { zCraftMeasurement } from '../src/craft/schema.js';
 import type { CraftMeasurement } from '../src/craft/types.js';
 import { auditRenderedChecks, DEFAULT_RENDERED_CHECKS, renderRenderedChecks, type RenderedScreenshot } from '../src/rendered/checks.js';
-import { paintedDark, renderedTheme, THEME_CHECK_IDS, themeChecks } from '../src/rendered/themes.js';
+import { paintedDark, renderedTheme, THEME_CHECK_IDS, themeChecks, themeFix } from '../src/rendered/themes.js';
 import { createWebStylebookServer } from '../src/server.js';
 import { wellFormedAudit } from './helpers/audit-fixture.js';
 
@@ -23,7 +23,8 @@ const RENDERS = ['light', 'dark', 'forced'] as const;
 const renders = (page: 'defects' | 'good') => RENDERS.map((render) => ({ ...fixture(`themes-${page}-1440${render === 'light' ? '' : `-${render}`}`), targetId: `${page}-${render}` }));
 const shot = (targetId: string, shows: RenderedScreenshot['shows'], extra: Partial<RenderedScreenshot> = {}): RenderedScreenshot => ({ targetId, shows, artifactRef: `shots/${targetId}-${shows}.png`, ...extra });
 const captures = (page: string) => RENDERS.flatMap((render) => [shot(`${page}-${render}`, 'page'), shot(`${page}-${render}`, 'focus', { selector: 'a.btn' })]);
-const THEMED = [...DEFAULT_RENDERED_CHECKS, ...THEME_CHECK_IDS];
+/** The theme checks take a call of their own; the default checks of the same renders take another. */
+const THEMES = [...THEME_CHECK_IDS];
 const verdictsOf = (result: ReturnType<typeof auditRenderedChecks>, targetId: string) => Object.fromEntries(
   result.results.filter((r) => r.targetId === targetId).map((r) => [r.checkId, r.verdict]));
 const themesPlan = { includeGroups: [...DEFAULT_AUDIT_GROUP_IDS, 'themes'] as const };
@@ -81,22 +82,19 @@ describe('probe 4 theme records', () => {
 
 describe('auditRenderedChecks with the theme checks', () => {
   it('finds the dark-theme and forced-colors defects on their own renders and answers the other renders NOT_APPLICABLE', () => {
-    const result = auditRenderedChecks({ measurements: renders('defects'), screenshots: captures('defects'), checks: THEMED });
+    const result = auditRenderedChecks({ measurements: renders('defects'), screenshots: captures('defects'), checks: THEMES });
     expect(result.targets.map((t) => t.theme)).toEqual(['light', 'dark', 'high-contrast']);
-    expect(verdictsOf(result, 'defects-light')).toMatchObject({
-      'body-text-meets-contrast': 'PASS', 'theme-dark-text-contrast': 'NOT_APPLICABLE', 'theme-dark-color-scheme': 'NOT_APPLICABLE', 'theme-forced-colors-focus': 'NOT_APPLICABLE',
+    expect(verdictsOf(result, 'defects-light')).toEqual({
+      'theme-dark-text-contrast': 'NOT_APPLICABLE', 'theme-dark-color-scheme': 'NOT_APPLICABLE', 'theme-forced-colors-focus': 'NOT_APPLICABLE',
     });
-    expect(verdictsOf(result, 'defects-dark')).toMatchObject({
-      'body-text-meets-contrast': 'FIX_NOW', 'theme-dark-text-contrast': 'FIX_NOW', 'theme-dark-color-scheme': 'RISK', 'theme-forced-colors-focus': 'NOT_APPLICABLE',
+    expect(verdictsOf(result, 'defects-dark')).toEqual({
+      'theme-dark-text-contrast': 'FIX_NOW', 'theme-dark-color-scheme': 'RISK', 'theme-forced-colors-focus': 'NOT_APPLICABLE',
     });
-    // Forced colors replace the page's colors, so text contrast is not judged there.
-    expect(verdictsOf(result, 'defects-forced')).toMatchObject({
-      'body-text-meets-contrast': 'NOT_VERIFIED', 'keyboard-focus-is-visible': 'FIX_NOW', 'theme-forced-colors-focus': 'FIX_NOW', 'theme-dark-text-contrast': 'NOT_APPLICABLE',
+    expect(verdictsOf(result, 'defects-forced')).toEqual({
+      'theme-dark-text-contrast': 'NOT_APPLICABLE', 'theme-dark-color-scheme': 'NOT_APPLICABLE', 'theme-forced-colors-focus': 'FIX_NOW',
     });
     const pick = (checkId: string, targetId: string) => result.results.find((r) => r.checkId === checkId && r.targetId === targetId)!;
-    // A theme check that reads the same measurement as a default check points to it, with its own fix.
-    expect(pick('theme-dark-text-contrast', 'defects-dark').rationale).toBe('Same as body-text-meets-contrast.');
-    expect(pick('theme-dark-text-contrast', 'defects-dark').evidenceRefs).toEqual(pick('body-text-meets-contrast', 'defects-dark').evidenceRefs);
+    expect(pick('theme-dark-text-contrast', 'defects-dark').rationale).toContain('#0000ee/#121417');
     expect(pick('theme-dark-text-contrast', 'defects-dark').remediation).toContain('link');
     expect(pick('theme-dark-color-scheme', 'defects-dark').rationale).toContain('"normal"');
     expect(pick('theme-dark-color-scheme', 'defects-dark').remediation).toContain('color-scheme: light dark');
@@ -109,25 +107,42 @@ describe('auditRenderedChecks with the theme checks', () => {
     const text = renderRenderedChecks(result);
     expect(text).toContain('## defects-dark (1440×900, wide, dark, probe 4)');
     expect(text).toContain('- theme-dark-color-scheme:');
-    expect(text).not.toContain('- theme-dark-text-contrast: Same as');
     expect(text).toContain('- theme-dark-text-contrast: In the dark theme');
   });
 
+  it('answers the default checks of the dark and forced-colors renders in another call, with that theme\'s fix and evidence ids of its own', () => {
+    const others = auditRenderedChecks({ measurements: renders('defects'), screenshots: captures('defects') });
+    expect(verdictsOf(others, 'defects-light')).toMatchObject({ 'body-text-meets-contrast': 'PASS' });
+    expect(verdictsOf(others, 'defects-dark')).toMatchObject({ 'body-text-meets-contrast': 'FIX_NOW' });
+    // Forced colors replace the page's colors, so text contrast is not judged there.
+    expect(verdictsOf(others, 'defects-forced')).toMatchObject({ 'body-text-meets-contrast': 'NOT_VERIFIED', 'keyboard-focus-is-visible': 'FIX_NOW' });
+    const pick = (checkId: string, targetId: string) => others.results.find((r) => r.checkId === checkId && r.targetId === targetId)!;
+    // Light colors for the dark render, and an outline, which forced colors keep, rather than a box-shadow ring.
+    expect(pick('body-text-meets-contrast', 'defects-dark').remediation).toBe(themeFix('theme-dark-text-contrast', 'en'));
+    expect(pick('keyboard-focus-is-visible', 'defects-forced').remediation).toBe(themeFix('theme-forced-colors-focus', 'en'));
+    // The host submits both calls: the theme call's records of the same renders keep ids of their own.
+    const themed = auditRenderedChecks({ measurements: renders('defects'), screenshots: captures('defects'), checks: THEMES });
+    const ids = [...others.evidence, ...themed.evidence].map((e) => e.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(themed.evidence.map((e) => e.id.split(':')[0])).toEqual(themed.evidence.map(() => 'themes'));
+  });
+
   it('passes the page that declares color-scheme, picks dark-theme colors and draws focus with an outline', () => {
-    const result = auditRenderedChecks({ measurements: renders('good'), screenshots: captures('good'), checks: THEMED });
+    const result = auditRenderedChecks({ measurements: renders('good'), screenshots: captures('good'), checks: THEMES });
     expect(verdictsOf(result, 'good-dark')).toMatchObject({ 'theme-dark-text-contrast': 'PASS', 'theme-dark-color-scheme': 'PASS' });
-    expect(verdictsOf(result, 'good-forced')).toMatchObject({ 'theme-forced-colors-focus': 'PASS', 'keyboard-focus-is-visible': 'PASS' });
+    expect(verdictsOf(result, 'good-forced')).toMatchObject({ 'theme-forced-colors-focus': 'PASS' });
     expect(result.results.filter((r) => r.verdict === 'FIX_NOW' || r.verdict === 'RISK')).toEqual([]);
+    expect(verdictsOf(auditRenderedChecks({ measurements: renders('good'), screenshots: captures('good') }), 'good-forced')).toMatchObject({ 'keyboard-focus-is-visible': 'PASS' });
   });
 
   it('asks for a focus capture on the forced-colors render before it asserts', () => {
-    const result = auditRenderedChecks({ measurements: renders('defects'), checks: THEMED });
+    const result = auditRenderedChecks({ measurements: renders('defects'), checks: THEMES });
     expect(verdictsOf(result, 'defects-forced')['theme-forced-colors-focus']).toBe('NOT_VERIFIED');
     expect(result.next.some((line) => line.includes('defects-forced') || line.includes('Press Tab'))).toBe(true);
   });
 
   it('answers the dark checks NOT_APPLICABLE when the page stays light under the dark preference, citing the render', () => {
-    const result = auditRenderedChecks({ measurements: [{ ...fixture('states-1440-dark'), targetId: 'states-dark' }], checks: THEMED, locale: 'ja' });
+    const result = auditRenderedChecks({ measurements: [{ ...fixture('states-1440-dark'), targetId: 'states-dark' }], checks: THEMES, locale: 'ja' });
     expect(result.targets[0]!.theme).toBe('dark');
     const dark = result.results.filter((r) => r.checkId.startsWith('theme-dark-'));
     expect(dark.map((r) => r.verdict)).toEqual(['NOT_APPLICABLE', 'NOT_APPLICABLE']);
@@ -137,11 +152,11 @@ describe('auditRenderedChecks with the theme checks', () => {
   });
 
   it('asks for probe 4 and for the missing renders', () => {
-    const old = auditRenderedChecks({ measurements: [{ ...fixture('states-1440'), targetId: 'old' }], checks: THEMED });
+    const old = auditRenderedChecks({ measurements: [{ ...fixture('states-1440'), targetId: 'old' }], checks: THEMES });
     expect(old.results.filter((r) => r.checkId.startsWith('theme-')).map((r) => r.verdict)).toEqual(['NOT_VERIFIED', 'NOT_VERIFIED', 'NOT_VERIFIED']);
     expect(old.results.find((r) => r.checkId === 'theme-dark-text-contrast')!.rationale).toContain('probe 3');
     expect(old.next.join(' ')).toContain('run probe 4');
-    const light = auditRenderedChecks({ measurements: [renders('good')[0]!], checks: THEMED, locale: 'ko' });
+    const light = auditRenderedChecks({ measurements: [renders('good')[0]!], checks: THEMES, locale: 'ko' });
     expect(light.next.join(' ')).toContain("colorScheme: 'dark'");
     expect(light.next.join(' ')).toContain("forcedColors: 'active'");
     // The default checks alone say nothing about themes.
@@ -219,24 +234,29 @@ describe('the themes group over MCP', () => {
 
   for (const locale of ['en', 'ko', 'ja'] as const) {
     it(`audit_rendered_checks results validate against the themes plan and cover both themes (${locale})`, async () => {
-      const called = await client.callTool({ name: 'audit_rendered_checks', arguments: { measurements: renders('defects'), screenshots: captures('defects'), checks: THEMED, locale } });
-      expect(called.isError).toBeFalsy();
-      const result = called.structuredContent as ReturnType<typeof auditRenderedChecks>;
+      const call = async (checks?: string[]) => {
+        const called = await client.callTool({ name: 'audit_rendered_checks', arguments: { measurements: renders('defects'), screenshots: captures('defects'), ...(checks ? { checks } : {}), locale } });
+        expect(called.isError).toBeFalsy();
+        return called.structuredContent as ReturnType<typeof auditRenderedChecks>;
+      };
+      // The default checks and the theme checks of the same three renders, in two calls the host submits together.
+      const [others, themed] = [await call(), await call(THEMES)];
       const plan = { includeGroups: [...themesPlan.includeGroups], locale };
       const planned = await client.callTool({ name: 'get_design_audit_plan', arguments: plan });
       const validated = await client.callTool({
         name: 'validate_design_audit_result',
         arguments: {
           plan, expectedPlanHash: (planned.structuredContent as { identity: { planHash: string } }).identity.planHash,
-          targets: result.targets.map((t) => ({ id: t.targetId, surface: 'global', viewport: t.viewport, theme: t.theme })),
-          evidence: result.evidence, results: result.results,
+          targets: themed.targets.map((t) => ({ id: t.targetId, surface: 'global', viewport: t.viewport, theme: t.theme })),
+          evidence: [...others.evidence, ...themed.evidence], results: [...others.results, ...themed.results],
         },
       });
       expect(validated.isError).toBeFalsy();
       const body = validated.structuredContent as ReturnType<typeof validateDesignAuditResult>;
-      // The three renders are all 1440px wide, so only the no-horizontal-scroll bands are left open.
-      expect(body.issues.filter((i) => i.checkId && (THEMED as string[]).includes(i.checkId)).map((i) => `${i.code}:${i.checkId}`)).toEqual(['VIEWPORT_RANGE_NOT_VERIFIED:no-horizontal-scroll']);
       const verdict = (checkId: string, targetId: string) => body.results.find((r) => r.checkId === checkId && r.targetId === targetId)?.verdict;
+      // The three renders are all 1440px wide, so only the no-horizontal-scroll bands are left open.
+      expect(body.issues.filter((i) => i.checkId && ([...DEFAULT_RENDERED_CHECKS, ...THEMES] as string[]).includes(i.checkId)).map((i) => `${i.code}:${i.checkId}`)).toEqual(['VIEWPORT_RANGE_NOT_VERIFIED:no-horizontal-scroll']);
+      expect(verdict('body-text-meets-contrast', 'defects-dark')).toBe('FIX_NOW');
       expect(verdict('theme-dark-text-contrast', 'defects-dark')).toBe('FIX_NOW');
       expect(verdict('theme-dark-color-scheme', 'defects-dark')).toBe('RISK');
       expect(verdict('theme-forced-colors-focus', 'defects-forced')).toBe('FIX_NOW');
@@ -246,9 +266,23 @@ describe('the themes group over MCP', () => {
     });
   }
 
-  it('names the themes group in the audit plan tool and the probe 4 renders in audit_rendered_checks', async () => {
+  it('names the themes group in the audit plan tool and the probe 4 renders and the call of their own in audit_rendered_checks', async () => {
     const { tools } = await client.listTools();
     expect(tools.find((tool) => tool.name === 'get_design_audit_plan')!.description).toContain('"themes"');
-    expect(tools.find((tool) => tool.name === 'audit_rendered_checks')!.description).toContain('forced-colors: active');
+    const described = tools.find((tool) => tool.name === 'audit_rendered_checks')!.description;
+    expect(described).toContain('forced-colors: active');
+    expect(described).toContain('in a call of their own with up to 5 measurements');
+  });
+
+  it('takes five measurements in a call of only theme-* checks and three in any other', async () => {
+    const five = [...renders('defects'), ...renders('good').slice(1)];
+    const themed = await client.callTool({ name: 'audit_rendered_checks', arguments: { measurements: five, checks: THEMES } });
+    expect(themed.isError).toBeFalsy();
+    expect((themed.structuredContent as ReturnType<typeof auditRenderedChecks>).targets.map((t) => t.theme)).toEqual(['light', 'dark', 'high-contrast', 'dark', 'high-contrast']);
+    const mixed = await client.callTool({ name: 'audit_rendered_checks', arguments: { measurements: five.slice(0, 3), checks: ['keyboard-focus-is-visible', 'theme-forced-colors-focus'] } });
+    expect(mixed.isError).toBe(true);
+    expect((mixed.content as Array<{ text: string }>)[0]!.text).toContain('call of their own');
+    const four = await client.callTool({ name: 'audit_rendered_checks', arguments: { measurements: five.slice(0, 4) } });
+    expect(four.isError).toBe(true);
   });
 });

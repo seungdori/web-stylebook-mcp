@@ -392,13 +392,17 @@ The same finding at another width points to the first one, and the text lists ea
 Probe 4 also records the theme of the render: whether the browser was asked for `prefers-color-scheme: dark` or
 `forced-colors: active`, the root's `color-scheme`, and how much of the painted area is dark. For the opt-in
 `themes` group, render the page again in its dark theme (Playwright `page.emulateMedia({ colorScheme: 'dark' })`,
-or the page's own theme switch) and with `forced-colors: active`, measure each render, and add the `theme-*` checks
-to `checks`. `theme-dark-text-contrast` and `theme-dark-color-scheme` are judged on the dark render, and
-`theme-forced-colors-focus` on the forced-colors render after pressing Tab; on the other renders they are
-`NOT_APPLICABLE`. A page that stays light under the dark preference has no dark theme to judge. Forced colors
-replace the page's colors, so `body-text-meets-contrast` stays `NOT_VERIFIED` on that render. Each target
-carries its `theme`: submit it with the target. `scripts/craft-measure.mjs --media prefers-color-scheme=dark` (or
-`--media forced-colors=active`) measures a page the same way.
+or the page's own theme switch) and with `forced-colors: active`, and measure each render. Ask the `theme-*` checks
+in a call of their own, with up to five measurements: the light renders of your other calls and the dark and
+forced-colors ones, so that every target gets a theme result. `theme-dark-text-contrast` and
+`theme-dark-color-scheme` are judged on the dark render, and `theme-forced-colors-focus` on the forced-colors render
+after pressing Tab; on the other renders they are `NOT_APPLICABLE`. A page that stays light under the dark
+preference has no dark theme to judge. The default checks of the dark and forced-colors renders take a call without
+`theme-*` checks, and their fixes are for that theme. Forced colors replace the page's colors, so
+`body-text-meets-contrast` stays `NOT_VERIFIED` on that render. Each target carries its `theme`: submit it with the
+target, and submit the evidence and results of every call together; those of the theme call have ids that start
+with `themes:`. `scripts/craft-measure.mjs --media prefers-color-scheme=dark` (or `--media forced-colors=active`)
+measures a page the same way.
 
 `audit_page_structure` with `includeGroups: ["interaction-states"]` reads the state rules of the CSS and Tailwind
 classes you pass in. It reports a focus outline removed with no other focus style (`:focus:not(:focus-visible)`
@@ -588,7 +592,7 @@ for a review.
 | **`validate_design_audit_result`** | Contract validation for the plan query, target matrix, durable evidence references, and one verdict per check/target, with normalized verdicts and stable hashes | It verifies coverage and evidence consistency, not visual quality; `valid: true` is never an overall design pass |
 | **`audit_copy`** | Template lines and unsourced claims in the visible text of a page (or plain copy), each with its selector or line, the matched text and the fix; with `productType`, the voice's register and sentence length; evidence and results for the `copy` group, in at most 16 KiB | Pattern matching, not a reading: a template line is an observation until you judge it, and a clean result does not mean the copy is good |
 | **`audit_rendered_craft`** | Type pairing, tracking and leading by size, size steps, line breaks, color restraint, spacing, icons, images and figures measured on the rendered page by the craft probe: findings per viewport, fixes, differences from reference pages, and evidence and results for the `craft` group, in at most 16 KiB | The host runs the probe and the server judges its JSON; a PASS means a value sits inside its band, not that the page is beautiful |
-| **`audit_rendered_checks`** | `no-horizontal-scroll`, `body-text-meets-contrast` and `keyboard-focus-is-visible` answered from up to three probe 3 measurements (one per breakpoint band) and your own screenshots, the opt-in `interaction-hover-feedback` from the controls you pointed at, and the opt-in `theme-*` checks from probe 4 measurements of a dark and a forced-colors render; evidence and results for `validate_design_audit_result` and the bands still missing, in at most 24 KiB | Contrast comes from CSS colors, so text over an image, a gradient or an overlay stays unknown; focus is given by `element.focus()`, and a verdict the plan asks a screenshot for stays `NOT_VERIFIED` without one |
+| **`audit_rendered_checks`** | `no-horizontal-scroll`, `body-text-meets-contrast` and `keyboard-focus-is-visible` answered from up to three probe 3 measurements (one per breakpoint band) and your own screenshots, the opt-in `interaction-hover-feedback` from the controls you pointed at, and the opt-in `theme-*` checks, in a call of their own with up to five measurements, from probe 4 measurements of a dark and a forced-colors render; evidence and results for `validate_design_audit_result` and the bands still missing, in at most 20 KiB | Contrast comes from CSS colors, so text over an image, a gradient or an overlay stays unknown; focus is given by `element.focus()`, and a verdict the plan asks a screenshot for stays `NOT_VERIFIED` without one |
 | **`audit_rendered_ux`** | UX-law candidates measured on the rendered page by the craft probe (probe 2 or later): targets under 24×24 px without clear space (WCAG 2.5.8), decisions with many options, competing filled actions in the first view, unnamed or placeholder-only fields, long ungrouped forms, text fields for email, phone or URL, missing autocomplete, and untied or generic errors — each with its symptom, laws, a priority hint and the action that confirms it | Candidates, not verdicts: the agent confirms each on the page; states after submit, keyboard and timing need the walkthrough |
 | **`audit_page_structure`** | Generic page patterns found in the HTML and CSS you pass in, each with its location, observed values and fix; with `productType`, the must-haves the page is missing or keeps off the first screen; plus evidence and results for the `structure` audit group; with `includeGroups: ["interaction-states"]`, the `:hover`, `:focus-visible` and `:disabled` rules of its controls | Declared-style heuristics, not a browser; a clean result is not a design pass |
 | **`compare_page_revisions`** | Before/after comparison of a redesign: which links, form fields and labels, field options, form buttons, handlers, test hooks, script selectors, headings, figures, landmarks, visible words, and product must-haves it kept, reworded, or dropped, with `acknowledged` for intended removals; plus evidence and results for a `revisionPreservation` audit plan | Static markup, not a browser; it does not run your scripts or record screenshots |
