@@ -115,10 +115,11 @@ describe('2. determinism', () => {
 
   it('returns byte-identical results for repeated calls and every locale orders candidates the same way', () => {
     for (const b of briefs) {
-      const a = JSON.stringify(recommendDesignDirection({ ...b, candidateLimit: 10 }, repo));
+      const first = recommendDesignDirection({ ...b, candidateLimit: 10 }, repo);
+      const a = JSON.stringify(first);
       expect(JSON.stringify(recommendDesignDirection({ ...b, candidateLimit: 10 }, repo))).toBe(a);
       const order = (loc: 'ko' | 'ja') => recommendDesignDirection({ ...b, candidateLimit: 10, locale: loc }, repo).candidates.map((c) => [c.styleId, c.score]);
-      const en = recommendDesignDirection({ ...b, candidateLimit: 10 }, repo).candidates.map((c) => [c.styleId, c.score]);
+      const en = first.candidates.map((c) => [c.styleId, c.score]);
       expect(order('ko')).toEqual(en);
       expect(order('ja')).toEqual(en);
     }

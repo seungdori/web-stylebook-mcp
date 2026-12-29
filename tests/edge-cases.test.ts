@@ -178,12 +178,10 @@ describe('hardening sweep regressions', () => {
     expect(r.confidence).not.toBe('high');
   });
 
-  it('sub-AA secondary accent text is warned, like the primary (#5)', () => {
+  it('secondary accent text meets AA contrast (#5)', () => {
     const r = composeDesignTokens({ primaryStyleId: 'earth-atelier', secondaryStyleId: 'mesh-gradient', format: 'json', colorMode: 'light' }, repo);
     const c = (r.tokens as { color: Record<string, string> }).color;
-    if (contrastRatio(c.accentSecondaryText!, c.accentSecondary!) < 4.5) {
-      expect(r.warnings.some((w) => w.includes('secondary'))).toBe(true);
-    }
+    expect(contrastRatio(c.accentSecondaryText!, c.accentSecondary!)).toBeGreaterThanOrEqual(4.5);
   });
 });
 

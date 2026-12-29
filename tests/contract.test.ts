@@ -265,7 +265,6 @@ describe('MCP contract', () => {
     expect(sc.returned).toBe(1);
     expect(sc.results[0].id).toBe('linear');
     expect(sc.results[0].summary).toMatch(/[가-힣]/);
-    expect(typeof sc.results[0].summary).toBe('string');
     expect(sc.results[0]).not.toHaveProperty('tokens');
     const fallback = (r.content as any[]).find((item) => item.type === 'text')?.text ?? '';
     expect(fallback).toContain('# 디자인 레퍼런스');
@@ -285,7 +284,6 @@ describe('MCP contract', () => {
     expect(sc.reference.id).toBe('linear');
     expect(sc.reference.tokens.motion).toBeDefined();
     expect(sc.reference.analysis.notes).toMatch(/[ぁ-んァ-ヶ一-龠]/);
-    expect(typeof sc.reference.analysis.notes).toBe('string');
     expect(sc.attribution.sourceLicense.name).toBe('CC BY 4.0');
     expect(sc.attribution.adaptationNotice).toMatch(/[ぁ-んァ-ヶ一-龠]/);
     expect(sc.attribution.rightsNotice).toMatch(/[ぁ-んァ-ヶ一-龠]/);

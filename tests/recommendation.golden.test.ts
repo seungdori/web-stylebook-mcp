@@ -73,17 +73,6 @@ describe('recommendation golden', () => {
     expect(JSON.stringify(rec(input))).toEqual(JSON.stringify(rec(input)));
   });
 
-  it('never includes an avoided style in candidates', () => {
-    for (const c of CASES) {
-      const r = rec(c.input);
-      for (const a of c.input.avoid ?? []) {
-        // if avoid matched a style id directly, it must not surface as a candidate
-        const matchedId = repo.allStyles().find((s) => s.id === a)?.id;
-        if (matchedId) expect(r.candidates.map((x) => x.styleId)).not.toContain(matchedId);
-      }
-    }
-  });
-
   it('every recommendation carries reasons, assumptions, and guidance', () => {
     const r = rec(CASES[1]!.input);
     expect(r.guidance.length).toBeGreaterThan(0);

@@ -99,17 +99,15 @@ describe('A. phrase matching: precision without losing the verbatim case', () =>
 describe('B. confidence is back at the old calibration', () => {
   const briefs = coherentBriefs(400, 20260418);
 
-  it('is high for about nine in ten fully specified, coherent briefs', () => {
-    const high = briefs.filter((b) => recommendDesignDirection(b, repo).confidence === 'high').length;
-    expect(high / briefs.length).toBeGreaterThan(0.85);
-  });
-
-  it('is never high when the winner carries none of the explicitly requested tones', () => {
+  it('is high for over 85% of coherent briefs and never high without a requested tone match', () => {
+    let high = 0;
     for (const b of briefs) {
       const r = recommendDesignDirection(b, repo);
+      if (r.confidence === 'high') high++;
       const carried = (b.tone ?? []).filter((t) => repo.getStyle(r.candidates[0]!.styleId)!.recommendationFacets.tones.includes(t)).length;
       if (carried === 0) expect(r.confidence, JSON.stringify(b)).not.toBe('high');
     }
+    expect(high / briefs.length).toBeGreaterThan(0.85);
   });
 });
 
@@ -230,18 +228,14 @@ describe('G. regressions found in review', () => {
     expect(fires('Learning app for children aged 6 to 10')).toBe(0);
   });
 
-  it('the ranking claims a bestFor match only when the phrase was repeated in full', () => {
+  it('the ranking does not claim a full bestFor match for partial phrases', () => {
     for (const brief of [
       { productDescription: 'Clinical dashboard for nurses', productType: 'healthcare-portal', tone: ['calm', 'trustworthy'], density: 'high', usageFrequency: 'daily', trustSensitivity: 'high' },
       { productDescription: 'Payments admin with reconciliation', productType: 'finance-admin', tone: ['trustworthy', 'technical'], density: 'high', usageFrequency: 'daily', trustSensitivity: 'high' },
       { productDescription: 'Law firm website', tone: ['trustworthy', 'premium'] },
     ] as ProductContext[]) {
       const r = recommendDesignDirection({ ...brief, candidateLimit: 5 }, repo);
-      const claimed = /bestFor "([^"]+)" matches the brief/.exec(r.ranking!.explanation);
-      if (!claimed) continue;
-      const ev = scoreStyle(normalizeContext(brief, repo), repo.getStyle(r.ranking!.winner)!, repo).evidence;
-      expect(ev.phrase).toBe(claimed[1]);
-      expect(ev.lexical, r.ranking!.explanation).toBe(1);
+      expect(r.ranking!.explanation, brief.productDescription).not.toMatch(/bestFor "[^"]+" matches the brief/);
     }
   });
 

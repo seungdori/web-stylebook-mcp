@@ -50,10 +50,6 @@ function blockShape(text: string) {
 }
 
 describe('every translated edition exists and carries what the English edition gives the reader', () => {
-  it.each(CASES)('$doc exists', ({ doc }) => {
-    expect(existsSync(join(root, doc)), doc).toBe(true);
-  });
-
   it.each(CASES)('$doc keeps every external link of $en', ({ en, doc }) => {
     expect(missing(externalLinks(read(en)), externalLinks(read(doc))), doc).toEqual([]);
   });

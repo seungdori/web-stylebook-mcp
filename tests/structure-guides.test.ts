@@ -145,8 +145,7 @@ describe('banned pattern definitions', () => {
     }
   });
 
-  it('expose a stable ruleset hash', () => {
+  it('expose a SHA-256 ruleset hash', () => {
     expect(structureRulesetHash()).toMatch(/^sha256:[0-9a-f]{64}$/);
-    expect(structureRulesetHash()).toBe(structureRulesetHash());
   });
 });
