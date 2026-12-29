@@ -96,6 +96,18 @@ export interface CraftHueGroup {
   where: string[];
 }
 
+/** Probe 4: the theme the page was drawn in, for the opt-in themes checks of audit_rendered_checks. */
+export interface CraftTheme {
+  /** matchMedia('(prefers-color-scheme: dark)') when the probe ran: the host's emulation or the system setting. */
+  prefersDark: boolean;
+  /** matchMedia('(forced-colors: active)'): a forced-colors (high contrast) render. */
+  forcedColors: boolean;
+  /** The root element's computed color-scheme, such as "normal", "light dark" or "dark". */
+  colorScheme: string;
+  /** Share of the painted area (images left out) on a dark background: relative luminance under 0.179, where white text has more contrast than black. */
+  dark: number;
+}
+
 export interface CraftMeasurement {
   schema: typeof CRAFT_MEASURE_SCHEMA;
   probeVersion: string;
@@ -118,6 +130,8 @@ export interface CraftMeasurement {
   lines: CraftLineFinding[];
   collisions: CraftCollision[];
   color: { neutral: number; image: number; hues: CraftHueGroup[] };
+  /** Probe 4 and later. */
+  theme?: CraftTheme;
   /** [px, uses], most used first. */
   spacing: Array<[number, number]>;
   icons: Array<{ mode: 'stroke' | 'fill' | 'mixed' | 'img'; size: number; stroke: number | null; count: number; sample: string }>;

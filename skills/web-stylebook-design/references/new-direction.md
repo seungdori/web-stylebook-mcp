@@ -50,7 +50,7 @@ That is the whole default. The measured audits below are for a review.
 ## When the user asks for a review
 
 1. `get_design_audit_plan` with `styleId`, `surfaces`, `locale`, and in `includeGroups` the groups that
-   fit the request (`structure`, `copy`, `assets`, `craft` and `interaction-states` are answered by the audit
+   fit the request (`structure`, `copy`, `assets`, `craft`, `interaction-states` and `themes` are answered by the audit
    tools). A list replaces the default groups, so name them too for a full review.
 2. Collect evidence for every returned check from the rendered UI, source and interactions:
    - `audit_page_structure` on the rendered HTML and CSS, with the same `styleId` and `productType`.

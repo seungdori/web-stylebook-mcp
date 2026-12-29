@@ -9,7 +9,7 @@ import { DEFAULT_AUDIT_GROUP_IDS } from '../src/audit/planner.js';
 import { zCraftMeasurement } from '../src/craft/schema.js';
 import type { CraftMeasurement } from '../src/craft/types.js';
 import {
-  RENDERED_CHECKS_BUDGET_BYTES, RENDERED_CHECK_IDS, RenderedChecksError, auditRenderedChecks, renderRenderedChecks,
+  DEFAULT_RENDERED_CHECKS, RENDERED_CHECKS_BUDGET_BYTES, RENDERED_CHECK_IDS, RenderedChecksError, auditRenderedChecks, renderRenderedChecks,
   type RenderedScreenshot,
 } from '../src/rendered/checks.js';
 import { createWebStylebookServer } from '../src/server.js';
@@ -113,7 +113,7 @@ describe('auditRenderedChecks', () => {
         `no-horizontal-scroll:${old.page.overflowX > 1 ? 'FIX_NOW' : 'PASS'}`, 'body-text-meets-contrast:NOT_VERIFIED', 'keyboard-focus-is-visible:NOT_VERIFIED',
       ]);
       expect(result.results[1]!.rationale).toContain(`probe ${old.probeVersion}`);
-      expect(result.next.join(' ')).toContain('run probe 3');
+      expect(result.next.join(' ')).toContain('run probe 4');
     }
   });
 
@@ -147,9 +147,15 @@ describe('auditRenderedChecks', () => {
     expect(twins.targets.map((t) => t.targetId)).toEqual(['viewport-390-1', 'viewport-390-2']);
   });
 
-  it(`stays under ${RENDERED_CHECKS_BUDGET_BYTES / 1024} KiB with three 64-character targetIds, nine screenshots with 120-character artifactRefs and all four checks`, () => {
+  // The states fixtures (probe 3) leave every theme check NOT_VERIFIED; the themes fixtures (probe 4: light, dark and
+  // forced colors at 1440px) answer each check on some target, with findings on the dark and the forced-colors ones.
+  const budgetCases = {
+    states: () => states(),
+    themes: () => ['', '-dark', '-forced'].map((theme) => fixture(`themes-defects-1440${theme}`)),
+  };
+  it.each(Object.keys(budgetCases) as Array<keyof typeof budgetCases>)(`stays under ${RENDERED_CHECKS_BUDGET_BYTES / 1024} KiB with three 64-character targetIds, nine screenshots with 120-character artifactRefs and every check (%s)`, (name) => {
     for (const locale of ['en', 'ko', 'ja'] as const) {
-      const measurements = states().map((m) => ({ ...m, targetId: `https://example.com/checkout/${m.viewport.width}`.padEnd(64, '-') }));
+      const measurements = budgetCases[name]().map((m, i) => ({ ...m, targetId: `https://example.com/checkout/${m.viewport.width}-${i}`.padEnd(64, '-') }));
       const screenshots = measurements.flatMap((m) => (['page', 'focus', 'hover'] as const).map((shows) => ({
         targetId: m.targetId, shows, artifactRef: `artifacts/${m.viewport.width}/${shows}`.padEnd(120, 'a'),
         ...(shows === 'page' ? {} : { selector: 'main > div.card > button.plain'.padEnd(200, 'x') }), ...(shows === 'hover' ? { changed: false } : {}),
@@ -223,7 +229,7 @@ describe('audit_rendered_checks over MCP with validate_design_audit_result', () 
 
   it('validates hover evidence with the interaction-states plan', async () => {
     const screenshots = [...pagesAndFocus(ids), shot('states-800', 'hover', { selector: 'a.btn', changed: true }), shot('states-1440', 'hover', { selector: 'button.plain', changed: false })];
-    const called = await client.callTool({ name: 'audit_rendered_checks', arguments: { measurements: states(), screenshots, checks: [...RENDERED_CHECK_IDS] } });
+    const called = await client.callTool({ name: 'audit_rendered_checks', arguments: { measurements: states(), screenshots, checks: [...DEFAULT_RENDERED_CHECKS, 'interaction-hover-feedback'] } });
     // An includeGroups list replaces the default groups, so the plan names them beside interaction-states.
     const body = await validate({ includeGroups: [...DEFAULT_AUDIT_GROUP_IDS, 'interaction-states'] }, called.structuredContent as Parameters<typeof validate>[1]);
     expect(body.issues.filter((i) => i.checkId && (RENDERED_CHECK_IDS as readonly string[]).includes(i.checkId))).toEqual([]);

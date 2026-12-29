@@ -6,26 +6,30 @@ import type { CraftMeasurement } from '../craft/types.js';
 import { SERVER_VERSION } from '../server-info.js';
 import { interactionStateFix } from '../structure/interaction-states.js';
 import type { Lang } from '../types.js';
+import { paintedDark, renderedTheme, THEME_BANDS, THEME_CHECK_IDS, themeFix } from './themes.js';
 
 /**
  * audit_rendered_checks: answer audit-plan checks that a rendered page settles, from craft probe measurements (probe 3)
  * and the host's own screenshots. no-horizontal-scroll reads page.overflowX in each breakpoint band,
  * body-text-meets-contrast reads ux.contrast, keyboard-focus-is-visible reads ux.focus, and the opt-in
  * interaction-hover-feedback records what the host saw when it pointed at controls, because a page script cannot hover.
+ * The opt-in themes checks (probe 4) read the same contrast and focus on a dark and a forced-colors render, and the
+ * root's color-scheme on the dark one; each target carries the theme its render was made in.
  * Deterministic and offline: the server never opens a page or an image; artifactRef is the host's own reference.
  */
 export const RENDERED_CHECKS_SCHEMA = 'webstylebook.rendered-checks.v1';
 /**
  * The whole tool result (text and structuredContent) stays under this with three 64-character targetIds, nine
- * screenshots with 120-character artifactRefs, contentHash and capturedAt, and all four checks. It covers three
- * viewports where audit_rendered_craft and audit_rendered_ux cover two in 16 KiB.
+ * screenshots with 120-character artifactRefs, contentHash and capturedAt, and every check. It covers three
+ * viewports where audit_rendered_craft and audit_rendered_ux cover two in 16 KiB, and seven checks: the four of the
+ * default and interaction-states groups fit 20 KiB, and the three theme checks add up to 4 KiB.
  */
-export const RENDERED_CHECKS_BUDGET_BYTES = 20 * 1024;
+export const RENDERED_CHECKS_BUDGET_BYTES = 24 * 1024;
 /** Three measurements cover the three no-horizontal-scroll bands in one call; nine screenshots are a page and a focus capture per band and three hover captures. */
 export const RENDERED_LIMITS = { measurements: 3, screenshots: 9 } as const;
-export const RENDERED_CHECK_IDS = ['no-horizontal-scroll', 'body-text-meets-contrast', 'keyboard-focus-is-visible', 'interaction-hover-feedback'] as const;
+export const RENDERED_CHECK_IDS = ['no-horizontal-scroll', 'body-text-meets-contrast', 'keyboard-focus-is-visible', 'interaction-hover-feedback', ...THEME_CHECK_IDS] as const;
 export type RenderedCheckId = (typeof RENDERED_CHECK_IDS)[number];
-/** The checks of the default audit plan; interaction-hover-feedback belongs to the opt-in interaction-states group. */
+/** The checks of the default audit plan; interaction-hover-feedback belongs to the opt-in interaction-states group, the theme-* checks to the opt-in themes group. */
 export const DEFAULT_RENDERED_CHECKS: readonly RenderedCheckId[] = ['no-horizontal-scroll', 'body-text-meets-contrast', 'keyboard-focus-is-visible'];
 export const SCREENSHOT_SUBJECTS = ['page', 'focus', 'hover'] as const;
 const CONTRAST = { normal: 4.5, large: 3 } as const;
@@ -56,7 +60,7 @@ type Verdict = 'PASS' | 'FIX_NOW' | 'RISK' | 'NOT_APPLICABLE' | 'NOT_VERIFIED';
 type Outcome = 'passed' | 'failed' | 'cant-tell';
 interface Evidence {
   id: string; targetId: string; type: 'dom' | 'computed-style' | 'interaction' | 'screenshot'; phase: 'static' | 'after'; method: 'browser';
-  summary: string; outcome?: Outcome; actual?: Record<string, string | number | boolean | null>; expected?: Record<string, number>;
+  summary: string; outcome?: Outcome | 'inapplicable'; actual?: Record<string, string | number | boolean | null>; expected?: Record<string, number>;
   artifactRef?: string; contentHash?: string; capturedAt?: string;
 }
 interface Result { checkId: RenderedCheckId; targetId: string; verdict: Verdict; evidenceRefs: string[]; rationale: string; remediation?: string }
@@ -72,6 +76,9 @@ interface Wording {
   hoverNeeded: (list: string) => string; hoverPhone: string; hoverPass: (n: number) => string; hoverFail: (n: number, list: string) => string;
   bands: (missing: string) => string; capturePages: string; tabTo: (selector: string) => string; record: string;
   same: (target: string) => string; sameFix: (target: string) => string;
+  lightRender: string; stayedLight: (darkPct: number) => string; forcedRender: string; notForced: string; forcedContrast: string;
+  schemeDark: (scheme: string) => string; schemeLight: (scheme: string) => string;
+  renderDark: string; renderForced: string;
   limits: string[];
 }
 
@@ -103,10 +110,19 @@ const say: Record<Lang, Wording> = {
     hoverPass: (n) => `${verb(n, 'The control', `All ${n} controls`)} changed under the pointer.`,
     hoverFail: (n, list) => `${n} control${s(n)} did not change under the pointer: ${list}.`,
     same: (target) => `Same as ${target}.`, sameFix: (target) => `Same fix as ${target}.`,
+    lightRender: 'A light render; the dark-theme checks are judged on a dark one.',
+    stayedLight: (pct) => `The page stayed light when the browser asked for dark (${pct}% of its painted area is dark), so it has no dark theme that follows the setting. If it has a theme switch, turn it on and measure again.`,
+    forcedRender: 'Forced colors replace the page\'s colors; the dark-theme checks are judged on a render without them.',
+    notForced: 'No forced colors on this render; this check is judged on one with forced-colors: active.',
+    forcedContrast: 'Forced colors replace the page\'s colors, so text contrast is judged on a render without them.',
+    schemeDark: (scheme) => `The root's color-scheme is "${scheme}" on the dark render.`,
+    schemeLight: (scheme) => `The root's color-scheme is "${scheme}" on the dark render, so the browser draws form fields and scrollbars light.`,
+    renderDark: 'For the dark-theme checks, render the page with prefers-color-scheme: dark (Playwright page.emulateMedia({ colorScheme: \'dark\' })) or its own dark theme on, and pass that measurement.',
+    renderForced: 'For theme-forced-colors-focus, render with forced-colors: active (page.emulateMedia({ forcedColors: \'active\' })), measure, press Tab and pass the capture with shows "focus".',
     bands: (missing) => `no-horizontal-scroll needs a target in each band; measure at ${missing} as well.`,
     capturePages: 'Capture each measured viewport and pass it in screenshots with shows "page"; without it no-horizontal-scroll stays NOT_VERIFIED.',
     tabTo: (selector) => `Press Tab until ${selector} has focus, capture the screen, and pass it in screenshots with shows "focus".`,
-    record: 'Submit these evidence and results to validate_design_audit_result with one target per measurement (the same targetId and viewport). To record interaction-hover-feedback too, list the default groups and "interaction-states" in includeGroups: a list replaces the defaults.',
+    record: 'Submit these evidence and results to validate_design_audit_result, one target per measurement with its targetId, viewport and theme. For interaction-hover-feedback or the theme-* checks, put the default groups and "interaction-states" or "themes" in includeGroups: the list replaces the defaults.',
     limits: [
       'Contrast comes from CSS colors; text over an image, a gradient, an overlay or a filter stays unknown.',
       'The probe gives focus with element.focus(), not the Tab key; the screenshot after Tab settles the verdict.',
@@ -136,10 +152,19 @@ const say: Record<Lang, Wording> = {
     hoverPass: (n) => `컨트롤 ${n}개 모두 포인터를 올리면 모양이 바뀝니다.`,
     hoverFail: (n, list) => `포인터를 올려도 바뀌지 않는 컨트롤 ${n}개: ${list}.`,
     same: (target) => `${target}와 같은 결과입니다.`, sameFix: (target) => `${target}와 같은 수정입니다.`,
+    lightRender: '밝은 렌더입니다. 다크 테마 검사는 어두운 렌더에서 판정합니다.',
+    stayedLight: (pct) => `브라우저가 다크를 요청했는데 페이지가 밝게 남았습니다(칠한 면적의 ${pct}%가 어두움). 설정을 따르는 다크 테마가 없습니다. 테마 전환 버튼이 있으면 켜고 다시 재세요.`,
+    forcedRender: '강제 색상이 페이지의 색을 바꿉니다. 다크 테마 검사는 강제 색상이 없는 렌더에서 판정합니다.',
+    notForced: '강제 색상이 없는 렌더입니다. 이 검사는 forced-colors: active 렌더에서 판정합니다.',
+    forcedContrast: '강제 색상이 페이지의 색을 바꿉니다. 글자 대비는 강제 색상이 없는 렌더에서 판정합니다.',
+    schemeDark: (scheme) => `어두운 렌더에서 루트의 color-scheme은 "${scheme}"입니다.`,
+    schemeLight: (scheme) => `어두운 렌더에서 루트의 color-scheme이 "${scheme}"이라서 브라우저가 입력 칸과 스크롤 막대를 밝게 그립니다.`,
+    renderDark: '다크 테마 검사에는 prefers-color-scheme: dark(Playwright page.emulateMedia({ colorScheme: \'dark\' }))로 렌더하거나 페이지의 다크 테마를 켜고 잰 측정값을 넘기세요.',
+    renderForced: 'theme-forced-colors-focus에는 forced-colors: active(page.emulateMedia({ forcedColors: \'active\' }))로 렌더해 재고, Tab을 누른 화면을 shows "focus"로 넘기세요.',
     bands: (missing) => `no-horizontal-scroll은 구간마다 대상이 하나씩 있어야 합니다. ${missing}에서도 재세요.`,
     capturePages: '잰 뷰포트마다 화면을 캡처해 screenshots(shows "page")로 넘기세요. 없으면 no-horizontal-scroll은 NOT_VERIFIED로 남습니다.',
     tabTo: (selector) => `${selector}에 focus가 갈 때까지 Tab을 누르고, 화면을 캡처해 screenshots(shows "focus")로 넘기세요.`,
-    record: '이 evidence와 results를 측정값마다 대상 하나(같은 targetId와 viewport)로 validate_design_audit_result에 제출하세요. interaction-hover-feedback도 기록하려면 includeGroups에 기본 그룹과 "interaction-states"를 함께 넣으세요. includeGroups 목록은 기본 그룹을 대신합니다.',
+    record: '이 evidence와 results를 validate_design_audit_result에 제출하세요. 측정값마다 대상 하나를 두고 targetId, viewport, theme을 그대로 넣으세요. interaction-hover-feedback이나 theme-* 검사도 기록하려면 includeGroups에 기본 그룹과 "interaction-states"나 "themes"를 넣으세요. 이 목록은 기본 그룹을 대신합니다.',
     limits: [
       '대비는 CSS 색으로 계산합니다. 이미지, 그라디언트, 덮개, 필터 위의 글자는 판단 못 함으로 둡니다.',
       'probe는 Tab 키가 아니라 element.focus()로 focus를 줍니다. 판정은 Tab 뒤의 스크린샷으로 확정합니다.',
@@ -169,10 +194,19 @@ const say: Record<Lang, Wording> = {
     hoverPass: (n) => `コントロール ${n} 件すべてがポインターで見た目を変えます。`,
     hoverFail: (n, list) => `ポインターを当てても変わらないコントロール ${n} 件: ${list}。`,
     same: (target) => `${target} と同じ結果です。`, sameFix: (target) => `${target} と同じ直し方です。`,
+    lightRender: '明るい描画です。ダークテーマの検査は暗い描画で判定します。',
+    stayedLight: (pct) => `ブラウザーがダークを求めてもページは明るいままでした(塗った面積の ${pct}% が暗い)。設定に従うダークテーマがありません。テーマの切り替えがあればオンにして測り直してください。`,
+    forcedRender: '強制カラーがページの色を置き換えます。ダークテーマの検査は強制カラーのない描画で判定します。',
+    notForced: '強制カラーのない描画です。この検査は forced-colors: active の描画で判定します。',
+    forcedContrast: '強制カラーがページの色を置き換えます。文字のコントラストは強制カラーのない描画で判定します。',
+    schemeDark: (scheme) => `暗い描画でルートの color-scheme は "${scheme}" です。`,
+    schemeLight: (scheme) => `暗い描画でルートの color-scheme が "${scheme}" なので、ブラウザーは入力欄とスクロールバーを明るく描きます。`,
+    renderDark: 'ダークテーマの検査には、prefers-color-scheme: dark(Playwright page.emulateMedia({ colorScheme: \'dark\' }))で描画するか、ページのダークテーマをオンにして測った値を渡してください。',
+    renderForced: 'theme-forced-colors-focus には、forced-colors: active(page.emulateMedia({ forcedColors: \'active\' }))で描画して測り、Tab を押した画面を shows "focus" で渡してください。',
     bands: (missing) => `no-horizontal-scroll は帯ごとに対象が一つずつ必要です。${missing} でも測ってください。`,
     capturePages: '測ったビューポートごとに画面を撮影し、screenshots(shows "page")で渡してください。ないと no-horizontal-scroll は NOT_VERIFIED のままです。',
     tabTo: (selector) => `${selector} にフォーカスが移るまで Tab を押し、画面を撮影して screenshots(shows "focus")で渡してください。`,
-    record: 'これらの evidence と results を、測定値ごとに対象一つ(同じ targetId と viewport)で validate_design_audit_result に提出してください。interaction-hover-feedback も記録するには、includeGroups に既定のグループと "interaction-states" を一緒に入れてください。includeGroups の一覧は既定のグループを置き換えます。',
+    record: 'これらの evidence と results を validate_design_audit_result に提出してください。測定値ごとに対象を一つ置き、targetId・viewport・theme をそのまま入れます。interaction-hover-feedback や theme-* の検査も記録するには、includeGroups に既定のグループと "interaction-states" または "themes" を入れてください。この一覧は既定のグループを置き換えます。',
     limits: [
       'コントラストは CSS の色から計算します。画像・グラデーション・覆い・フィルターの上の文字は判断できずとします。',
       'probe は Tab キーではなく element.focus() でフォーカスを与えます。判定は Tab 後のスクリーンショットで確定します。',
@@ -217,7 +251,7 @@ export function auditRenderedChecks(input: AuditRenderedChecksInput) {
       shotIds.set(shot, ref);
       evidence.push({
         id: ref, targetId, type: 'screenshot', phase: shot.shows === 'page' ? 'static' : 'after', method: 'browser',
-        summary: `host screenshot (${shot.shows}) at ${size}${shot.selector ? `: ${clip(shot.selector, 40)}` : ''}`, artifactRef: shot.artifactRef,
+        summary: `${shot.shows} screenshot${shot.selector ? `: ${clip(shot.selector, 40)}` : ''}`, artifactRef: shot.artifactRef,
         ...(shot.contentHash ? { contentHash: shot.contentHash } : {}), ...(shot.capturedAt ? { capturedAt: shot.capturedAt } : {}),
       });
       return ref;
@@ -244,59 +278,116 @@ export function auditRenderedChecks(input: AuditRenderedChecksInput) {
       });
     }
 
-    if (checks.includes('body-text-meets-contrast')) {
+    const theme = m.theme ? renderedTheme(m.theme) : undefined;
+    const darkPct = m.theme ? Math.round(m.theme.dark * 100) : 0;
+    // Contrast and focus evidence are measured once per target and cited by the default and the theme checks alike.
+    let contrastMemo: { ref: string; outcome: Outcome; rationale: string } | null | undefined;
+    const contrast = () => {
+      if (contrastMemo !== undefined) return contrastMemo;
       const c = m.ux?.contrast;
-      if (!c) old('body-text-meets-contrast');
-      else {
-        const pairs = c.samples.map((p) => `${clip(p.sel, 60)} ${p.fg}/${p.bg} ${p.ratio.toFixed(2)}:1 (${p.px}px${p.large ? ', large' : ''})`);
-        const unknown = c.unknownSamples.map((u) => `${clip(u.sel, 60)}: ${u.why}`);
-        const outcome: Outcome = c.below ? 'failed' : c.unknown || c.capped || !c.checked ? 'cant-tell' : 'passed';
-        const parts = [
-          c.below ? t.contrastBelow(c.below, list(pairs)) : '',
-          c.unknown ? t.contrastUnknown(c.unknown, list(unknown, 2)) : '',
-          c.capped ? t.contrastCapped : '',
-          !c.checked ? t.contrastNone : '',
-          outcome === 'passed' ? t.contrastPass(c.checked, (c.lowest ?? 21).toFixed(2)) : '',
-        ].filter(Boolean);
-        evidence.push({
-          id: id('contrast'), targetId, type: 'computed-style', phase: 'static', method: 'browser', outcome, contentHash,
-          summary: `text contrast at ${size}: ${c.checked} checked, ${c.below} below AA, ${c.unknown} unknown${c.lowest === null ? '' : `, lowest ${c.lowest.toFixed(2)}:1`}`,
-          actual: { checked: c.checked, below: c.below, unknown: c.unknown, lowest: c.lowest },
-          expected: { normalText: CONTRAST.normal, largeText: CONTRAST.large },
-        });
-        const verdict: Verdict = outcome === 'failed' ? 'FIX_NOW' : outcome === 'passed' ? 'PASS' : 'NOT_VERIFIED';
-        results.push({
-          checkId: 'body-text-meets-contrast', targetId, verdict, evidenceRefs: [id('contrast')], rationale: parts.join(' '),
-          ...(verdict === 'FIX_NOW' ? { remediation: t.contrastFix } : {}),
-        });
-      }
-    }
-
-    if (checks.includes('keyboard-focus-is-visible')) {
+      if (!c) return (contrastMemo = null);
+      const pairs = c.samples.map((p) => `${clip(p.sel, 60)} ${p.fg}/${p.bg} ${p.ratio.toFixed(2)}:1 (${p.px}px${p.large ? ', large' : ''})`);
+      const unknown = c.unknownSamples.map((u) => `${clip(u.sel, 60)}: ${u.why}`);
+      const outcome: Outcome = c.below ? 'failed' : c.unknown || c.capped || !c.checked ? 'cant-tell' : 'passed';
+      const parts = [
+        c.below ? t.contrastBelow(c.below, list(pairs)) : '',
+        c.unknown ? t.contrastUnknown(c.unknown, list(unknown, 2)) : '',
+        c.capped ? t.contrastCapped : '',
+        !c.checked ? t.contrastNone : '',
+        outcome === 'passed' ? t.contrastPass(c.checked, (c.lowest ?? 21).toFixed(2)) : '',
+      ].filter(Boolean);
+      evidence.push({
+        id: id('contrast'), targetId, type: 'computed-style', phase: 'static', method: 'browser', outcome, contentHash,
+        summary: `text contrast: ${c.checked} checked, ${c.below} below AA, ${c.unknown} unknown${c.lowest === null ? '' : `, lowest ${c.lowest.toFixed(2)}:1`}`,
+        actual: { checked: c.checked, below: c.below, unknown: c.unknown, lowest: c.lowest },
+        expected: { normalText: CONTRAST.normal, largeText: CONTRAST.large },
+      });
+      return (contrastMemo = { ref: id('contrast'), outcome, rationale: parts.join(' ') });
+    };
+    const contrastResult = (checkId: RenderedCheckId, fix: string) => {
+      const c = contrast();
+      if (!c) return old(checkId);
+      const verdict: Verdict = c.outcome === 'failed' ? 'FIX_NOW' : c.outcome === 'passed' ? 'PASS' : 'NOT_VERIFIED';
+      results.push({ checkId, targetId, verdict, evidenceRefs: [c.ref], rationale: c.rationale, ...(verdict === 'FIX_NOW' ? { remediation: fix } : {}) });
+    };
+    let focusMemo: { ref: string; outcome: Outcome; parts: string[]; f: NonNullable<CraftMeasurement['ux']>['focus'] & object } | null | undefined;
+    const focus = () => {
+      if (focusMemo !== undefined) return focusMemo;
       const f = m.ux?.focus;
-      if (!f) old('keyboard-focus-is-visible');
-      else {
-        const outcome: Outcome = f.none ? 'failed' : f.checked && !f.unknown ? 'passed' : 'cant-tell';
-        const missing = f.missing.map((x) => `${clip(x.sel, 60)}${x.label ? ` "${clip(x.label, 30)}"` : ''}`);
+      if (!f) return (focusMemo = null);
+      const outcome: Outcome = f.none ? 'failed' : f.checked && !f.unknown ? 'passed' : 'cant-tell';
+      const missing = f.missing.map((x) => `${clip(x.sel, 60)}${x.label ? ` "${clip(x.label, 30)}"` : ''}`);
+      evidence.push({
+        id: id('focus'), targetId, type: 'interaction', phase: 'after', method: 'browser', outcome, contentHash,
+        summary: `script focus: ${f.checked} focused, ${f.shown} changed, ${f.none} unchanged, ${f.unknown} undecided`, actual: { checked: f.checked, shown: f.shown, none: f.none, unknown: f.unknown },
+      });
+      const parts = [
+        !f.checked ? t.focusNoControls : '',
+        f.none ? t.focusNone(f.none, list(missing)) : '',
+        f.unknown ? t.focusUnknown(f.unknown) : '',
+        outcome === 'passed' ? t.focusPass(f.checked) : '',
+      ].filter(Boolean);
+      return (focusMemo = { ref: id('focus'), outcome, parts, f });
+    };
+    const focusResult = (checkId: RenderedCheckId, fix: string) => {
+      const r = focus();
+      if (!r) return old(checkId);
+      const shot = mine.find((s) => s.shows === 'focus');
+      const verdict: Verdict = !shot || r.outcome === 'cant-tell' ? 'NOT_VERIFIED' : r.outcome === 'failed' ? 'FIX_NOW' : 'PASS';
+      results.push({
+        checkId, targetId, verdict, evidenceRefs: [r.ref, ...(shot ? [cite(shot)] : [])],
+        rationale: [...r.parts, !shot && r.outcome !== 'cant-tell' ? t.needFocus : ''].filter(Boolean).join(' '),
+        ...(verdict === 'FIX_NOW' ? { remediation: fix } : {}),
+      });
+      if (!shot && r.f.checked) next.push(t.tabTo(r.f.missing[0]?.sel ?? r.f.shownSamples[0]?.sel ?? 'a control'));
+    };
+    // A render outside a theme check's scope answers NOT_APPLICABLE from the target's own theme, as a phone does for hover.
+    const notHere = (checkId: RenderedCheckId, rationale: string, evidenceRefs: string[] = []) => results.push({ checkId, targetId, verdict: 'NOT_APPLICABLE', evidenceRefs, rationale });
+    // A dark render the page stayed light on is the evidence that it has no dark theme following the setting.
+    const stayedLight = () => {
+      const ref = id('theme');
+      if (!evidence.some((e) => e.id === ref)) {
         evidence.push({
-          id: id('focus'), targetId, type: 'interaction', phase: 'after', method: 'browser', outcome, contentHash,
-          summary: `script focus at ${size}: ${f.checked} focused, ${f.shown} changed, ${f.none} unchanged, ${f.unknown} undecided`, actual: { checked: f.checked, shown: f.shown, none: f.none, unknown: f.unknown },
+          id: ref, targetId, type: 'computed-style', phase: 'static', method: 'browser', outcome: 'inapplicable', contentHash,
+          summary: `prefers-color-scheme dark: ${darkPct}% of the painted area dark`,
+          actual: { prefersDark: m.theme!.prefersDark, colorScheme: clip(m.theme!.colorScheme, 40), darkShare: m.theme!.dark },
         });
-        const shot = mine.find((s) => s.shows === 'focus');
-        const verdict: Verdict = !shot || outcome === 'cant-tell' ? 'NOT_VERIFIED' : outcome === 'failed' ? 'FIX_NOW' : 'PASS';
-        const parts = [
-          !f.checked ? t.focusNoControls : '',
-          f.none ? t.focusNone(f.none, list(missing)) : '',
-          f.unknown ? t.focusUnknown(f.unknown) : '',
-          outcome === 'passed' ? t.focusPass(f.checked) : '',
-          !shot && outcome !== 'cant-tell' ? t.needFocus : '',
-        ].filter(Boolean);
-        results.push({
-          checkId: 'keyboard-focus-is-visible', targetId, verdict, evidenceRefs: [id('focus'), ...(shot ? [cite(shot)] : [])], rationale: parts.join(' '),
-          ...(verdict === 'FIX_NOW' ? { remediation: t.focusFix } : {}),
-        });
-        if (!shot && f.checked) next.push(t.tabTo(f.missing[0]?.sel ?? f.shownSamples[0]?.sel ?? 'a control'));
       }
+      return [ref];
+    };
+    /** The dark checks run on a dark render the page painted dark; any other render answers NOT_APPLICABLE. */
+    const darkRender = (checkId: RenderedCheckId) => {
+      if (!m.theme) { old(checkId); return false; }
+      if (theme === 'high-contrast') notHere(checkId, t.forcedRender);
+      else if (theme === 'light') notHere(checkId, t.lightRender);
+      else if (!paintedDark(m.theme)) notHere(checkId, t.stayedLight(darkPct), stayedLight());
+      else return true;
+      return false;
+    };
+
+    if (checks.includes('body-text-meets-contrast')) {
+      if (theme === 'high-contrast') results.push({ checkId: 'body-text-meets-contrast', targetId, verdict: 'NOT_VERIFIED', evidenceRefs: [], rationale: t.forcedContrast });
+      else contrastResult('body-text-meets-contrast', t.contrastFix);
+    }
+    if (checks.includes('keyboard-focus-is-visible')) focusResult('keyboard-focus-is-visible', t.focusFix);
+    if (checks.includes('theme-dark-text-contrast') && darkRender('theme-dark-text-contrast')) contrastResult('theme-dark-text-contrast', themeFix('theme-dark-text-contrast', locale));
+    if (checks.includes('theme-dark-color-scheme') && darkRender('theme-dark-color-scheme')) {
+      const scheme = clip(m.theme!.colorScheme, 40);
+      const declared = /\bdark\b/.test(scheme);
+      evidence.push({
+        id: id('color-scheme'), targetId, type: 'computed-style', phase: 'static', method: 'browser', outcome: declared ? 'passed' : 'failed', contentHash,
+        summary: `root color-scheme "${scheme}" on the dark render`, actual: { colorScheme: scheme },
+      });
+      results.push({
+        checkId: 'theme-dark-color-scheme', targetId, verdict: declared ? 'PASS' : 'RISK', evidenceRefs: [id('color-scheme')],
+        rationale: declared ? t.schemeDark(scheme) : t.schemeLight(scheme),
+        ...(declared ? {} : { remediation: themeFix('theme-dark-color-scheme', locale) }),
+      });
+    }
+    if (checks.includes('theme-forced-colors-focus')) {
+      if (!m.theme) old('theme-forced-colors-focus');
+      else if (theme !== 'high-contrast') notHere('theme-forced-colors-focus', t.notForced);
+      else focusResult('theme-forced-colors-focus', themeFix('theme-forced-colors-focus', locale));
     }
 
     if (checks.includes('interaction-hover-feedback')) {
@@ -312,7 +403,7 @@ export function auditRenderedChecks(input: AuditRenderedChecksInput) {
         evidence.push({
           // The host's own records are the durable reference: the hash of what it submitted.
           id: id('hover'), targetId, type: 'interaction', phase: 'after', method: 'browser', outcome, contentHash: stableHashOf(hovers),
-          summary: `pointer at ${size}: ${hovers.length} pointed at, ${still.length} unchanged`, actual: Object.fromEntries(hovers.map((shot) => [clip(shot.selector!, 60), shot.changed!])),
+          summary: `pointer: ${hovers.length} pointed at, ${still.length} unchanged`, actual: Object.fromEntries(hovers.map((shot) => [clip(shot.selector!, 60), shot.changed!])),
         });
         results.push({
           checkId: 'interaction-hover-feedback', targetId, verdict: still.length ? 'RISK' : 'PASS', evidenceRefs: [id('hover'), ...hovers.map(cite)],
@@ -321,7 +412,7 @@ export function auditRenderedChecks(input: AuditRenderedChecksInput) {
         });
       }
     }
-    return { targetId, viewport: m.viewport, band: band.id, probeVersion: m.probeVersion };
+    return { targetId, viewport: m.viewport, band: band.id, probeVersion: m.probeVersion, ...(theme ? { theme } : {}) };
   });
 
   if (checks.includes('no-horizontal-scroll')) {
@@ -332,18 +423,28 @@ export function auditRenderedChecks(input: AuditRenderedChecksInput) {
   if (input.measurements.some((m) => !m.ux?.contrast || !m.ux?.focus) && (checks.includes('body-text-meets-contrast') || checks.includes('keyboard-focus-is-visible'))) {
     next.push(t.oldProbe(input.measurements.find((m) => !m.ux?.contrast || !m.ux?.focus)!.probeVersion));
   }
+  const themed = checks.filter((check) => (THEME_CHECK_IDS as readonly string[]).includes(check));
+  if (themed.length) {
+    const unmeasured = input.measurements.find((m) => !m.theme);
+    if (unmeasured) next.push(t.oldProbe(unmeasured.probeVersion));
+    if (themed.some((check) => check.startsWith('theme-dark-')) && !targets.some((target) => target.theme === 'dark')) next.push(t.renderDark);
+    if (themed.includes('theme-forced-colors-focus') && !targets.some((target) => target.theme === 'high-contrast')) next.push(t.renderForced);
+  }
   next.push(t.record);
 
-  // The same finding at another viewport points to the first one instead of repeating it.
+  // The same finding at another viewport points to the first one instead of repeating it, and a theme check that reads
+  // the same measurement as a default check on one target points to that check.
   const firstSeen = new Map<string, string>();
   for (const result of results) {
     const index = targets.findIndex((target) => target.targetId === result.targetId);
     const pointer = pointerTo(targets, index);
     const key = `${result.checkId}|${result.verdict}|${result.rationale}`;
+    const hereKey = `${result.targetId}|${result.verdict}|${result.rationale}`;
     const fixKey = `${result.checkId}|fix|${result.remediation}`;
-    const first = firstSeen.get(key);
+    const first = firstSeen.get(key) ?? firstSeen.get(hereKey);
+    if (!firstSeen.has(hereKey)) firstSeen.set(hereKey, result.checkId);
     if (first && result.rationale.length > t.same(first).length + 10) result.rationale = t.same(first);
-    else if (!first) firstSeen.set(key, pointer);
+    else if (!firstSeen.has(key)) firstSeen.set(key, pointer);
     if (!result.remediation) continue;
     const firstFix = firstSeen.get(fixKey);
     if (firstFix) result.remediation = t.sameFix(firstFix);
@@ -352,7 +453,7 @@ export function auditRenderedChecks(input: AuditRenderedChecksInput) {
   return {
     identity: {
       schema: RENDERED_CHECKS_SCHEMA,
-      rulesetHash: stableHashOf({ checks: RENDERED_CHECK_IDS, contrast: CONTRAST, bands: BREAKPOINT_BANDS, probe: CRAFT_PROBE_VERSION }),
+      rulesetHash: stableHashOf({ checks: RENDERED_CHECK_IDS, contrast: CONTRAST, bands: BREAKPOINT_BANDS, themes: THEME_BANDS, probe: CRAFT_PROBE_VERSION }),
       inputHash: stableHashOf(input),
       producer: { name: 'web-stylebook-mcp audit_rendered_checks', version: SERVER_VERSION },
     },
@@ -366,10 +467,10 @@ export type RenderedChecksResult = ReturnType<typeof auditRenderedChecks>;
 export function renderRenderedChecks(result: RenderedChecksResult): string {
   const t = say[result.locale];
   const lines = [`# ${t.heading} (${result.locale}) · input ${result.identity.inputHash.slice(7, 19)}`];
-  const repeats = new Set(result.targets.flatMap((_, index) => [t.same(pointerTo(result.targets, index)), t.sameFix(pointerTo(result.targets, index))]));
+  const repeats = new Set([...result.targets.map((_, index) => pointerTo(result.targets, index)), ...result.checks].flatMap((to) => [t.same(to), t.sameFix(to)]));
   const fixes = new Set<string>();
   for (const target of result.targets) {
-    lines.push(`## ${target.targetId} (${target.viewport.width}×${target.viewport.height}, ${target.band}, probe ${target.probeVersion})`);
+    lines.push(`## ${target.targetId} (${target.viewport.width}×${target.viewport.height}, ${target.band}${target.theme ? `, ${target.theme}` : ''}, probe ${target.probeVersion})`);
     const mine = result.results.filter((r) => r.targetId === target.targetId);
     for (const verdict of ['FIX_NOW', 'RISK', 'PASS', 'NOT_APPLICABLE', 'NOT_VERIFIED'] as const) {
       const ids = mine.filter((r) => r.verdict === verdict).map((r) => r.checkId);

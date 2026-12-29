@@ -26,14 +26,15 @@ import { copyChecks, type CopyCheckClaim } from '../copy/audit.js';
 import { assetChecks } from '../structure/assets.js';
 import { CRAFT_CHECKS, craftAuditChecks } from '../craft/checks.js';
 import { interactionStateChecks } from '../structure/interaction-states.js';
+import { themeChecks } from '../rendered/themes.js';
 
 export const AUDIT_GROUP_IDS = [
   'build', 'layout', 'fidelity', 'content', 'behavior', 'principles', 'docs', 'anti-patterns', 'structure', 'copy', 'assets', 'craft',
-  'interaction-states',
+  'interaction-states', 'themes',
 ] as const;
 export type AuditGroupId = (typeof AUDIT_GROUP_IDS)[number];
 /** The tool-answered groups are opt-in so that plans requested without includeGroups keep their earlier checks and hash. */
-const OPT_IN_GROUP_IDS: readonly AuditGroupId[] = ['structure', 'copy', 'assets', 'craft', 'interaction-states'];
+const OPT_IN_GROUP_IDS: readonly AuditGroupId[] = ['structure', 'copy', 'assets', 'craft', 'interaction-states', 'themes'];
 export const DEFAULT_AUDIT_GROUP_IDS: readonly AuditGroupId[] = AUDIT_GROUP_IDS.filter((group) => !OPT_IN_GROUP_IDS.includes(group));
 export const REVISION_GROUP_IDS: readonly AuditGroupId[] = ['structure', 'behavior'];
 
@@ -76,6 +77,7 @@ export interface ResolvedAuditCheck {
     | { kind: 'assets'; checkId: string }
     | { kind: 'craft'; checkId: string; foundationId: string }
     | { kind: 'interaction-states'; checkId: string }
+    | { kind: 'themes'; checkId: string }
     | { kind: 'revision'; inventory: string }
     | { kind: 'principle'; principle: 'design' | 'ux'; principleId: string; verifyIndex: number; method: VerifyMethodClass };
   /** Present on principle verify checks: an asserted verdict needs conclusive evidence gathered by one of these methods. */
@@ -548,6 +550,21 @@ export function planDesignAudit(
       source: { kind: 'interaction-states', checkId: check.id },
     }))
     : [];
+  const themes: ResolvedAuditCheck[] = !revision && includeGroups.includes('themes')
+    ? themeChecks(locale).map((check) => ({
+      id: check.id,
+      groupId: 'themes',
+      criterion: check.criterion,
+      why: check.why,
+      remediation: check.remediation,
+      severity: check.severity,
+      evidenceTypes: check.evidenceTypes,
+      automation: check.automation,
+      applicability: check.applicability,
+      surfaceTags: ['global'],
+      source: { kind: 'themes', checkId: check.id },
+    }))
+    : [];
   const revisionPlan: ResolvedAuditCheck[] = revision
     ? revisionChecks(input.productType).filter((check) => includeGroups.includes(check.groupId)).map((check) => ({
       id: check.id,
@@ -566,7 +583,7 @@ export function planDesignAudit(
     ...designPrincipleIds.map((id) => principleVerifyChecks('design', repo.getDesignPrinciple(id)!, locale, labels[locale].verificationFix)),
     ...uxPrincipleIds.map((id) => principleVerifyChecks('ux', repo.getPrinciple(id)!, locale, labels[locale].verificationFix)),
   ].flat();
-  const checks = [...catalogChecks, ...principleChecks, ...structure, ...copy, ...assets, ...craft, ...interactionStates, ...revisionPlan];
+  const checks = [...catalogChecks, ...principleChecks, ...structure, ...copy, ...assets, ...craft, ...interactionStates, ...themes, ...revisionPlan];
 
   const stateAtlasUnmappedSurfaces: UxSurface[] = surfaces
     .filter((surface) => surface !== 'global' && !repo.getSurface(surface));

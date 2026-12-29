@@ -15,7 +15,7 @@ export function evidenceId(targetId: string, checkId: string, type: string): str
 /**
  * A well-formed submission: every planned check on every target whose surface it covers, with
  * passing after-phase interaction evidence and static evidence for the other types. A check whose
- * criterion names viewports gets NOT_APPLICABLE on targets outside them.
+ * criterion names viewports or themes gets NOT_APPLICABLE on targets outside them.
  */
 export function wellFormedAudit(
   repo: CatalogRepository,
@@ -36,6 +36,11 @@ export function wellFormedAudit(
           verdict: 'NOT_APPLICABLE',
           rationale: `The criterion names other viewports than ${target.viewport.width}px.`,
         });
+        continue;
+      }
+      const themes = checkScopeOf(check.id)?.themes;
+      if (themes && target.theme && !themes.includes(target.theme)) {
+        results.push({ checkId: check.id, targetId: target.id, verdict: 'NOT_APPLICABLE', rationale: `The criterion names other themes than ${target.theme}.` });
         continue;
       }
       const refs = check.evidenceTypes.map((type) => {

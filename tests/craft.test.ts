@@ -96,7 +96,7 @@ describe('the shipped probe', () => {
     // Probe 2 measures UX too (measurement.ux, judged by audit_rendered_ux), so one run serves both audits;
     // probe 3 adds overflow culprits, text contrast and focus changes for audit_rendered_checks.
     expect(Buffer.byteLength(source)).toBeLessThan(72 * 1024);
-    for (const part of ["probeVersion: '3'", 'overflowBy', 'unknownSamples', 'focusVisible', 'getAnimations']) expect(source, part).toContain(part);
+    for (const part of ["probeVersion: '4'", 'overflowBy', 'unknownSamples', 'focusVisible', 'getAnimations', '(forced-colors: active)']) expect(source, part).toContain(part);
     expect(craftProbePlaywrightSource()).toMatch(/^async \(page\) => page\.evaluate\(/);
     expect(CRAFT_PROBE_URI).toBe('webstylebook://craft/probe.js');
   });

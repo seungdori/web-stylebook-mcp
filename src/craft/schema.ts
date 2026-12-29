@@ -37,6 +37,7 @@ export const zCraftMeasurement = z.object({
     neutral: num, image: num,
     hues: z.array(z.object({ hue: num, area: num, text: num, status: z.boolean(), where: z.array(sel).max(5) })).max(12),
   }),
+  theme: z.object({ prefersDark: z.boolean(), forcedColors: z.boolean(), colorScheme: z.string().max(60), dark: num.min(0).max(1) }).optional(),
   spacing: z.array(z.tuple([num, num])).max(60),
   icons: z.array(z.object({ mode: z.enum(['stroke', 'fill', 'mixed', 'img']), size: num, stroke: num.nullable(), count: num, sample: sel })).max(20),
   images: z.array(z.object({ treatment: z.string().max(120), count: num, sample: sel })).max(12),

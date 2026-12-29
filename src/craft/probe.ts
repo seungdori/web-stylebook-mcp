@@ -9,7 +9,7 @@ import { uxMeasure } from '../ux/probe.js';
  * The probe is assembled from the functions below with Function.prototype.toString, so each stays self-contained:
  * no imports, no module constants, nothing a compiler would have to rewrite. The pure ones are unit-tested in Node.
  */
-export const CRAFT_PROBE_VERSION = '3';
+export const CRAFT_PROBE_VERSION = '4';
 export const CRAFT_PROBE_URI = 'webstylebook://craft/probe.js';
 /**
  * Last-line bands the probe applies in the page and audit_rendered_craft applies again (CRAFT_BANDS): a heading's last
@@ -548,6 +548,21 @@ export async function craftMeasure(doc: any, win: any, bands: { headingLastShare
     if (paint.media) { image += paint.own; continue; }
     if (paint.color) addColor(paint.color, paint.own, 0, paint.el, paint.status);
   }
+  // Probe 4: the theme the page was drawn in. matchMedia gives what the host emulated or the system asked for; the share
+  // of the painted area (images left out) on a dark background tells whether the page followed it. A background is dark
+  // when white text has more contrast on it than black: relative luminance under 0.179. With no background of its own,
+  // the canvas is dark only when color-scheme lets the browser use its dark canvas.
+  const matches = (query: string) => !!(win.matchMedia && win.matchMedia(query).matches);
+  const colorScheme = `${css(root).colorScheme || 'normal'}`;
+  const prefersDark = matches('(prefers-color-scheme: dark)');
+  const channel = (v: number) => { const x = v / 255; return x <= 0.04045 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); };
+  const isDark = (rgb: number[]) => 0.2126 * channel(rgb[0]!) + 0.7152 * channel(rgb[1]!) + 0.0722 * channel(rgb[2]!) < 0.179;
+  const darkCanvas = /dark/.test(colorScheme) && (!/light/.test(colorScheme) || prefersDark);
+  let darkArea = 0, lightArea = 0;
+  const addTone = (rgb: number[], area: number) => { if (isDark(rgb)) darkArea += area; else lightArea += area; };
+  if (!paints.has(root) && !paints.has(body)) addTone(darkCanvas ? [18, 18, 18, 1] : canvasColor!, Math.max(0, pageArea - covered));
+  for (const paint of paints.values()) if (!paint.media && paint.color) addTone(paint.color, paint.own);
+  const theme = { prefersDark, forcedColors: matches('(forced-colors: active)'), colorScheme, dark: round(darkArea / (darkArea + lightArea || 1), 0.001) };
   for (const [value, n] of textColor) {
     const rgb = rgbOf(value);
     if (!rgb || rgb[3]! < 0.4) continue;
@@ -724,11 +739,12 @@ export async function craftMeasure(doc: any, win: any, bands: { headingLastShare
     if (r.width > 0 && (inset === null || r.left + scrollX < inset)) inset = Math.round(r.left + scrollX);
   }
   return {
-    schema: 'webstylebook.craft-measure.v1', probeVersion: '3',
+    schema: 'webstylebook.craft-measure.v1', probeVersion: '4',
     viewport: { width: win.innerWidth, height: win.innerHeight }, lang: root.getAttribute('lang') || '', fontsReady,
     page: { width: pageW, height: pageH, overflowX, overflowBy: overflowBy.slice(0, 3), inset, hiddenChars },
     styles: styleList.slice(0, 30), faces, scriptPairs, lines: lines.slice(0, 16), collisions: collisions.slice(0, 8),
     color: { neutral: round(neutral / pageArea, 0.001), image: round(image / pageArea, 0.001), hues },
+    theme,
     spacing: spacingList,
     icons: Array.from(icons.values()).sort((a: any, b: any) => b.count - a.count).slice(0, 12),
     images: Array.from(images.values()).sort((a: any, b: any) => b.count - a.count).slice(0, 8),
