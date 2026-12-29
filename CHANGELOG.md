@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.29.1] — 2026-12-30
+
 ### Changed
 
 - `audit_rendered_checks` answers the `theme-*` checks in a call of their own and refuses a call that mixes them with
