@@ -34,7 +34,6 @@ describe('real-world design reference repository', () => {
     const result = searchDesignReferences({ query: 'linear', locale: 'ko' }, repo);
     expect(result.results[0]?.id).toBe('linear');
     expect(result.results[0]?.summary).toMatch(/[가-힣]/);
-    expect(typeof result.results[0]?.summary).toBe('string');
     expect(result.results[0]).not.toHaveProperty('tokens');
   });
 
@@ -48,7 +47,6 @@ describe('real-world design reference repository', () => {
     const detail = getDesignReferenceDetail(reference, 'ja', repo);
     expect(detail.reference.tokens.colors).toBeDefined();
     expect(detail.reference.analysis.notes).toMatch(/[ぁ-んァ-ヶ一-龠]/);
-    expect(typeof detail.reference.analysis.notes).toBe('string');
     expect(detail.attribution.sourceLicense.name).toBe('CC BY 4.0');
     expect(detail.attribution.rightsNotice).toMatch(/[ぁ-んァ-ヶ一-龠]/);
     expect(detail.library.sourceRevision).toMatch(/^[0-9a-f]{40}$/);

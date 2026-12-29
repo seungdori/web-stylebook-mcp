@@ -23,7 +23,7 @@ jobs:
           node -e "const version=require('./package.json').version; const tag=process.env.GITHUB_REF_NAME; if (tag !== 'v' + version) { console.error('Tag ' + tag + ' does not match package version ' + version); process.exit(1); }"
       - run: npm ci
       - run: npm run build
-      - run: npm test
+      - run: npm run test:built
       - name: Pack release
         run: |
           filename=$(npm pack --silent --pack-destination "$RUNNER_TEMP")

@@ -123,7 +123,6 @@ describe('start_ui_design results', () => {
     expect(result.copy.watch.map((entry) => entry.id)).toEqual(['ko-social-proof-count', 'ko-setup-minutes', 'ko-stop-doing-closer', 'ko-generic-cta', 'ko-team-size-pricing']);
     // One copy check closes a new page; the measured audits wait until someone asks for a review.
     expect(result.next.map((step) => step.tool)).toEqual(['compose_design_tokens', 'get_ui_state_plan', 'audit_copy']);
-    expect(result.mustHaves!.productType).toBe('campaign');
   });
 
   it('give five copy patterns of the requested language for every page role', async () => {

@@ -1,3 +1,4 @@
+import { availableParallelism } from 'node:os';
 import { defineConfig } from 'vitest/config';
 
 // NodeNext source imports use explicit .js extensions; map them back to .ts for tests.
@@ -6,7 +7,7 @@ export default defineConfig({
   test: {
     include: ['tests/**/*.test.ts'],
     environment: 'node',
-    // CPU-heavy suites include wall-clock limits; concurrent workers compete for that budget.
-    maxWorkers: 1,
+    maxWorkers: Math.min(4, availableParallelism()),
+    expect: { requireAssertions: true },
   },
 });

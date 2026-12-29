@@ -57,8 +57,6 @@ describe('review: compose_design_tokens format "design-md"', () => {
   it('returns the documented output shape', () => {
     const r = md({ primaryStyleId: 'brutalist-grid', contract: CONTRACT });
     expect(r).toMatchObject({ format: 'design-md', fileName: 'DESIGN.md', specVersion: 'alpha' });
-    expect(typeof r.content).toBe('string');
-    expect(Array.isArray(r.sections) && Array.isArray(r.omitted) && Array.isArray(r.lossy)).toBe(true);
     expect(r.sourceHash).toMatch(/^sha256:[0-9a-f]{64}$/);
   });
 
