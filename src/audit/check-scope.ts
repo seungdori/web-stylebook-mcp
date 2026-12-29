@@ -3,7 +3,7 @@
 // get_design_audit_plan, so existing plan hashes stay valid. Each entry mirrors a number or a
 // behavior named in the check's catalog criterion; tests/audit-scope.test.ts pins them together.
 
-import type { AuditEvidencePhase } from './evaluator.js';
+import type { AuditEvidencePhase, AuditTargetTheme } from './evaluator.js';
 
 /** An inclusive CSS-pixel width range of the target viewport. */
 export interface AuditViewportRange {
@@ -24,6 +24,12 @@ export interface AuditCheckScope {
    * a check about what happens after an action cannot rest on the starting screen alone.
    */
   interactionPhases?: readonly AuditEvidencePhase[];
+  /**
+   * Target themes the criterion names (AuditTarget.theme). An asserted verdict needs a target of one of them; a target
+   * of another theme may answer NOT_APPLICABLE, and a target with no recorded theme cannot assert. The check counts as
+   * verified only when a target of each theme has a result other than NOT_VERIFIED.
+   */
+  themes?: readonly AuditTargetTheme[];
 }
 
 /** Minimum length of a scope-exclusion or evidence-correction reason, in code points. */
@@ -54,6 +60,10 @@ export const AUDIT_CHECK_SCOPES: Readonly<Record<string, AuditCheckScope>> = {
   'navigation-semantics-match-behavior': { interactionPhases: OUTCOME_AFTER_ACTION },
   // Opt-in interaction-states group: "pointing at a button … visibly changes it" is observed after the pointer moves.
   'interaction-hover-feedback': { interactionPhases: OUTCOME_AFTER_ACTION },
+  // Opt-in themes group: "in the page's dark theme" and "in forced-colors mode" name the render they judge.
+  'theme-dark-text-contrast': { themes: ['dark'] },
+  'theme-dark-color-scheme': { themes: ['dark'] },
+  'theme-forced-colors-focus': { themes: ['high-contrast'], interactionPhases: OUTCOME_AFTER_ACTION },
 };
 
 export function checkScopeOf(checkId: string): AuditCheckScope | undefined {

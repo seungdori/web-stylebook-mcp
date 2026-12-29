@@ -7,6 +7,9 @@
  *   node scripts/craft-measure.mjs --url <page> --reference <ref1> --reference <ref2> --audit --page-role marketing-landing --locale ko
  *
  * Each page is scrolled to the end and back before the probe runs (--no-scroll skips it).
+ * --media emulates CSS media features before the page loads, for the themes checks of audit_rendered_checks:
+ * --media prefers-color-scheme=dark, --media forced-colors=active (repeat it for several). Without it the page gets
+ * prefers-color-scheme: light, so the operating system's dark mode does not leak into the measurement.
  * CHROME_PATH overrides the browser. Each measurement is written to <out>/<slug>-<width>.json.
  */
 import { spawn } from 'node:child_process';
@@ -25,8 +28,11 @@ const widths = value('--widths', '390,1440').split(',').map(Number).filter((w) =
 const out = value('--out', '');
 const wait = Number(value('--wait', '1500'));
 const height = Number(value('--height', '900'));
+const media = Object.fromEntries([['prefers-color-scheme', 'light'], ...values('--media').map((pair) => pair.split('='))]);
+if (Object.entries(media).some(([name, setting]) => !name || !setting)) { console.error('--media takes name=value, for example prefers-color-scheme=dark'); process.exit(2); }
+const mediaSuffix = Object.entries(media).filter(([name, setting]) => !(name === 'prefers-color-scheme' && setting === 'light')).map(([, setting]) => `-${setting}`).join('');
 if (!urls.length) {
-  console.error('usage: node scripts/craft-measure.mjs --url <page> [--url …] [--reference <page> …] [--widths 390,1440] [--out dir] [--audit] [--page-role role] [--locale en|ko|ja]');
+  console.error('usage: node scripts/craft-measure.mjs --url <page> [--url …] [--reference <page> …] [--widths 390,1440] [--media name=value …] [--out dir] [--audit] [--page-role role] [--locale en|ko|ja]');
   process.exit(2);
 }
 if (typeof WebSocket !== 'function') { console.error('Node 22 or later is required (global WebSocket).'); process.exit(2); }
@@ -78,6 +84,7 @@ async function measure(url, width) {
   try {
     await send('Page.enable', {}, sessionId);
     await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false }, sessionId);
+    await send('Emulation.setEmulatedMedia', { features: Object.entries(media).map(([name, setting]) => ({ name, value: setting })) }, sessionId);
     const loaded = once('Page.loadEventFired', sessionId, 60_000);
     await send('Page.navigate', { url }, sessionId);
     await loaded;
@@ -104,7 +111,7 @@ const measureAll = async (list) => {
     for (const width of widths) {
       const m = await measure(url, width);
       measurements.push(m);
-      if (out) { mkdirSync(out, { recursive: true }); writeFileSync(join(out, `${slug(url)}-${width}.json`), `${JSON.stringify(m, null, 2)}\n`); }
+      if (out) { mkdirSync(out, { recursive: true }); writeFileSync(join(out, `${slug(url)}-${width}${mediaSuffix}.json`), `${JSON.stringify(m, null, 2)}\n`); }
       console.error(`measured ${url} @${width}: ${JSON.stringify(m).length} bytes${m.limits.length ? `; ${m.limits.join('; ')}` : ''}`);
     }
     result.push({ url, measurements });

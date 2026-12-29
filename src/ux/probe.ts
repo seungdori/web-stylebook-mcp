@@ -448,6 +448,20 @@ export function uxMeasure(doc: any, win: any) {
       for (const anim of el.getAnimations({ subtree: true })) if (typeof anim.transitionProperty === 'string') { try { anim.finish(); } catch { /* keeps running */ } }
     }
   };
+  // Probe 4: a value that draws nothing does not count as a change. An outline with outline-style none, a border color on
+  // a side of width 0 and a decoration color without a decoration line are invisible; forced-colors mode repaints those
+  // colors on focus while it removes box-shadow, so without this a ring drawn only with box-shadow looked shown.
+  const drawn = (st: any, prop: string): string => {
+    const value = st.getPropertyValue(prop);
+    if (prop.startsWith('outline-')) {
+      const style = st.getPropertyValue('outline-style');
+      return style === 'none' || (style !== 'auto' && parseFloat(st.getPropertyValue('outline-width')) === 0) ? '' : value;
+    }
+    const side = /^border-(top|right|bottom|left)-color$/.exec(prop);
+    if (side) return parseFloat(st.getPropertyValue(`border-${side[1]}-width`)) === 0 ? '' : value;
+    if (prop === 'text-decoration-color') return st.getPropertyValue('text-decoration-line') === 'none' ? '' : value;
+    return value;
+  };
   const focusable = targets.filter((t) => t.el.tabIndex >= 0);
   if (focusable.length > 40) LIMITS.push(`focus: checked the first 40 of ${focusable.length} controls`);
   const previous = doc.activeElement;
@@ -460,7 +474,7 @@ export function uxMeasure(doc: any, win: any) {
     const el = t.el;
     const boxes: Array<[any, string | null]> = [[el, null], [el, '::before'], [el, '::after']];
     for (const other of [el.parentElement, el.nextElementSibling, el.firstElementChild, el.labels && el.labels[0]]) if (other && !boxes.some(([box]) => box === other)) boxes.push([other, null]);
-    const look = () => boxes.map(([box, pseudo]) => { const st = win.getComputedStyle(box, pseudo); return FOCUS_PROPS.map((prop) => st.getPropertyValue(prop)).join('|'); });
+    const look = () => boxes.map(([box, pseudo]) => { const st = win.getComputedStyle(box, pseudo); return FOCUS_PROPS.map((prop) => drawn(st, prop)).join('|'); });
     const els = boxes.map(([box]) => box);
     settle(els);
     const before = look();

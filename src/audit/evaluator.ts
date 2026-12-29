@@ -159,6 +159,13 @@ export interface AuditScopeCoverage {
     ranges: Array<{ id: string; minWidth?: number; maxWidth?: number; targetIds: string[] }>;
     reason?: string;
   }>;
+  /** Present only when the plan has checks that name a target theme (the opt-in themes group). */
+  themes?: Array<{
+    checkId: string;
+    status: AuditScopeStatus;
+    themes: Array<{ theme: AuditTargetTheme; targetIds: string[] }>;
+    reason?: string;
+  }>;
 }
 
 export interface AuditContractIssue {
@@ -338,6 +345,25 @@ function viewportFit(scope: AuditCheckScope | undefined, target: AuditTarget): V
   return ranges.some((range) => widthInRange(width, range)) ? 'in-range' : 'out-of-range';
 }
 
+function themeFit(scope: AuditCheckScope | undefined, target: AuditTarget): ViewportFit {
+  const themes = scope?.themes;
+  if (!themes?.length) return 'unscoped';
+  if (target.theme === undefined) return 'unknown';
+  return themes.includes(target.theme) ? 'in-range' : 'out-of-range';
+}
+
+/** Outside either scope is outside the check's scope; an unrecorded viewport or theme leaves it unknown. */
+function combinedFit(...fits: ViewportFit[]): ViewportFit {
+  if (fits.includes('out-of-range')) return 'out-of-range';
+  if (fits.includes('unknown')) return 'unknown';
+  return fits.includes('in-range') ? 'in-range' : 'unscoped';
+}
+
+/** "targets with theme 'dark'". */
+function describeThemes(themes: AuditCheckScope['themes']): string {
+  return `targets with theme ${(themes ?? []).map((theme) => `'${theme}'`).join(' or ')}`;
+}
+
 /** 'viewports ≤390px wide' for one range; 'narrow (≤390px), medium (…), and wide (…) viewports' for bands. */
 function describeRanges(ranges: AuditCheckScope['viewports']): string {
   const list = ranges ?? [];
@@ -452,8 +478,9 @@ function validateScopeExclusions(
         reject(`names check '${exclusion.checkId}', which is not in this plan`);
         return;
       }
-      if (!checkScopeOf(exclusion.checkId)?.viewports?.length) {
-        reject(`names check '${exclusion.checkId}', which has no viewport range to exclude; answer it per target instead`);
+      const scope = checkScopeOf(exclusion.checkId);
+      if (!scope?.viewports?.length && !scope?.themes?.length) {
+        reject(`names check '${exclusion.checkId}', which has no viewport range or theme to exclude; answer it per target instead`);
         return;
       }
       into = accepted.checks;
@@ -601,9 +628,39 @@ function scopeCoverage(
     });
   }
 
+  const themes: NonNullable<AuditScopeCoverage['themes']> = [];
+  for (const check of plan.checks) {
+    const wanted = checkScopeOf(check.id)?.themes;
+    if (!wanted?.length) continue;
+    const verifiedForCheck = new Set(results
+      .filter((result) => result.checkId === check.id && result.verdict !== 'NOT_VERIFIED')
+      .map((result) => result.targetId));
+    const covered = wanted.map((theme) => ({
+      theme,
+      targetIds: targets.filter((target) => target.theme === theme && verifiedForCheck.has(target.id)).map((target) => target.id),
+    }));
+    const coveredCount = covered.filter((entry) => entry.targetIds.length).length;
+    const reason = exclusions.checks.get(check.id);
+    const status: AuditScopeStatus = coveredCount === wanted.length ? 'verified'
+      : reason ? 'excluded'
+        : coveredCount ? 'partial' : 'not-verified';
+    if (status === 'verified' && reason) unusedExclusion(`check '${check.id}'`);
+    if (status === 'partial' || status === 'not-verified') {
+      issue(
+        issues,
+        'THEME_NOT_VERIFIED',
+        `check '${check.id}' has no verified result on ${describeThemes(covered.filter((entry) => !entry.targetIds.length).map((entry) => entry.theme))}; render the page in that theme (prefers-color-scheme: dark or the page's own theme switch for 'dark', forced-colors: active for 'high-contrast'), measure it with audit_rendered_checks, or record a scopeExclusions entry with a reason`,
+        { checkId: check.id },
+        'warning',
+      );
+    }
+    themes.push({ checkId: check.id, status, themes: covered, ...(status === 'excluded' ? { reason } : {}) });
+  }
+
   const complete = surfaces.notVerified.length === 0
     && items.every((item) => item.status !== 'not-verified')
-    && viewports.every((item) => item.status === 'verified' || item.status === 'excluded');
+    && viewports.every((item) => item.status === 'verified' || item.status === 'excluded')
+    && themes.every((item) => item.status === 'verified' || item.status === 'excluded');
   return {
     basis: plannedSurfaces.length || plan.stateCoverage.length ? 'planned-scope' : 'submitted-targets-only',
     state: complete ? 'full' : 'partial',
@@ -616,6 +673,7 @@ function scopeCoverage(
       items,
     },
     viewports,
+    ...(themes.length ? { themes } : {}),
   };
 }
 
@@ -842,15 +900,20 @@ export function validateDesignAuditResult(
     const indeterminateEvidence = currentEvidence
       .filter((evidence) => evidence.outcome === 'cant-tell' || evidence.outcome === 'error');
     const scope = checkScopeOf(check.id);
-    const fit = viewportFit(scope, target);
+    const widthFit = viewportFit(scope, target);
+    const themeFitOfTarget = themeFit(scope, target);
+    const fit = combinedFit(widthFit, themeFitOfTarget);
 
     if (submitted.verdict === 'NOT_APPLICABLE') {
       if (check.applicability === 'always' && fit !== 'out-of-range') {
+        const where = [
+          widthFit === 'unscoped' ? '' : `whose recorded viewport is not outside ${describeRanges(scope?.viewports)}`,
+          themeFitOfTarget === 'unscoped' ? '' : `${target.theme === undefined ? 'with no recorded theme' : `with theme '${target.theme}'`}, while it applies to ${describeThemes(scope?.themes)}`,
+        ].filter(Boolean).join(' and ');
         issue(
           issues,
           'NOT_APPLICABLE_FOR_ALWAYS_CHECK',
-          `always-applicable check '${check.id}' cannot be NOT_APPLICABLE${fit === 'unscoped' ? ''
-            : ` on a target whose recorded viewport is not outside ${describeRanges(scope?.viewports)}`}`,
+          `always-applicable check '${check.id}' cannot be NOT_APPLICABLE${where ? ` on a target ${where}` : ''}`,
           slot,
         );
       }
@@ -926,18 +989,34 @@ export function validateDesignAuditResult(
     }
 
     // A finding at a viewport the criterion does not name says nothing about that criterion.
-    if (asserted && fit === 'out-of-range') {
+    if (asserted && widthFit === 'out-of-range') {
       issue(
         issues,
         'TARGET_VIEWPORT_OUT_OF_RANGE',
         `check '${check.id}' applies to ${describeRanges(scope?.viewports)}, but target '${target.id}' is ${target.viewport!.width}px wide; judge it on a target in range and answer NOT_APPLICABLE here`,
         slot,
       );
-    } else if (asserted && fit === 'unknown') {
+    } else if (asserted && widthFit === 'unknown') {
       issue(
         issues,
         'TARGET_VIEWPORT_REQUIRED',
         `check '${check.id}' applies to ${describeRanges(scope?.viewports)}; record the viewport of target '${target.id}' so its result can be placed in that range`,
+        slot,
+      );
+    }
+    // A dark-theme or forced-colors finding on another render says nothing about that render.
+    if (asserted && themeFitOfTarget === 'out-of-range') {
+      issue(
+        issues,
+        'TARGET_THEME_OUT_OF_SCOPE',
+        `check '${check.id}' applies to ${describeThemes(scope?.themes)}, but target '${target.id}' has theme '${target.theme}'; judge it on a target of that theme and answer NOT_APPLICABLE here`,
+        slot,
+      );
+    } else if (asserted && themeFitOfTarget === 'unknown') {
+      issue(
+        issues,
+        'TARGET_THEME_REQUIRED',
+        `check '${check.id}' applies to ${describeThemes(scope?.themes)}; record the theme of target '${target.id}' (audit_rendered_checks returns it with each target)`,
         slot,
       );
     }

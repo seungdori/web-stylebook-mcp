@@ -25,7 +25,7 @@
     "글자가 아닌 색 쌍(포커스, 조작 요소 경계, 구분선): Components에 설명했습니다.",
     "폰트 스타일시트 출처와 라이선스: 이 파일에 없습니다. compose_design_tokens의 visualContract.typography.fonts를 보세요."
   ],
-  "sourceHash": "sha256:2e5e680b28f6189189c38cfb4f5e06a7e10d54cdad49f2a3775b12e4da37b6e1",
+  "sourceHash": "sha256:3fda18f4161e74a718fc5f87cef945800a48473c93c0b459bde9a2dfe57758b1",
   "primaryStyleId": "brutalist-grid",
   "colorMode": "light",
   "warnings": [

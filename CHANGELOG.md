@@ -6,6 +6,47 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- The opt-in `themes` audit group: `theme-dark-text-contrast`, `theme-dark-color-scheme` and
+  `theme-forced-colors-focus`. `audit_rendered_checks` answers them from probe 4 measurements of a render made with
+  `prefers-color-scheme: dark` (or the page's own dark theme on) and of one made with `forced-colors: active`, and
+  each target it returns carries its `theme`. `validate_design_audit_result` counts a theme check only on a target of
+  that theme and warns with `THEME_NOT_VERIFIED` while a theme has no verified target (#72).
+- The craft probe is now probe 4. It records the theme of the render: what the browser was asked for, the root's
+  `color-scheme` and how much of the page painted dark. Its focus measurement no longer counts a change that draws
+  nothing, such as an outline color under `outline-style: none` or a border color on a border 0px wide (#72).
+- `showcase/harness/benchmark.mjs` judges the ten committed blind pairs again with headless judge sessions, in rounds
+  with the sides swapped, and scores the answers: the share that prefer the MCP build with a 95% interval, how often a
+  judge picks the same build with the sides swapped, and the defects listed per arm. It runs only when you start it
+  (#72).
+
+### Changed
+
+- The bundled catalog matches the website at `12c18d3` (`contentHash`
+  `sha256:3711039246a6864a3596717e7ad45e0b6284e11837a3a346afa8eb8f81ef7d5d`). Thirteen reference translations change;
+  ten of them are Korean fields that held Japanese text (#72).
+- Catalog validation rejects a Korean field with kana, a Japanese field with Hangul, and a reference analysis field
+  left untranslated (#72).
+- `audit_rendered_checks` answers `body-text-meets-contrast` NOT_VERIFIED on a forced-colors render, because forced
+  colors replace the page's colors. Its whole result stays within 24 KiB with every check (20 KiB before the three
+  theme checks; the four earlier checks still fit 20 KiB), and its `rulesetHash` changes with probe 4 (#72).
+
+### Unchanged
+
+- Plans requested without `themes` keep their checks and hash. Dependencies.
+
+### For maintainers
+
+- `catalog:check-canonical` and `visual:check` compile the website checkout in memory and compare the result with the
+  bundled files. They no longer read the website's git-ignored `packages/mcp/generated/` folder, which can be older
+  than its source; that is how the stale translations passed. Pass the website checkout:
+  `npm run catalog:check-canonical -- ../showcase`. A difference is listed by path (#72).
+- `scripts/craft-measure.mjs --media name=value` emulates a CSS media feature before the page loads, for example
+  `prefers-color-scheme=dark` or `forced-colors=active`. Without it the page renders light (#72).
+- `visual:benchmark` also measures `audit_rendered_checks` on the light, dark and forced-colors renders of the themes
+  fixture (#72).
+
 ## [0.28.0] — 2026-12-28
 
 ### Added

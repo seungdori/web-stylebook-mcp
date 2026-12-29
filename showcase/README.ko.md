@@ -159,6 +159,9 @@ node publish.mjs && node build-compare.mjs
 | `tables.mjs` | `RESULTS.md`에 쓴 표를 출력합니다: `[--lang ko]`, `[--lang ja]`. |
 | `lib.mjs`, `session.mjs`, `shoot.mjs` | 공통 설정과 프롬프트, 세션 기록 읽기와 격리 감사, 스크린샷. |
 | `assign.mjs`, `seed.mjs` | 시드 기반 좌우 추첨과 그 시드. |
+| `benchmark.mjs` | 커밋된 10쌍을 블라인드로 여러 번 다시 판정하고 답에 점수를 매깁니다: `node benchmark.mjs --rounds 3 [--judges claude-opus-5-5,claude-sonnet-5-5] [--out <dir>] [--dry-run]`. |
+
+`benchmark.mjs`는 [`blind-reads/`](./blind-reads/README.md)의 블라인드 판정을 반복할 수 있는 점수로 만듭니다. 시행마다 판정 세션 하나에 브리프 하나와 스크린샷 4장을 주고, 같은 세 질문을 묻습니다. 세션은 Read 도구만 쓰고, MCP 서버와 사용자 설정은 받지 않습니다. 라운드마다 브리프를 두 번 판정합니다. 한 번은 커밋된 배치로, 한 번은 좌우를 바꿔서 판정합니다. 스크립트는 판정이 끝난 뒤에야 `key.json`으로 답을 각 군에 연결합니다. 결과는 `--out`(기본값 `~/stylebook-showcase-runs/_benchmark`)에 `judgments.jsonl`, `scores.json`, `scores.md`로 씁니다. MCP 빌드를 고른 답의 비율(무승부는 절반, 브리프를 다시 뽑아 구한 95% 구간), 좌우를 바꿔도 같은 빌드를 고른 비율, 군별로 적힌 결함을 담습니다. 같은 `--out`으로 다시 실행하면 이미 판정한 시행은 건너뜁니다. 이 쇼케이스의 두 군만 비교하고, 실제 사용량을 씁니다. 판정자 둘로 세 라운드를 돌리면 세션 120개입니다. 아직 이 스크립트로 낸 점수는 여기에 싣지 않았습니다.
 
 ## 한계
 

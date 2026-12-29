@@ -1,6 +1,6 @@
 {
   "catalogVersion": "0.10.1",
-  "contentHash": "sha256:2bb943b2ceac167e63b1dbd4d65d6e68906128ffd23a5ac510525e98778241dc",
+  "contentHash": "sha256:3711039246a6864a3596717e7ad45e0b6284e11837a3a346afa8eb8f81ef7d5d",
   "data": {
     "componentCategories": [
       {
@@ -23818,7 +23818,7 @@
             },
             "palette": {
               "en": "A strictly monochromatic system using near-black, white, and two shades of gray to ensure project photography remains the visual hero.",
-              "ja": "ニアブラック、白、2種のグレーからなる厳格なモノクロ매틱システムを採用し、プロジェクト写真が視覚的ヒーローとして機能するように設計されています。",
+              "ja": "黒に近い色と白、2段階のグレーだけで構成し、プロジェクトの写真が主役になるようにしています。",
               "ko": "블랙에 가까운 색, 흰색, 그리고 두 가지 회색 톤을 사용한 철저한 단색 시스템으로, 프로젝트 사진이 시각적 주인공이 되도록 보장합니다."
             }
           },
@@ -25710,27 +25710,27 @@
             "interaction": {
               "en": "Smooth, standard transitions (150ms-500ms) are applied consistently to color, background, and opacity changes.",
               "ja": "色、背景、不透明度の変化に対して、滑らかで標準的なトランジション(150ms〜500ms)を一貫して適用します。",
-              "ko": "色、背景、不透明度の変化に対して、滑らかで標準的なトランジション(150ms〜500ms)が一貫して適用されます。"
+              "ko": "색상과 배경, 불투명도가 바뀔 때 150~500ms 동안 부드럽게 전환되는 효과를 일관되게 적용합니다."
             },
             "layout": {
               "en": "A centered, single-column layout for the hero section that transitions into a multi-column grid for content showcases.",
               "ja": "ヒーローセクションは中央揃えのシングルカラムレイアウトとし、コンテンツのショーケース部分ではマルチカラムグリッドへと移行します。",
-              "ko": "ヒーローセクションは中央揃えの単一カラムレイアウトで、コンテンツの見せ場では複数カラムのグリッドに変化します。"
+              "ko": "첫 화면은 한 열로 구성해 내용을 가운데 정렬하고, 주요 콘텐츠를 소개하는 영역에서는 여러 열의 그리드로 전환합니다."
             },
             "motion": {
               "en": "Motion is subtle and functional, focusing on smooth transitions for interactive states and hover effects.",
               "ja": "モーションは機能的で控えめに。インタラクティブな状態やホバーエフェクトにおける滑らかなトランジションに焦点を当てます。",
-              "ko": "モーションは繊細で機能的です。インタラクティブな状態やホバーエフェクトのための、滑らかなトランジションに焦点を当てます。"
+              "ko": "버튼 등에 포인터를 올리거나 상태가 바뀔 때 부드럽게 전환되도록 절제된 움직임을 사용합니다."
             },
             "notes": {
               "en": "Worth including as a prime example of a modern, high-end developer tool landing page with a strong, cohesive visual identity.",
               "ja": "強力で統一感のあるビジュアルアイデンティティを備えた、モダンでハイエンドな開発者向けツールのランディングページの、好ましい例として採用する価値があります。",
-              "ko": "強い、統一感のあるビジュアルアイデンティティを持つ、モダンでハイエンドな開発者向けツールランディングページの優れた例として、 Included as a prime example of a modern, high-end developer tool landing page with a strong, cohesive visual identity. Worth including as a prime example of a modern, high-end developer tool landing page with a strong, cohesive visual identity. Worth including as a prime example of a modern, high-end developer tool landing page with a strong, cohesive visual identity."
+              "ko": "뚜렷하고 일관된 시각적 정체성이 돋보이는 개발자 도구 소개 페이지입니다."
             },
             "palette": {
               "en": "A premium dark-mode palette featuring a deep navy base, vibrant purple and blue gradients, and crisp white text for high contrast.",
               "ja": "深めのネイビーをベースに、鮮やかな紫と青のグラデーション、高コントラストを実現するクリスピーな白テキストを組み合わせた、プレミアムなダークモードパレットです。",
-              "ko": "深いネイビーをベースに、鮮やかな紫と青のグラデーション、そして高いコントラストを実現するクリスピーな白のテキストを特徴とするプレミアムなダークモードパレットです。"
+              "ko": "짙은 남색 바탕에 선명한 보라색과 파란색 그라데이션을 더하고, 흰색 글자로 대비를 높인 다크 모드 팔레트입니다."
             }
           },
           "category": "technology",
@@ -45023,27 +45023,27 @@
             "interaction": {
               "en": "Interactions are smooth, with subtle transitions on hover for buttons and text links, enhancing the modern feel.",
               "ja": "インタラクションは滑らかで、ボタンやテキストリンクにはホバー時に微細なトランジションが適用され、モダンな印象を高めています。",
-              "ko": "インタラクションは滑らかで、ボタンやテキストリンクにはホバー時に微細なトランジションが加わり、モダンな印象を高めています。"
+              "ko": "버튼이나 텍스트 링크에 포인터를 올리면 모양이 미세하고 부드럽게 바뀝니다."
             },
             "layout": {
               "en": "The layout is centered and spacious, using full-width hero sections and a balanced three-column grid to showcase products.",
               "ja": "レイアウトは中央揃えでゆったりとしており、フルワイドのヒーローセクションとバランスの取れた3カラムグリッドを用いて製品を紹介します。",
-              "ko": "センタリングされた広々としたレイアウトで、フルワイドのヒーローセクションとバランスの取れた3カラムグリッドを用いて製品を紹介します。"
+              "ko": "내용을 가운데 배치하고 여백을 넉넉히 둡니다. 화면 너비를 가득 채운 소개 영역과 균형 잡힌 3열 그리드로 제품을 보여 줍니다."
             },
             "motion": {
               "en": "Motion is subtle and functional, primarily used for smooth transitions and fade-ins to keep the user experience fluid and professional.",
               "ja": "モーションは微細かつ機能的で、主に滑らかなトランジションやフェードインに使用され、ユーザーエクスペリエンスを流動的かつプロフェッショナルに保ちます。",
-              "ko": "モーションは控えめかつ機能的で、主にスムーズなトランジションやフェードインに使用され、ユーザーエクスペリエンスを流動的かつプロフェッショナルに保ちます。"
+              "ko": "화면이 부드럽게 전환되고 요소가 서서히 나타나도록 움직임을 절제해 사용합니다."
             },
             "notes": {
               "en": "This site is a great example of a clean, modern dark-themed UI for a software product portfolio, balancing bold typography with a restrained color palette.",
               "ja": "このサイトは、ソフトウェア製品ポートフォリオのためのクリーンでモダンなダークテーマUIの優れた例であり、大胆なタイポグラフィと控えめなカラーパレットのバランスが取れています。",
-              "ko": "このサイトは、ソフトウェア製品ポートフォリオ向けのクリーンでモダンなダークテーマUIの優れた例であり、大胆なタイポグラフィと抑制の効いたカラーパレットのバランスが取れています。"
+              "ko": "굵은 글자와 절제된 색상이 균형을 이루는 소프트웨어 제품 포트폴리오로, 깔끔한 다크 테마가 돋보입니다."
             },
             "palette": {
               "en": "A dark mode palette dominated by deep grays and blacks, punctuated by a vibrant magenta accent for interactive elements.",
               "ja": "ダークモードのパレットで、深いグレーとブラックを基調とし、インタラクティブな要素には鮮やかなマゼンタのアクセントが配されています。",
-              "ko": "深いグレーと黒を基調としたダークモードパレットで、インタラクティブな要素には鮮やかなマゼンタのアクセントが施されています。"
+              "ko": "짙은 회색과 검은색을 주로 쓰고, 사용자가 조작할 수 있는 요소에는 선명한 자홍색으로 포인트를 줍니다."
             }
           },
           "category": "technology",
@@ -48348,7 +48348,7 @@
             "motion": {
               "en": "Gentle fade and slide animations for modals, paired with floating, parallax-like movements for hero imagery.",
               "ja": "モーダルには穏やかなフェードとスライドアニメーション。ヒーローイメージにはフローティングするパララックスのような動きを組み合わせています。",
-              "ko": "모달에는 부드러운 페이드 및 슬라이드 애니메이션을, 히어로 이미지에는 떠 있는 패럴라ックス와 유사한 움직임을 적용합니다."
+              "ko": "모달은 부드럽게 나타나거나 미끄러지듯 움직이고, 첫 화면의 이미지는 시차 효과를 준 듯 떠다닙니다."
             },
             "notes": {
               "en": "Worth including for its successful blend of nostalgic 'cereal box' vibrancy with modern, clean, and highly legible digital typography.",
@@ -61481,7 +61481,7 @@
           "analysis": {
             "interaction": {
               "en": "Standard SaaS interaction patterns with subtle hover states and immediate click feedback.",
-              "ja": "Standard SaaS interaction patterns with subtle hover states and immediate click feedback.",
+              "ja": "ポインターを重ねると見た目がわずかに変わり、クリックするとすぐに反応する、SaaSで一般的な操作パターンです。",
               "ko": "미세한 hover 상태와 즉각적인 클릭 피드백을 포함한 표준 SaaS 인터랙션 패턴을 따릅니다."
             },
             "layout": {

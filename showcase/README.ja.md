@@ -159,6 +159,9 @@ node publish.mjs && node build-compare.mjs
 | `tables.mjs` | `RESULTS.md` で使った表を出力します: `[--lang ko]`、`[--lang ja]`。 |
 | `lib.mjs`, `session.mjs`, `shoot.mjs` | 共通の設定とプロンプト、トランスクリプトの読み取りと隔離の監査、スクリーンショット。 |
 | `assign.mjs`, `seed.mjs` | シードに基づく左右の抽選と、そのシード。 |
+| `benchmark.mjs` | コミットした 10 組をブラインドで繰り返し判定し直し、答えを採点します: `node benchmark.mjs --rounds 3 [--judges claude-opus-5-5,claude-sonnet-5-5] [--out <dir>] [--dry-run]`。 |
+
+`benchmark.mjs` は [`blind-reads/`](./blind-reads/README.md) のブラインド判定を、繰り返せる点数にします。試行ごとに判定セッション 1 つにブリーフ 1 件とスクリーンショット 4 枚を渡し、同じ 3 つの質問をします。セッションは Read ツールだけを使い、MCP サーバーも利用者の設定も受け取りません。ラウンドごとに各ブリーフを 2 回判定します。1 回はコミットした配置で、もう 1 回は左右を入れ替えて判定します。スクリプトは判定の後で初めて、`key.json` で答えを各群に対応づけます。結果は `--out`(既定は `~/stylebook-showcase-runs/_benchmark`)に `judgments.jsonl`、`scores.json`、`scores.md` として書き出します。MCP のビルドを選んだ答えの割合(引き分けは半分、ブリーフを再抽出して求めた 95% 区間)、左右を入れ替えても同じビルドを選んだ割合、群ごとに挙げた欠陥を含みます。同じ `--out` で再実行すると、判定済みの試行は飛ばします。このショーケースの 2 つの群だけを比べ、実際の使用量を消費します。判定者 2 つで 3 ラウンド回すと、セッションは 120 件です。このスクリプトによる点数は、まだここには載せていません。
 
 ## 制限
 

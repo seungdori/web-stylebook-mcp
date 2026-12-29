@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Theme defects fixture</title>
+<!-- Planted defects for probe 4 and the themes checks: a dark theme that follows prefers-color-scheme without declaring
+     color-scheme, a muted line that reads on white but not on the dark background, and focus rings drawn only with
+     box-shadow, which forced-colors mode removes. -->
+<style>
+  body { margin: 0; font: 16px/1.6 Georgia, serif; color: #1a1a1a; background: #ffffff; }
+  main { max-width: 960px; margin: 0 auto; padding: 24px; }
+  h1 { font-size: 40px; line-height: 1.15; margin: 0 0 16px; }
+  .muted { color: #595959; }
+  .card { background: #f4f4f5; padding: 16px; border-radius: 8px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .btn { display: inline-block; padding: 10px 16px; border-radius: 6px; background: #1f4fd1; color: #ffffff; border: 0; font: inherit; text-decoration: none; }
+  .btn:hover { background: #163a9c; }
+  .btn:focus-visible, input:focus-visible { outline: none; box-shadow: 0 0 0 3px #93c5fd; }
+  input { font: inherit; padding: 8px; border: 1px solid #767676; border-radius: 6px; }
+  @media (prefers-color-scheme: dark) {
+    body { color: #e8e8e8; background: #121417; }
+    .card { background: #1d2127; }
+    input { background: #1d2127; color: #e8e8e8; border-color: #8a8f98; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Theme defects fixture</h1>
+  <p>Body text follows the theme and reads at full contrast in both. It runs long enough for the craft probe to measure the type, the spacing and the line breaks of an ordinary paragraph on this page.</p>
+  <p class="muted">This muted line keeps its light-theme gray, which is too dark to read on the dark background.</p>
+  <div class="card">
+    <p>Text on a card.</p>
+    <a class="btn" href="#start">Start now</a>
+    <button class="btn" type="button">Save draft</button>
+    <label>Email <input type="email" name="email" autocomplete="email"></label>
+  </div>
+  <p><a href="#more">An ordinary link</a> sits in a sentence of body text.</p>
+</main>
+</body>
+</html>

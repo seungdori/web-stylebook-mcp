@@ -36,7 +36,7 @@ them, `schema <tool>` shows the arguments, and `read <uri>` opens a resource.
    and numbers without a source.
 
 That is the whole default. **When the user asks for a review**, call `get_design_audit_plan` with the
-groups that fit (`structure`, `copy`, `assets`, `craft` and `interaction-states` are answered by
+groups that fit (`structure`, `copy`, `assets`, `craft`, `interaction-states` and `themes` are answered by
 `audit_page_structure`, `audit_copy`, `audit_rendered_craft` and `audit_rendered_checks`, which also answers
 overflow, contrast and focus), use `get_design_principle_plan` and `get_ux_principle_plan` with
 `phase: "validation"`, and submit real evidence to `validate_design_audit_result`. Missing evidence is

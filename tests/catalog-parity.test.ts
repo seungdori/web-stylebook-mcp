@@ -42,7 +42,7 @@ describe('bundled catalog integrity', () => {
     // Website compiler CATALOG_VERSION. The package version can move without rewriting this snapshot.
     expect(manifest.catalogVersion).toBe('0.10.1');
     expect(manifest.counts.stateRecipes).toBe(57);
-    expect(manifest.contentHash).toBe('sha256:2bb943b2ceac167e63b1dbd4d65d6e68906128ffd23a5ac510525e98778241dc');
+    expect(manifest.contentHash).toBe('sha256:3711039246a6864a3596717e7ad45e0b6284e11837a3a346afa8eb8f81ef7d5d');
     expect(manifest.contentHash).toBe(catalog.contentHash);
     expect(manifest.contentHash).toBe(repo.contentHash);
   });
@@ -126,9 +126,29 @@ describe('bundled catalog integrity', () => {
     ['incomplete localized reference analysis', (envelope: any) => {
       envelope.data.referenceLibrary.references[0].analysis.notes.ko = '';
     }],
+    // 0.28.0 shipped this Japanese text in the Korean palette field of the astro reference (website f11aa87 fixed it).
+    ['Japanese in a Korean reference field', (envelope: any) => {
+      envelope.data.referenceLibrary.references[0].analysis.palette.ko = '深いネイビーをベースに、鮮やかな紫と青のグラデーションを特徴とするダークモードパレットです。';
+    }],
+    ['Hangul in a Japanese reference field', (envelope: any) => {
+      envelope.data.referenceLibrary.references[0].analysis.palette.ja = 'ニアブラックと白からなるモノクロ매틱システムです。';
+    }],
+    ['an untranslated Japanese reference description', (envelope: any) => {
+      envelope.data.referenceLibrary.references[0].analysis.interaction.ja = 'Standard SaaS interaction patterns with subtle hover states.';
+    }],
+    ['kana in a Korean style name', (envelope: any) => {
+      envelope.data.styles[0].name.ko = `${envelope.data.styles[0].name.ko} スタイル`;
+    }],
   ])('rejects a rehashed catalog with %s', (_label, mutate) => {
     const report = reportAfter(mutate);
     expect(report.ok).toBe(false);
     expect(report.errors.length).toBeGreaterThan(0);
+  });
+
+  it('names the field that is in the wrong language', () => {
+    const report = reportAfter((envelope: any) => {
+      envelope.data.referenceLibrary.references[2].analysis.motion.ko = 'モーションは繊細で機能的です。';
+    });
+    expect(report.errors).toEqual([expect.stringMatching(/^1 localized field\(s\) are in the wrong language: data\.referenceLibrary\.references\[2\]\.analysis\.motion\.ko$/)]);
   });
 });

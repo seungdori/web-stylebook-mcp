@@ -53,7 +53,7 @@ import {
   auditPageStructure, PAGE_LIMITS, STRUCTURE_OPT_IN_GROUPS, StructureAuditError, type StructureAuditResult,
 } from '../structure/audit.js';
 import {
-  auditRenderedChecks, RENDERED_CHECK_IDS, RENDERED_LIMITS, RenderedChecksError, renderRenderedChecks, SCREENSHOT_SUBJECTS,
+  auditRenderedChecks, RENDERED_CHECK_IDS, RENDERED_CHECKS_BUDGET_BYTES, RENDERED_LIMITS, RenderedChecksError, renderRenderedChecks, SCREENSHOT_SUBJECTS,
   type AuditRenderedChecksInput,
 } from '../rendered/checks.js';
 import { buildStyleSpecimen, renderStyleSpecimen, SPECIMEN_MAX_CAPTURES } from '../tokens/specimen.js';
@@ -509,7 +509,7 @@ export function registerTools(server: McpServer, repo: CatalogRepository): void 
 
   server.registerTool('get_design_audit_plan', {
     title: 'Build an evidence-backed design audit plan',
-    description: 'Call when the user asks for a review or an audit, not on every new page, to get the checks to verify. Return a localized, surface-aware audit checklist with stable check ids, severity, applicability, required evidence, remediation, verdict definitions, user-facing content checks, selected principle checks, and UI-state coverage. The host should confirm audit coverage and change depth with the user before choosing includeGroups. Include the opt-in "structure" group (with styleId) to add automated checks for generic page patterns, answered by audit_page_structure; add productType to that group for one check per product must-have. Include "copy" (answered by audit_copy; productType adds voice checks), "assets" (fonts and images, answered by audit_page_structure) "craft" (type, line breaks, color, spacing and assets measured on the rendered page, answered by audit_rendered_craft) and "interaction-states" (hover, focus and disabled rules, answered by audit_page_structure with includeGroups, and hover feedback recorded by audit_rendered_checks) the same way. audit_rendered_checks also answers no-horizontal-scroll, body-text-meets-contrast and keyboard-focus-is-visible of the default groups from the probe and your screenshots. Each selected design or UX principle adds one check per verify sentence (principle-<design|ux>-<id>-verify-<n>) that names the evidence method it accepts: static, browser, agent-review, or participant/analytics; an agent run of its own never answers a sentence that needs participants. This tool does not inspect a project: the host must collect actual rendered/code/interaction evidence, and missing evidence is NOT_VERIFIED rather than PASS.',
+    description: 'Call when the user asks for a review or an audit, not on every new page, to get the checks to verify. Return a localized, surface-aware audit checklist with stable check ids, severity, applicability, required evidence, remediation, verdict definitions, user-facing content checks, selected principle checks, and UI-state coverage. The host should confirm audit coverage and change depth with the user before choosing includeGroups. Include the opt-in "structure" group (with styleId) to add automated checks for generic page patterns, answered by audit_page_structure; add productType to that group for one check per product must-have. Include "copy" (answered by audit_copy; productType adds voice checks), "assets" (fonts and images, answered by audit_page_structure) "craft" (type, line breaks, color, spacing and assets measured on the rendered page, answered by audit_rendered_craft) and "interaction-states" (hover, focus and disabled rules, answered by audit_page_structure with includeGroups, and hover feedback recorded by audit_rendered_checks) and "themes" (text contrast and color-scheme in the dark theme, focus in forced-colors mode, answered by audit_rendered_checks on renders made in those themes) the same way. audit_rendered_checks also answers no-horizontal-scroll, body-text-meets-contrast and keyboard-focus-is-visible of the default groups from the probe and your screenshots. Each selected design or UX principle adds one check per verify sentence (principle-<design|ux>-<id>-verify-<n>) that names the evidence method it accepts: static, browser, agent-review, or participant/analytics; an agent run of its own never answers a sentence that needs participants. This tool does not inspect a project: the host must collect actual rendered/code/interaction evidence, and missing evidence is NOT_VERIFIED rather than PASS.',
     inputSchema: auditPlanInputShape,
     annotations: READ_ONLY,
   }, async (args): Promise<ToolResult> => {
@@ -607,11 +607,11 @@ export function registerTools(server: McpServer, repo: CatalogRepository): void 
   });
 
   server.registerTool('audit_rendered_checks', {
-    title: 'Answer overflow, contrast, focus and hover checks from the rendered page',
-    description: `Call during a review, after the page renders, to answer audit-plan checks that only the rendered page settles. Run the probe from ${CRAFT_PROBE_URI} (or ${CRAFT_PROBE_PLAYWRIGHT_URI}; probe 3 or later) at up to ${RENDERED_LIMITS.measurements} widths, one in each band of ≤390px, 391–1439px and ≥1440px, and pass each result in measurements. no-horizontal-scroll reads how far the page scrolls sideways and which elements stick out; body-text-meets-contrast reads text colors composited over their CSS backgrounds against WCAG AA (4.5:1, 3:1 for large text), leaving text over images or gradients unknown; keyboard-focus-is-visible reads what changed when the probe gave each control focus. Pass your own screenshots in screenshots (shows "page" for each viewport, "focus" after pressing Tab): a verdict that the plan asks a screenshot for stays NOT_VERIFIED without one. interaction-hover-feedback (opt-in "interaction-states" group, add it to checks) records the controls you pointed at with the mouse at the wider widths (a phone has no hover): pass shows "hover" with the selector and whether it changed. Returns evidence and results for validate_design_audit_result, one target per measurement, and the bands still missing. Read-only and offline: the server never opens the page or the images.`,
+    title: 'Answer overflow, contrast, focus, hover and theme checks from the rendered page',
+    description: `Call during a review, after the page renders, to answer audit-plan checks that only the rendered page settles. Run the probe from ${CRAFT_PROBE_URI} (or ${CRAFT_PROBE_PLAYWRIGHT_URI}; probe 3 or later) at up to ${RENDERED_LIMITS.measurements} widths, one in each band of ≤390px, 391–1439px and ≥1440px, and pass each result in measurements. no-horizontal-scroll reads how far the page scrolls sideways and which elements stick out; body-text-meets-contrast reads text colors composited over their CSS backgrounds against WCAG AA (4.5:1, 3:1 for large text), leaving text over images or gradients unknown; keyboard-focus-is-visible reads what changed when the probe gave each control focus. Pass your own screenshots in screenshots (shows "page" for each viewport, "focus" after pressing Tab): a verdict that the plan asks a screenshot for stays NOT_VERIFIED without one. interaction-hover-feedback (opt-in "interaction-states" group, add it to checks) records the controls you pointed at with the mouse at the wider widths (a phone has no hover): pass shows "hover" with the selector and whether it changed. The theme-* checks (opt-in "themes" group, probe 4) read the same contrast and focus on a render made with prefers-color-scheme: dark or the page's own dark theme on, and with forced-colors: active (Playwright page.emulateMedia, or the Rendering panel of Chrome DevTools); each target carries the theme the probe recorded. Returns evidence and results for validate_design_audit_result, one target per measurement, and the bands still missing. Read-only and offline: the server never opens the page or the images.`,
     inputSchema: {
-      measurements: z.array(zCraftMeasurement).min(1).max(RENDERED_LIMITS.measurements).describe('what the probe returned, one per viewport; set targetId to match the audit targets, at most 64 characters to keep the result within its 20 KiB budget'),
-      checks: z.array(z.enum(RENDERED_CHECK_IDS)).min(1).max(RENDERED_CHECK_IDS.length).describe('the checks to answer; default no-horizontal-scroll, body-text-meets-contrast and keyboard-focus-is-visible').optional(),
+      measurements: z.array(zCraftMeasurement).min(1).max(RENDERED_LIMITS.measurements).describe(`what the probe returned, one per viewport; set targetId to match the audit targets, at most 64 characters to keep the result within its ${RENDERED_CHECKS_BUDGET_BYTES / 1024} KiB budget`),
+      checks: z.array(z.enum(RENDERED_CHECK_IDS)).min(1).max(RENDERED_CHECK_IDS.length).describe('the checks to answer; default no-horizontal-scroll, body-text-meets-contrast and keyboard-focus-is-visible. Add interaction-hover-feedback for the interaction-states group and the theme-* checks for the themes group').optional(),
       screenshots: z.array(z.object({
         targetId: z.string().trim().min(1).max(160).describe('a targetId of the measurements'),
         shows: z.enum(SCREENSHOT_SUBJECTS).describe('page: the viewport as rendered; focus: after pressing Tab; hover: with the pointer on a control'),
@@ -990,6 +990,7 @@ const auditResultLabels: Record<Lang, {
   surfaces: string;
   states: string;
   viewports: string;
+  themes: string;
   excluded: string;
   notVerified: string;
 }> = {
@@ -1000,7 +1001,7 @@ const auditResultLabels: Record<Lang, {
     planHash: 'Plan hash', evidenceHash: 'Evidence hash', resultHash: 'Result hash',
     reporting: 'reporting', scope: 'planned scope', scopeTitle: 'Planned scope',
     basis: { 'planned-scope': 'planned surfaces and states', 'submitted-targets-only': 'submitted targets only' },
-    surfaces: 'Planned surfaces', states: 'Required states', viewports: 'Viewport ranges',
+    surfaces: 'Planned surfaces', states: 'Required states', viewports: 'Viewport ranges', themes: 'Themes',
     excluded: 'excluded', notVerified: 'not verified',
   },
   ko: {
@@ -1010,7 +1011,7 @@ const auditResultLabels: Record<Lang, {
     planHash: '계획 해시', evidenceHash: '증거 해시', resultHash: '결과 해시',
     reporting: '보고', scope: '계획 범위', scopeTitle: '계획 범위',
     basis: { 'planned-scope': '계획한 surface·상태 기준', 'submitted-targets-only': '제출한 대상만 기준' },
-    surfaces: '계획한 surface', states: '필수 상태', viewports: 'Viewport 범위',
+    surfaces: '계획한 surface', states: '필수 상태', viewports: 'Viewport 범위', themes: '테마',
     excluded: '제외', notVerified: '미검증',
   },
   ja: {
@@ -1020,14 +1021,14 @@ const auditResultLabels: Record<Lang, {
     planHash: 'プランハッシュ', evidenceHash: '証拠ハッシュ', resultHash: '結果ハッシュ',
     reporting: '報告', scope: '計画範囲', scopeTitle: '計画範囲',
     basis: { 'planned-scope': '計画したsurface・状態が基準', 'submitted-targets-only': '提出した対象のみが基準' },
-    surfaces: '計画したsurface', states: '必須状態', viewports: 'Viewport範囲',
+    surfaces: '計画したsurface', states: '必須状態', viewports: 'Viewport範囲', themes: 'テーマ',
     excluded: '除外', notVerified: '未検証',
   },
 };
 
 function renderAuditScope(result: ValidatedDesignAuditResult, labels: (typeof auditResultLabels)[Lang]): string[] {
   const scope = result.coverage.scope;
-  if (scope.basis === 'submitted-targets-only' && !scope.viewports.length) return [];
+  if (scope.basis === 'submitted-targets-only' && !scope.viewports.length && !scope.themes?.length) return [];
   const lines = [`${labels.scopeTitle} (${labels.basis[scope.basis]}): ${scope.state}`];
   const list = (values: string[]): string => values.join(', ') || labels.none;
   if (scope.surfaces.planned.length) {
@@ -1046,6 +1047,13 @@ function renderAuditScope(result: ValidatedDesignAuditResult, labels: (typeof au
         ? ` (${labels.missing} ${missing.map((range) => `${range.id} ${viewportWidthLabel(range)}`).join(', ')})` : ''}`;
     });
     lines.push(`- ${labels.viewports}: ${entries.join('; ')}`);
+  }
+  if (scope.themes?.length) {
+    const entries = scope.themes.map((item) => {
+      const missing = item.themes.filter((entry) => !entry.targetIds.length).map((entry) => entry.theme);
+      return `${item.checkId} ${item.status}${item.status === 'partial' || item.status === 'not-verified' ? ` (${labels.missing} ${missing.join(', ')})` : ''}`;
+    });
+    lines.push(`- ${labels.themes}: ${entries.join('; ')}`);
   }
   return lines;
 }
