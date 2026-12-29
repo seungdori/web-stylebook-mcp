@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.29.0] — 2026-12-29
+
 ### Added
 
 - The opt-in `themes` audit group: `theme-dark-text-contrast`, `theme-dark-color-scheme` and
