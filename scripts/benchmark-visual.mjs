@@ -114,16 +114,19 @@ for (const locale of ['en', 'ko', 'ja']) for (const surface of [undefined, ...re
   if (bytes > uxMaximum.bytes) uxMaximum = { bytes, locale, surface: surface ?? '' };
 }
 const uxAuditMs = (performance.now() - uxBegan) / uxCalls;
-// audit_rendered_checks: the whole MCP tool result for every check, for every language, on two fixtures: the
-// interaction-states fixture (tests/fixtures/craft/states-*) at three widths, which fails every default check, and the
-// themes fixture (tests/fixtures/craft/themes-defects-1440*) in its light, dark and forced-colors renders, which fails
-// each theme check. Each target has a page and a focus screenshot, and a hover one where a pointer exists.
+// audit_rendered_checks: the whole MCP tool result for every language and both kinds of call (the theme checks take a
+// call of their own, the other checks another) on two fixtures: the interaction-states fixture
+// (tests/fixtures/craft/states-*) at three widths, which fails every default check, and the themes fixture
+// (tests/fixtures/craft/themes-defects-1440*) in its light, dark and forced-colors renders, which fails each theme
+// check. Each target has a page and a focus screenshot, and a hover one where a pointer exists.
 const { auditRenderedChecks, renderRenderedChecks, RENDERED_CHECKS_BUDGET_BYTES, RENDERED_CHECK_IDS } = await import('../dist/rendered/checks.js');
+const { isThemeCheck } = await import('../dist/rendered/themes.js');
 const renderedCases = {
   states: [390, 800, 1440].map((width) => ({ ...craftFixture(`states-${width}`), targetId: `states-${width}` })),
   themes: ['', '-dark', '-forced'].map((theme) => ({ ...craftFixture(`themes-defects-1440${theme}`), targetId: `themes-1440${theme || '-light'}` })),
 };
-let renderedMaximum = { bytes: 0, locale: '', fixture: '' };
+const renderedCallChecks = { others: RENDERED_CHECK_IDS.filter((id) => !isThemeCheck(id)), themes: RENDERED_CHECK_IDS.filter(isThemeCheck) };
+let renderedMaximum = { bytes: 0, locale: '', fixture: '', call: '' };
 let renderedCalls = 0;
 const renderedBegan = performance.now();
 for (const [fixture, renderedPages] of Object.entries(renderedCases)) {
@@ -131,11 +134,13 @@ for (const [fixture, renderedPages] of Object.entries(renderedCases)) {
     targetId: page.targetId, shows, artifactRef: `artifacts/${page.targetId}-${shows}.png`,
     ...(shows === 'page' ? {} : { selector: 'main > div.card > button.plain' }), ...(shows === 'hover' ? { changed: false } : {}),
   })));
-  for (const locale of ['en', 'ko', 'ja']) {
-    const result = auditRenderedChecks({ measurements: renderedPages, screenshots: renderedShots, checks: [...RENDERED_CHECK_IDS], locale });
-    const bytes = Buffer.byteLength(JSON.stringify(ok(result, renderRenderedChecks(result))));
-    renderedCalls++;
-    if (bytes > renderedMaximum.bytes) renderedMaximum = { bytes, locale, fixture };
+  for (const [call, checks] of Object.entries(renderedCallChecks)) {
+    for (const locale of ['en', 'ko', 'ja']) {
+      const result = auditRenderedChecks({ measurements: renderedPages, screenshots: renderedShots, checks, locale });
+      const bytes = Buffer.byteLength(JSON.stringify(ok(result, renderRenderedChecks(result))));
+      renderedCalls++;
+      if (bytes > renderedMaximum.bytes) renderedMaximum = { bytes, locale, fixture, call };
+    }
   }
 }
 const renderedChecksMs = (performance.now() - renderedBegan) / renderedCalls;

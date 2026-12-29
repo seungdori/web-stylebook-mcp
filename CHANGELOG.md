@@ -6,6 +6,19 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- `audit_rendered_checks` answers the `theme-*` checks in a call of their own and refuses a call that mixes them with
+  the other checks, so each result stays within 20 KiB again. A theme call takes up to five measurements, the light
+  renders of the other calls and a dark and a forced-colors one, so every target gets a theme result. Its evidence ids
+  start with `themes:`, so the evidence of both calls can be submitted together (#19).
+- On a dark render `body-text-meets-contrast` gives the dark-theme fix, and on a forced-colors render
+  `keyboard-focus-is-visible` gives the outline fix that forced colors keep (#19).
+
+### For maintainers
+
+- `visual:benchmark` measures `audit_rendered_checks` in both kinds of call (#19).
+
 ## [0.29.0] — 2026-12-29
 
 ### Added

@@ -11,6 +11,7 @@ import type { AuditApplicability, AuditAutomationLevel, AuditEvidenceType, Audit
  */
 export const THEME_CHECK_IDS = ['theme-dark-text-contrast', 'theme-dark-color-scheme', 'theme-forced-colors-focus'] as const;
 export type ThemeCheckId = (typeof THEME_CHECK_IDS)[number];
+export const isThemeCheck = (id: string): id is ThemeCheckId => (THEME_CHECK_IDS as readonly string[]).includes(id);
 
 /** A render is dark when at least this share of its painted area sits on a dark background (probe 4 theme.dark). */
 export const THEME_BANDS = { darkShare: 0.5 } as const;
