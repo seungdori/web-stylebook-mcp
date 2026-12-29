@@ -27,6 +27,32 @@ function localeComplete(v: unknown): v is LocalizedText {
   return LANGS.every((l) => typeof localized[l] === 'string' && localized[l].trim().length > 0);
 }
 
+const KANA = /[\p{Script=Hiragana}\p{Script=Katakana}]/u;
+const HANGUL = /\p{Script=Hangul}/u;
+const JAPANESE = /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/u;
+
+/**
+ * Text in the wrong language: kana in a Korean field or Hangul in a Japanese one, anywhere in the catalog, and a
+ * reference description with no Korean or no Japanese letters at all. 0.28.0 shipped ten Korean reference descriptions
+ * in Japanese (website f11aa87 fixed them); this names such a field instead of shipping it.
+ */
+function wrongLanguageFields(data: unknown): string[] {
+  const found: string[] = [];
+  const walk = (value: unknown, path: string, prose: boolean) => {
+    if (Array.isArray(value)) {
+      value.forEach((item, index) => walk(item, `${path}[${index}]`, prose));
+      return;
+    }
+    if (!value || typeof value !== 'object') return;
+    const entry = value as Record<string, unknown>;
+    if (typeof entry.ko === 'string' && (KANA.test(entry.ko) || (prose && !HANGUL.test(entry.ko)))) found.push(`${path}.ko`);
+    if (typeof entry.ja === 'string' && (HANGUL.test(entry.ja) || (prose && !JAPANESE.test(entry.ja)))) found.push(`${path}.ja`);
+    for (const [key, item] of Object.entries(entry)) walk(item, `${path}.${key}`, prose || (key === 'analysis' && path.includes('referenceLibrary')));
+  };
+  walk(data, 'data', false);
+  return found;
+}
+
 function validEnumArray(
   value: unknown,
   allowed: readonly string[],
@@ -114,6 +140,10 @@ export function validateLoaded(repo: CatalogRepository): ValidateReport {
     const base: Record<string, unknown> = { ...(repo.envelope as unknown as Record<string, unknown>) };
     delete base.contentHash;
     if (contentHashOf(base) !== repo.contentHash) errors.push('contentHash mismatch — catalog body does not match its hash');
+  }
+  const misplaced = wrongLanguageFields(data);
+  if (misplaced.length) {
+    errors.push(`${misplaced.length} localized field(s) are in the wrong language: ${misplaced.slice(0, 12).join(', ')}${misplaced.length > 12 ? ', …' : ''}`);
   }
 
   const ids = new Set<string>();

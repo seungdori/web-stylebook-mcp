@@ -19,11 +19,20 @@ function fixture() {
   for (const file of VISUAL_SOURCE_FILES) writeFileSync(join(source, 'src/visual', file), '// SPDX-License-Identifier: MIT\n');
   writeFileSync(join(source, 'src/visual/resolve.ts'), "// SPDX-License-Identifier: MIT\nimport { HEAVY_CJK_FALLBACKS } from './fontSources.js';\n");
   writeFileSync(join(source, 'src/visual/LICENSE'), 'MIT License\n');
-  writeFileSync(join(source, 'packages/mcp/generated/visual-contracts.v1.json'), '{}\n');
-  return { root: target, source };
+  // A stale copy in the website's git-ignored output folder: the sync must not read it.
+  writeFileSync(join(source, 'packages/mcp/generated/visual-contracts.v1.json'), '{"stale":true}\n');
+  return { root: target, source, artifact: Buffer.from('{}\n') };
 }
 
 describe('portable visual source synchronization', () => {
+  it('writes the compiled artifact it is given, never the copy left in the website output folder', () => {
+    const paths = fixture();
+    synchronizeVisualContract(paths);
+    expect(readFileSync(join(paths.root, 'generated/visual-contracts.v1.json'), 'utf8')).toBe('{}\n');
+    expect(() => synchronizeVisualContract({ ...paths, check: true, artifact: Buffer.from('{"stale":true}\n') })).toThrow(/differs from a fresh compile/);
+    expect(() => synchronizeVisualContract({ root: paths.root, source: paths.source } as never)).toThrow(/compiled visual-contracts/);
+  });
+
   it('copies the heavy font metadata dependency and hashes it in provenance', () => {
     const paths = fixture();
     expect(synchronizeVisualContract(paths)).toBe(7);

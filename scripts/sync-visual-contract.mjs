@@ -5,6 +5,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
+import { compileWebsiteArtifacts, describeRevision, websiteRevision } from './website-artifacts.mjs';
 
 export const VISUAL_SOURCE_FILES = ['types.ts', 'hash.ts', 'schema.ts', 'resolve.ts', 'contrast.ts', 'export.ts', 'fontSources.ts'];
 const sha256 = (bytes) => `sha256:${createHash('sha256').update(bytes).digest('hex')}`;
@@ -54,7 +55,12 @@ export function validateDependencies(file, bytes, { zodWrapper = false } = {}) {
   visit(source);
 }
 
-export function synchronizeVisualContract({ root, source, check = false }) {
+/**
+ * artifact: the website's visual-contracts.v1.json as its compiler produces it now (compileWebsiteArtifacts), not the
+ * copy in its git-ignored packages/mcp/generated/, which keeps whatever the last `npm run mcp:catalog` wrote.
+ */
+export function synchronizeVisualContract({ root, source, artifact, check = false }) {
+  if (!Buffer.isBuffer(artifact)) throw new Error('artifact must be the compiled visual-contracts.v1.json bytes');
   const sourceHashes = {};
   const rewrites = {};
   const outputs = [];
@@ -85,7 +91,6 @@ export function synchronizeVisualContract({ root, source, check = false }) {
   if (!license.toString('utf8').includes('MIT License')) throw new Error('Shared visual source license must be MIT');
   sourceHashes['src/visual/LICENSE'] = sha256(license);
   outputs.push([join(root, 'generated', 'visual-contract-LICENSE'), license]);
-  const artifact = readFileSync(join(source, 'packages/mcp/generated/visual-contracts.v1.json'));
   outputs.push([join(root, 'generated', 'visual-contracts.v1.json'), artifact]);
   const provenance = {
     schema: 'webstylebook.visual-source.v1',
@@ -104,7 +109,7 @@ export function synchronizeVisualContract({ root, source, check = false }) {
   outputs.push([join(root, 'generated', 'visual-contract-source.v1.json'), Buffer.from(`${JSON.stringify(provenance, null, 2)}\n`)]);
   for (const [destination, bytes] of outputs) {
     if (check) {
-      if (!readFileSync(destination).equals(bytes)) throw new Error(`${destination} differs; run npm run visual:sync -- ${source}`);
+      if (!readFileSync(destination).equals(bytes)) throw new Error(`${destination} differs from a fresh compile of ${source}; run npm run visual:sync -- ${source}`);
     } else {
       mkdirSync(dirname(destination), { recursive: true });
       writeFileSync(destination, bytes);
@@ -118,8 +123,9 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const check = process.argv.includes('--check');
   const source = resolve(process.argv.find((arg, i) => i > 1 && !arg.startsWith('--')) ?? process.env.WEB_STYLEBOOK_SOURCE_ROOT ?? join(root, '..', 'showcase'));
   try {
-    const count = synchronizeVisualContract({ root, source, check });
-    process.stderr.write(`[visual-contract] ${check ? 'verified' : 'synchronized'} ${count} portable MIT sources and pinned artifact\n`);
+    const artifact = compileWebsiteArtifacts(source).visualContracts;
+    const count = synchronizeVisualContract({ root, source, artifact, check });
+    process.stderr.write(`[visual-contract] ${check ? 'verified' : 'synchronized'} ${count} portable MIT sources and the artifact compiled from ${describeRevision(source, websiteRevision(source))}\n`);
   } catch (error) {
     process.stderr.write(`[visual-contract] ${error.message}\n`);
     process.exitCode = 1;

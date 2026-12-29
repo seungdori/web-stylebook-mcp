@@ -52,15 +52,18 @@ visual data. Ordinary MCP releases reuse the checked-in snapshot.
 1. Check out the intended website revision and run `npm ci`, `npm run mcp:catalog`, and
    `npm run mcp:catalog:validate` in that checkout. `packages/mcp/generated/` is not committed there,
    so an old copy stays in place when the build does not run: check that `git status` is clean and
-   that `manifest.v1.json` was written just now.
+   that `manifest.v1.json` was written just now. `visual:sync` and the two checks below do not read
+   that folder: they compile the website source again in memory with its own toolchain, so a copied
+   file that is out of date fails the checks.
 2. From the MCP checkout, import the catalog, manifest, visual artifact, license and portable
    resolver. Set `website` to the path of the website checkout:
    ```bash
    cp "$website/packages/mcp/generated/catalog.v1.json" "$website/packages/mcp/generated/manifest.v1.json" generated/
    npm run visual:sync -- "$website"
-   npm run catalog:check-canonical -- "$website/packages/mcp/generated"
+   npm run catalog:check-canonical -- "$website"
    npm run visual:check -- "$website"
    ```
+   `catalog:check-canonical` names the website commit it compiled and lists each value that differs.
    `visual:sync` copies the seven `src/visual/` files byte for byte, except one case: the website
    imports zod through `src/utils/zod.ts`, which only sets jitless mode for its CSP. While that
    wrapper is exactly that re-export, the copy imports `zod` directly, and
