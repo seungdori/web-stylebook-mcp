@@ -159,6 +159,9 @@ The scripts in `harness/`:
 | `tables.mjs` | Prints the tables used in `RESULTS.md`: `[--lang ko]`, `[--lang ja]`. |
 | `lib.mjs`, `session.mjs`, `shoot.mjs` | Shared settings and prompts, transcript reading and the isolation audit, and the screenshots. |
 | `assign.mjs`, `seed.mjs` | The seeded left/right draw and its seed. |
+| `benchmark.mjs` | Judges the ten committed pairs again, blind and repeatedly, and scores the answers: `node benchmark.mjs --rounds 3 [--judges claude-opus-5-5,claude-sonnet-5-5] [--out <dir>] [--dry-run]`. |
+
+`benchmark.mjs` turns the blind read of [`blind-reads/`](./blind-reads/README.md) into a repeatable score. Each trial gives one judge session one brief and its four screenshots, with the Read tool only, no MCP server and none of your settings, and asks the same three questions. Every round judges each brief twice, once as committed and once with the sides swapped. Only afterwards does the script map each answer to an arm through `key.json`. It writes `judgments.jsonl`, `scores.json` and `scores.md` to `--out` (by default `~/stylebook-showcase-runs/_benchmark`): the share of answers that prefer the MCP build, with a tie counted as half and a 95% interval from resampling the briefs; how often a judge picks the same build with the sides swapped; and the defects listed per arm. A rerun with the same `--out` skips the trials already judged. It compares the two arms of this showcase and nothing else, and it spends real usage: three rounds with two judges are 120 sessions. No score from it is published here yet.
 
 ## Limits
 
