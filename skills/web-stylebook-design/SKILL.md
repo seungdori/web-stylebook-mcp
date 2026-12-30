@@ -1,6 +1,6 @@
 ---
 name: web-stylebook-design
-description: Build any page or screen, including dashboards, docs and settings, and improve existing web UIs with researched design judgment, real source edits, verification, and an honest report. A new page starts with start_ui_design, then compose_design_tokens if needed, the build, audit_page_structure and audit_copy, and validate_design_audit_result. Use before writing HTML, CSS or JSX for a page, screen, or component; when asked to improve, fix, polish, or redesign one; or when a UI looks generic or AI-made. Also covers explicitly requested design reviews. Works with the Web Stylebook MCP server or, without it, its offline CLI.
+description: Build any page or screen, including dashboards, docs and settings, and improve existing web UIs with researched design judgment, real source edits, verification, and an honest report. A new page starts with start_ui_design, then compose_design_tokens if needed, the build, audit_page_structure, audit_copy and audit_rendered_craft, and validate_design_audit_result. Use before writing HTML, CSS or JSX for a page, screen, or component; when asked to improve, fix, polish, or redesign one; or when a UI looks generic or AI-made. Also covers explicitly requested design reviews. Works with the Web Stylebook MCP server or, without it, its offline CLI.
 ---
 
 # Build or improve the UI, verify it, then report
@@ -172,8 +172,10 @@ skill.
 2. `compose_design_tokens` when you write CSS or a theme.
 3. Build, covering the `get_ui_state_plan` states of each surface that loads data or takes input.
 4. `audit_page_structure` on the rendered HTML and CSS and `audit_copy` on the rendered HTML; fix
-   every finding and run both again.
-5. `get_design_audit_plan` with the `structure`, `copy` and `assets` groups added, then
+   every finding and run both again. Run the craft probe (`webstylebook://craft/probe.js`) in the
+   rendered page at a phone width and a wide one, pass the results to `audit_rendered_craft`, fix what
+   it lists and measure again.
+5. `get_design_audit_plan` with the `structure`, `copy`, `assets` and `craft` groups added, then
    `validate_design_audit_result` with the real evidence.
 
 Read [the new-direction workflow](references/new-direction.md) for the full steps, the composition

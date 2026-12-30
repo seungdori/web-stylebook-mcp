@@ -32,7 +32,7 @@ the favicon made before submitting.
 
 Longer description, taken from the README:
 
-> It bundles 24 researched foundations with 30 attributed sources, 25 interface principles, 23 UX
+> It bundles 31 researched foundations with 45 attributed sources, 25 interface principles, 23 UX
 > principles, 48 visual directions and 520 real-world references. The agent captures the page,
 > plans, edits the real source, captures again and compares. The run counts as `complete` only with
 > matched before/after captures, kept links and test hooks, and behavior and accessibility checks.

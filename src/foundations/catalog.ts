@@ -9,10 +9,12 @@ import { TYPOGRAPHY_FOUNDATIONS } from './typography.js';
 import { COLOR_FOUNDATIONS } from './color.js';
 import { INFORMATION_FOUNDATIONS } from './information.js';
 import { INTERACTION_FOUNDATIONS } from './interaction.js';
+import { CRAFT_FOUNDATIONS } from './craft.js';
+import { CRAFT_CHECK_IDS } from '../craft/checks.js';
 
 export const FOUNDATIONS: DesignFoundation[] = [
   ...PERCEPTION_FOUNDATIONS, ...COMPOSITION_FOUNDATIONS, ...TYPOGRAPHY_FOUNDATIONS,
-  ...COLOR_FOUNDATIONS, ...INFORMATION_FOUNDATIONS, ...INTERACTION_FOUNDATIONS,
+  ...COLOR_FOUNDATIONS, ...INFORMATION_FOUNDATIONS, ...INTERACTION_FOUNDATIONS, ...CRAFT_FOUNDATIONS,
 ];
 
 export const IMPROVEMENT_PROTOCOL = {
@@ -112,6 +114,22 @@ export function validateFoundations(
       requireLocalized(example.after, `${foundation.id}.example.after`);
     }
     checkLocalized(foundation, `foundation.${foundation.id}`);
+  }
+  const measured = new Map<string, string>();
+  for (const foundation of foundations) {
+    if (foundation.category !== 'craft') {
+      if (foundation.checks?.length) errors.push(`${foundation.id} lists checks but is not a craft entry`);
+      continue;
+    }
+    if (!foundation.checks?.length) errors.push(`${foundation.id} needs the craft checks that measure it`);
+    for (const id of foundation.checks ?? []) {
+      if (!(CRAFT_CHECK_IDS as readonly string[]).includes(id)) errors.push(`${foundation.id} unknown craft check ${id}`);
+      else if (measured.has(id)) errors.push(`craft check ${id} belongs to both ${measured.get(id)} and ${foundation.id}`);
+      else measured.set(id, foundation.id);
+    }
+  }
+  if (foundations.some((foundation) => foundation.category === 'craft')) {
+    for (const id of CRAFT_CHECK_IDS) if (!measured.has(id)) errors.push(`craft check ${id} belongs to no craft entry`);
   }
   for (const id of sourceIds) if (!usedSources.has(id)) errors.push(`unused research source ${id}`);
   checkLocalized(IMPROVEMENT_PROTOCOL, 'protocol');

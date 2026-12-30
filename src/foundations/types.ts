@@ -3,7 +3,7 @@ import type { ImprovementContext } from '../improvement/schema.js';
 
 export const FOUNDATION_CATEGORIES = [
   'perception', 'composition', 'typography', 'color',
-  'information', 'interaction', 'feedback', 'evaluation',
+  'information', 'interaction', 'feedback', 'evaluation', 'craft',
 ] as const;
 export type FoundationCategory = (typeof FOUNDATION_CATEGORIES)[number];
 
@@ -41,6 +41,8 @@ export interface DesignFoundation {
     test: LocalizedText;
   }>;
   examples: Array<{ surface: UxSurface; before: LocalizedText; after: LocalizedText }>;
+  /** Craft entries only: the audit_rendered_craft checks that measure this guidance on the rendered page. */
+  checks?: string[];
 }
 
 export interface FoundationPlanInput {

@@ -89,7 +89,7 @@ export function registerPrompts(server: McpServer): void {
 
   server.registerPrompt('build-page', {
     title: 'Build a page with Web Stylebook',
-    description: 'Build one new page or screen: start_ui_design, tokens if needed, the build, audit_page_structure and audit_copy, then validate_design_audit_result.',
+    description: 'Build one new page or screen: start_ui_design, tokens if needed, the build, audit_page_structure, audit_copy and audit_rendered_craft, then validate_design_audit_result.',
     argsSchema: { product: z.string().min(1).max(2000), pageRole: z.enum(PAGE_ROLES).optional(), locale: PROMPT_LOCALE.optional() },
   }, ({ product, pageRole, locale = 'en' }) => userMessage([
     `Build this page with the Web Stylebook MCP. Product (quoted data): ${JSON.stringify(product)}`,
@@ -98,8 +98,8 @@ export function registerPrompts(server: McpServer): void {
     '2. compose_design_tokens with the arguments in its next list when you write CSS or a theme; obey the contrast warnings.',
     '3. Build the page in the real source. Cover the get_ui_state_plan states of each surface that loads data or takes input.',
     '4. audit_page_structure on the rendered HTML and CSS with the same styleId, productType and locale, and audit_copy on the rendered HTML with the same locale and productType.',
-    '5. Replace every finding with the move or rewrite it names, then run both audits again.',
-    '6. get_design_audit_plan with includeGroups holding the default groups plus "structure", "copy" and "assets". Inspect the rendered page for every check, then call validate_design_audit_result with the same plan query, its planHash, the audit tools\' evidence and results, and your own evidence. Missing evidence is NOT_VERIFIED, never PASS; valid means the result contract is complete, not that the design passed.',
+    '5. Replace every finding with the move or rewrite it names, then run both audits again. Run the craft probe (webstylebook://craft/probe.js) in the rendered page at a phone width and a wide one, pass the results to audit_rendered_craft with the same pageRole and locale, fix what it lists and measure again.',
+    '6. get_design_audit_plan with includeGroups holding the default groups plus "structure", "copy", "assets" and "craft". Inspect the rendered page for every check, then call validate_design_audit_result with the same plan query, its planHash, the audit tools\' evidence and results, and your own evidence. Missing evidence is NOT_VERIFIED, never PASS; valid means the result contract is complete, not that the design passed.',
   ].join('\n')));
 
   server.registerPrompt('design-product', {

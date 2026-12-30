@@ -20,7 +20,7 @@
 `web-stylebook-design` スキルを1回実行し、人の手を加えずに改善した同じページです。データは架空のものです。
 [作り方、計測した値、示していない内容 →](./docs/demo/README.ja.md)</sub>
 
-- **デザインの知識を持っています。** 調査済みのデザイン原論 24 件（出典 30 件）、インターフェース原則 25 件、
+- **デザインの知識を持っています。** 調査済みのデザイン原論 31 件（出典 45 件）、インターフェース原則 25 件、
   UX 原則 23 件、ビジュアルの方向性 48 件、実在サイトの参考例 520 件を収録しています。各ルールには、いつ適用し、
   いつ適用しないか、結果をどう確認するかが書かれています。
 - **エージェントに最後までやり切らせます。** エージェントはページをキャプチャし、計画を立て、実際のソースを編集し、
@@ -149,7 +149,8 @@ Windsurf と Claude Desktop の設定は[リファレンス](./docs/reference.ja
 新しいページの場合は、代わりに製品を説明してください。例えば *「決済 API のランディングページ」* のように書きます。
 エージェントは `start_ui_design` で方向性、ページの構成、フォント、写真の計画、文言の指針を受け取り、
 テーマが必要なら `compose_design_tokens` を呼び出します。ページを作ったあとは `audit_page_structure` と
-`audit_copy` でページを点検し、`validate_design_audit_result` で確認結果を記録します。
+`audit_copy` でページを点検し、`audit_rendered_craft` でブラウザ上の仕上がりを測ります。書体の組み合わせ、
+サイズ別の字間と行送り、サイズ段階、改行、色、余白、アセットを見ます。`validate_design_audit_result` で確認結果を記録します。
 
 レビューだけを依頼した場合、エージェントは点検して報告するだけで、何も編集しません。
 
@@ -170,7 +171,7 @@ npx -y web-stylebook-mcp call get_design_improvement_plan --input plan-args.json
 | 用途 | ツール |
 |---|---|
 | 既存 UI の改善 | `get_design_improvement_plan`, `compare_page_revisions`, `validate_design_improvement_result` |
-| レビュー | `get_design_audit_plan`, `audit_page_structure`, `audit_copy`, `validate_design_audit_result` |
+| レビュー | `get_design_audit_plan`, `audit_page_structure`, `audit_copy`, `audit_rendered_craft`, `validate_design_audit_result` |
 | 方向性の選択 | `start_ui_design`, `recommend_design_direction`, `compare_design_directions`, `search_design_references`, `get_design_reference` |
 | 原則と状態 | `get_design_principle_plan`, `get_ux_principle_plan`, `get_ui_state_plan` |
 | 実装 | `compose_design_tokens`（JSON、CSS 変数、Tailwind、TypeScript、DESIGN.md） |

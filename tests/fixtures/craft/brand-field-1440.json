@@ -1,0 +1,132 @@
+{
+ "schema": "webstylebook.craft-measure.v1",
+ "probeVersion": "1",
+ "viewport": {
+  "width": 1440,
+  "height": 900
+ },
+ "lang": "en",
+ "fontsReady": true,
+ "page": {
+  "width": 1440,
+  "height": 900,
+  "overflowX": 0,
+  "inset": 24,
+  "hiddenChars": 0
+ },
+ "styles": [
+  {
+   "size": 17,
+   "weight": 400,
+   "family": "Georgia",
+   "ls": 0,
+   "lh": 1.6,
+   "caps": false,
+   "mono": false,
+   "script": "latin",
+   "role": "body",
+   "count": 2,
+   "chars": 385,
+   "multiLine": 2,
+   "sample": "body > main > p"
+  },
+  {
+   "size": 56,
+   "weight": 700,
+   "family": "Georgia",
+   "ls": -0.02,
+   "lh": 1.05,
+   "caps": false,
+   "mono": false,
+   "script": "latin",
+   "role": "heading",
+   "count": 1,
+   "chars": 39,
+   "multiLine": 1,
+   "sample": "body > main > h1"
+  },
+  {
+   "size": 16,
+   "weight": 400,
+   "family": "Georgia",
+   "ls": 0,
+   "lh": null,
+   "caps": false,
+   "mono": false,
+   "script": "latin",
+   "role": "label",
+   "count": 1,
+   "chars": 9,
+   "multiLine": 0,
+   "sample": "body > main > a.btn"
+  }
+ ],
+ "faces": [
+  {
+   "script": "latin",
+   "face": "Georgia",
+   "system": true,
+   "defaultFace": true,
+   "weights": [
+    400,
+    700
+   ],
+   "synthesized": [],
+   "roles": [
+    "heading",
+    "body",
+    "label"
+   ],
+   "chars": 353
+  }
+ ],
+ "scriptPairs": [],
+ "lines": [],
+ "collisions": [],
+ "color": {
+  "neutral": 0.004,
+  "image": 0,
+  "hues": [
+   {
+    "hue": 264,
+    "area": 0.996,
+    "text": 0,
+    "status": false,
+    "where": [
+     "html"
+    ]
+   }
+  ]
+ },
+ "spacing": [
+  [
+   24,
+   3
+  ],
+  [
+   32,
+   2
+  ],
+  [
+   16,
+   2
+  ],
+  [
+   12,
+   2
+  ],
+  [
+   20,
+   2
+  ],
+  [
+   8,
+   1
+  ]
+ ],
+ "icons": [],
+ "images": [],
+ "figures": [],
+ "decorations": [],
+ "limits": []
+}

@@ -25,6 +25,7 @@ export function localizeFoundation(foundation: DesignFoundation, locale: Lang) {
     compare: foundation.compare.map((check) => ({ evidence: check.evidence, test: t(check.test) })),
     examples: foundation.examples.map((example) => ({ surface: example.surface, before: t(example.before), after: t(example.after) })),
     examplesAre: 'illustrative-not-observed-results' as const,
+    ...(foundation.checks?.length ? { checks: [...foundation.checks], checksTool: 'audit_rendered_craft' as const } : {}),
     resourceUri: `webstylebook://foundations/${foundation.id}?locale=${locale}`,
   };
 }

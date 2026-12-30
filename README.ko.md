@@ -20,7 +20,7 @@
 `web-stylebook-design` 스킬을 한 번 따라 고친 같은 페이지이며, 사람이 손대지 않았습니다. 데이터는
 가상입니다. [만든 방법, 측정한 값, 보여 주지 않는 것 →](./docs/demo/README.ko.md)</sub>
 
-- **디자인 지식이 들어 있습니다.** 조사된 디자인 원론 24개(출처 30개), 인터페이스 원칙 25개, UX
+- **디자인 지식이 들어 있습니다.** 조사된 디자인 원론 31개(출처 45개), 인터페이스 원칙 25개, UX
   원칙 23개, 시각 방향 48개, 실제 사이트 레퍼런스 520개를 담고 있습니다. 규칙마다 언제 적용하고
   언제 적용하지 않는지, 결과를 어떻게 확인하는지가 적혀 있습니다.
 - **에이전트가 끝까지 하게 만듭니다.** 에이전트는 화면을 캡처하고, 계획하고, 실제 소스를 고치고,
@@ -158,7 +158,8 @@ Windsurf, Claude Desktop 설정은 [레퍼런스](./docs/reference.ko.md#설치)
 새 페이지라면 제품을 설명하세요. 예를 들어 *"결제 API의 랜딩 페이지"*처럼요. 에이전트는
 `start_ui_design`으로 방향, 페이지 구조, 글꼴, 사진 계획, 문구 지침을 받고, 테마가 필요하면
 `compose_design_tokens`를 호출합니다. 페이지를 만든 뒤에는 `audit_page_structure`와 `audit_copy`로
-페이지를 점검하고, `validate_design_audit_result`로 확인 결과를 기록합니다.
+페이지를 점검하고, `audit_rendered_craft`로 브라우저에서 완성도를 잽니다. 글꼴 짝, 크기별 자간과 행간,
+크기 단계, 줄바꿈, 색, 간격, 에셋을 봅니다. `validate_design_audit_result`로 확인 결과를 기록합니다.
 
 리뷰만 요청하면 에이전트는 아무것도 고치지 않고 점검 결과만 보고합니다.
 
@@ -179,7 +180,7 @@ npx -y web-stylebook-mcp call get_design_improvement_plan --input plan-args.json
 | 용도 | 툴 |
 |---|---|
 | 기존 UI 개선 | `get_design_improvement_plan`, `compare_page_revisions`, `validate_design_improvement_result` |
-| 리뷰 | `get_design_audit_plan`, `audit_page_structure`, `audit_copy`, `validate_design_audit_result` |
+| 리뷰 | `get_design_audit_plan`, `audit_page_structure`, `audit_copy`, `audit_rendered_craft`, `validate_design_audit_result` |
 | 방향 고르기 | `start_ui_design`, `recommend_design_direction`, `compare_design_directions`, `search_design_references`, `get_design_reference` |
 | 원칙과 상태 | `get_design_principle_plan`, `get_ux_principle_plan`, `get_ui_state_plan` |
 | 구현 | `compose_design_tokens` (JSON, CSS 변수, Tailwind, TypeScript, DESIGN.md) |

@@ -31,10 +31,10 @@ describe('MCP contract', () => {
     expect(instructions).toContain('read-only');
   });
 
-  it('exposes exactly the 16 compute tools, all read-only and without an outputSchema', async () => {
+  it('exposes exactly the 17 compute tools, all read-only and without an outputSchema', async () => {
     const { tools } = await client.listTools();
     expect(tools.map((t) => t.name).sort()).toEqual([
-      'audit_copy', 'audit_page_structure',
+      'audit_copy', 'audit_page_structure', 'audit_rendered_craft',
       'compare_design_directions', 'compare_page_revisions', 'compose_design_tokens', 'get_design_audit_plan',
       'get_design_improvement_plan', 'get_design_principle_plan', 'get_design_reference', 'get_ui_state_plan',
       'get_ux_principle_plan',
@@ -79,7 +79,7 @@ describe('MCP contract', () => {
     expect(body.domains).toContain('design-principles');
     expect(body.domains).toContain('principles');
     expect(body.domains).toContain('references');
-    expect(body.tools).toHaveLength(16);
+    expect(body.tools).toHaveLength(17);
     expect(body.structure).toMatchObject({ schema: 'webstylebook.structure.v1', styles: 48, catalogStyles: 48, globalBannedPatterns: 9 });
     expect(body.structure.rulesetHash).toMatch(/^sha256:[0-9a-f]{64}$/);
     expect(body.resourceUriTemplates).toContain('webstylebook://design-principles/{id}');
@@ -612,7 +612,7 @@ describe('MCP contract', () => {
   it('build-page walks one page from start_ui_design to validate_design_audit_result', async () => {
     const got = await client.getPrompt({ name: 'build-page', arguments: { product: 'a payments API', pageRole: 'marketing-landing', locale: 'ko' } });
     const text = (got.messages[0]!.content as any).text as string;
-    const order = ['start_ui_design', 'compose_design_tokens', 'audit_page_structure', 'audit_copy', 'get_design_audit_plan', 'validate_design_audit_result'];
+    const order = ['start_ui_design', 'compose_design_tokens', 'audit_page_structure', 'audit_copy', 'audit_rendered_craft', 'get_design_audit_plan', 'validate_design_audit_result'];
     const at = order.map((tool) => text.indexOf(tool));
     expect(at.every((index) => index >= 0), text).toBe(true);
     expect([...at].sort((a, b) => a - b)).toEqual(at);

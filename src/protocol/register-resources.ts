@@ -16,6 +16,8 @@ import { IMPROVEMENT_WORKFLOW_SCHEMA, IMPROVEMENT_WORKFLOW_URI, improvementWorkf
 import { TYPE_PAIRINGS_URI, styleTypePairings, typePairingsResource } from '../typography/loading.js';
 import { COPY_GUIDE_URI, COPY_PATTERNS_URI, copyGuide, copyPatterns } from '../copy/guide.js';
 import { PHOTO_RULES_URI, photoRules } from '../start/photos.js';
+import { CRAFT_GUIDE_URI, craftGuide } from '../craft/guide.js';
+import { CRAFT_PROBE_PLAYWRIGHT_URI, CRAFT_PROBE_URI, CRAFT_PROBE_VERSION, craftProbePlaywrightSource, craftProbeSource } from '../craft/probe.js';
 
 const JSON_MIME = 'application/json';
 function json(uri: string, value: unknown) {
@@ -58,6 +60,10 @@ export function registerResources(server: McpServer, repo: CatalogRepository): v
     newUiWorkflow: {
       resourceUri: NEW_UI_WORKFLOW_URI, entryTool: ENTRY_TOOL, completionTool: 'validate_design_audit_result',
     },
+    craft: {
+      guideUriTemplate: `${CRAFT_GUIDE_URI}/{locale}`, probeUri: CRAFT_PROBE_URI, probePlaywrightUri: CRAFT_PROBE_PLAYWRIGHT_URI,
+      probeVersion: CRAFT_PROBE_VERSION, tool: 'audit_rendered_craft', auditGroup: 'craft',
+    },
     languages: repo.envelope.languages,
     counts: {
       styles: repo.allStyles().length,
@@ -94,6 +100,7 @@ export function registerResources(server: McpServer, repo: CatalogRepository): v
       'webstylebook://copy/guide/{locale}',
       'webstylebook://copy/patterns/{locale}',
       'webstylebook://photos/rules/{locale}',
+      'webstylebook://craft/guide/{locale}',
     ],
   }));
 
@@ -117,7 +124,8 @@ export function registerResources(server: McpServer, repo: CatalogRepository): v
       'search_design_references and get_design_reference for a few attributed examples',
       'build, then audit_page_structure on the rendered HTML and CSS',
       'audit_copy on the rendered HTML for template lines and unsourced claims (webstylebook://copy/patterns/{locale})',
-      'get_design_audit_plan (add the "structure", "copy" and "assets" groups for the tool results), collect evidence, validate_design_audit_result',
+      'audit_rendered_craft with the craft probe (webstylebook://craft/probe.js) run in the rendered page at a phone width and a wide one: type pairing, tracking and leading, size steps, line breaks, color, spacing and assets (webstylebook://craft/guide/{locale})',
+      'get_design_audit_plan (add the "structure", "copy", "assets" and "craft" groups for the tool results), collect evidence, validate_design_audit_result',
     ],
     completionTool: 'validate_design_audit_result',
     guidance: NEW_UI_GUIDANCE.join(' '),
@@ -283,6 +291,18 @@ export function registerResources(server: McpServer, repo: CatalogRepository): v
   byLocale('photo-rules', PHOTO_RULES_URI, 'Stock photo rules',
     'The stock photo rules start_ui_design photo plans refer to, in one language (en, ko or ja): the licence pages and the date they were read, where to pick photos, how to credit them, what a photo must not imply, the image markup, and what to do without a fitting photo.',
     photoRules);
+
+  byLocale('craft-guide', CRAFT_GUIDE_URI, 'Craft techniques and their checks',
+    'The craft techniques (type pairing, tracking and leading by size, size steps, line breaks, color restraint and spacing rhythm, asset consistency, reference calibration) with the rendered-page checks of audit_rendered_craft, their bands and how to run the probe, in one language (en, ko or ja).',
+    craftGuide);
+  const javascript = (name: string, uri: string, description: string, build: () => string) =>
+    server.registerResource(name, uri, { title: name, description, mimeType: 'text/javascript' }, async (u) => ({ contents: [{ uri: u.href, mimeType: 'text/javascript', text: build() }] }));
+  javascript('craft-probe', CRAFT_PROBE_URI,
+    'The craft probe: one JavaScript expression that measures the rendered page in a browser and evaluates to the JSON audit_rendered_craft takes. Run it with page.evaluate, a DevTools console or a browser JavaScript tool after fonts load.',
+    craftProbeSource);
+  javascript('craft-probe-playwright', CRAFT_PROBE_PLAYWRIGHT_URI,
+    'The craft probe wrapped as a Playwright function `async (page) => ...`, for tools that run Playwright code from a file.',
+    craftProbePlaywrightSource);
 
   server.registerResource('design-md', new ResourceTemplate('webstylebook://design-md/{styleId}', {
     list: async () => ({ resources: repo.allStyles().map((s) => ({ uri: `webstylebook://design-md/${s.id}`, name: `${s.id} DESIGN.md`, mimeType: 'text/markdown' })) }),

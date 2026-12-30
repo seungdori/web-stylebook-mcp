@@ -15,8 +15,8 @@ const repo = CatalogRepository.load();
 describe('researched design foundations', () => {
   it('keeps source, translation, cross-reference and cross-surface content intact', () => {
     expect(validateFoundations(repo)).toEqual([]);
-    expect(FOUNDATIONS).toHaveLength(24);
-    expect(FOUNDATION_SOURCES).toHaveLength(30);
+    expect(FOUNDATIONS).toHaveLength(31);
+    expect(FOUNDATION_SOURCES).toHaveLength(45);
     expect(new Set(FOUNDATIONS.map((entry) => entry.category))).toEqual(new Set(FOUNDATION_CATEGORIES));
     expect(new Set(FOUNDATIONS.flatMap((entry) => entry.examples.map((example) => example.surface))))
       .toEqual(new Set(UX_SURFACES.filter((surface) => surface !== 'global')));
@@ -139,9 +139,9 @@ describe('design knowledge over MCP', () => {
     expect(manifest.designFoundations.contentHash).toBe(FOUNDATION_IDENTITY.contentHash);
     expect(manifest.contentHash).toBe(repo.contentHash);
     const index = parse(indexResource);
-    expect(index.entries).toHaveLength(24);
+    expect(index.entries).toHaveLength(31);
     expect(index.entries[0].decisions).toBeUndefined();
-    expect(parse(sourcesResource).sources).toHaveLength(30);
+    expect(parse(sourcesResource).sources).toHaveLength(45);
     expect(tools.tools.find((tool) => tool.name === 'get_design_improvement_plan')!.annotations?.readOnlyHint).toBe(true);
     expect(client.getInstructions()).toContain('validate_design_improvement_result');
     expect(client.getInstructions()).not.toContain('first ask two short questions');

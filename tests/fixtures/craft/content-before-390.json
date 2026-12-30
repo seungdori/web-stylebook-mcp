@@ -1,0 +1,609 @@
+{
+ "schema": "webstylebook.craft-measure.v1",
+ "probeVersion": "1",
+ "viewport": {
+  "width": 390,
+  "height": 900
+ },
+ "lang": "ko",
+ "fontsReady": true,
+ "page": {
+  "width": 444,
+  "height": 2973,
+  "overflowX": 54,
+  "inset": 17,
+  "hiddenChars": 0
+ },
+ "styles": [
+  {
+   "size": 15,
+   "weight": 400,
+   "family": "Inter",
+   "ls": -0.04,
+   "lh": 1.2,
+   "caps": false,
+   "mono": false,
+   "script": "hangul",
+   "role": "body",
+   "count": 1,
+   "chars": 93,
+   "multiLine": 1,
+   "sample": "body > p"
+  },
+  {
+   "size": 16,
+   "weight": 400,
+   "family": "Inter",
+   "ls": -0.04,
+   "lh": 1.2,
+   "caps": false,
+   "mono": false,
+   "script": "latin",
+   "role": "body",
+   "count": 1,
+   "chars": 88,
+   "multiLine": 1,
+   "sample": "body > p.lead"
+  },
+  {
+   "size": 20,
+   "weight": 400,
+   "family": "Cormorant Garamond",
+   "ls": -0.04,
+   "lh": 1.2,
+   "caps": false,
+   "mono": false,
+   "script": "hangul",
+   "role": "body",
+   "count": 1,
+   "chars": 70,
+   "multiLine": 1,
+   "sample": "body > p"
+  },
+  {
+   "size": 72,
+   "weight": 700,
+   "family": "Manrope",
+   "ls": 0.02,
+   "lh": 0.82,
+   "caps": false,
+   "mono": false,
+   "script": "latin",
+   "role": "heading",
+   "count": 1,
+   "chars": 35,
+   "multiLine": 1,
+   "sample": "body > h1"
+  },
+  {
+   "size": 40,
+   "weight": 700,
+   "family": "Inter",
+   "ls": 0,
+   "lh": 1.6,
+   "caps": false,
+   "mono": false,
+   "script": "hangul",
+   "role": "heading",
+   "count": 1,
+   "chars": 20,
+   "multiLine": 1,
+   "sample": "body > h2"
+  },
+  {
+   "size": 24,
+   "weight": 700,
+   "family": "Inter",
+   "ls": -0.04,
+   "lh": 1.2,
+   "caps": false,
+   "mono": false,
+   "script": "mixed",
+   "role": "heading",
+   "count": 1,
+   "chars": 19,
+   "multiLine": 0,
+   "sample": "body > p"
+  },
+  {
+   "size": 28,
+   "weight": 400,
+   "family": "Inter",
+   "ls": 0,
+   "lh": 1.3,
+   "caps": false,
+   "mono": false,
+   "script": "hangul",
+   "role": "heading",
+   "count": 1,
+   "chars": 18,
+   "multiLine": 1,
+   "sample": "body > h3"
+  },
+  {
+   "size": 12,
+   "weight": 400,
+   "family": "Inter",
+   "ls": 0,
+   "lh": null,
+   "caps": true,
+   "mono": false,
+   "script": "latin",
+   "role": "label",
+   "count": 1,
+   "chars": 16,
+   "multiLine": 0,
+   "sample": "body > div.caps"
+  },
+  {
+   "size": 13,
+   "weight": 400,
+   "family": "Inter",
+   "ls": -0.04,
+   "lh": 1.2,
+   "caps": false,
+   "mono": false,
+   "script": "latin",
+   "role": "label",
+   "count": 1,
+   "chars": 7,
+   "multiLine": 0,
+   "sample": "body > p.s13"
+  },
+  {
+   "size": 32,
+   "weight": 400,
+   "family": "Inter",
+   "ls": -0.04,
+   "lh": 1.2,
+   "caps": false,
+   "mono": false,
+   "script": "latin",
+   "role": "heading",
+   "count": 1,
+   "chars": 7,
+   "multiLine": 0,
+   "sample": "body > p.s32"
+  },
+  {
+   "size": 56,
+   "weight": 400,
+   "family": "Inter",
+   "ls": -0.04,
+   "lh": 1.2,
+   "caps": false,
+   "mono": false,
+   "script": "latin",
+   "role": "heading",
+   "count": 1,
+   "chars": 7,
+   "multiLine": 0,
+   "sample": "body > p.s56"
+  },
+  {
+   "size": 14,
+   "weight": 400,
+   "family": "Inter",
+   "ls": -0.04,
+   "lh": 1.2,
+   "caps": false,
+   "mono": false,
+   "script": "latin",
+   "role": "label",
+   "count": 1,
+   "chars": 7,
+   "multiLine": 0,
+   "sample": "body > p.s14"
+  },
+  {
+   "size": 17,
+   "weight": 400,
+   "family": "Inter",
+   "ls": -0.04,
+   "lh": 1.2,
+   "caps": false,
+   "mono": false,
+   "script": "latin",
+   "role": "label",
+   "count": 1,
+   "chars": 7,
+   "multiLine": 0,
+   "sample": "body > p.s17"
+  },
+  {
+   "size": 18,
+   "weight": 400,
+   "family": "Inter",
+   "ls": -0.04,
+   "lh": 1.2,
+   "caps": false,
+   "mono": false,
+   "script": "latin",
+   "role": "label",
+   "count": 1,
+   "chars": 7,
+   "multiLine": 0,
+   "sample": "body > p.s18"
+  },
+  {
+   "size": 20,
+   "weight": 400,
+   "family": "Inter",
+   "ls": -0.04,
+   "lh": 1.2,
+   "caps": false,
+   "mono": false,
+   "script": "latin",
+   "role": "label",
+   "count": 1,
+   "chars": 7,
+   "multiLine": 0,
+   "sample": "body > p.s20"
+  },
+  {
+   "size": 22,
+   "weight": 400,
+   "family": "Inter",
+   "ls": -0.04,
+   "lh": 1.2,
+   "caps": false,
+   "mono": false,
+   "script": "latin",
+   "role": "label",
+   "count": 1,
+   "chars": 7,
+   "multiLine": 0,
+   "sample": "body > p.s22"
+  },
+  {
+   "size": 26,
+   "weight": 400,
+   "family": "Inter",
+   "ls": -0.04,
+   "lh": 1.2,
+   "caps": false,
+   "mono": false,
+   "script": "latin",
+   "role": "heading",
+   "count": 1,
+   "chars": 7,
+   "multiLine": 0,
+   "sample": "body > p.s26"
+  },
+  {
+   "size": 16,
+   "weight": 400,
+   "family": "Inter",
+   "ls": 0,
+   "lh": null,
+   "caps": false,
+   "mono": false,
+   "script": "hangul",
+   "role": "label",
+   "count": 1,
+   "chars": 4,
+   "multiLine": 0,
+   "sample": "body > a.btn"
+  },
+  {
+   "size": 16,
+   "weight": 400,
+   "family": "Inter",
+   "ls": 0,
+   "lh": null,
+   "caps": false,
+   "mono": false,
+   "script": "latin",
+   "role": "label",
+   "count": 1,
+   "chars": 3,
+   "multiLine": 0,
+   "sample": "body > span.badge"
+  }
+ ],
+ "faces": [
+  {
+   "script": "hangul",
+   "face": "Noto Sans KR",
+   "system": false,
+   "defaultFace": false,
+   "weights": [
+    400,
+    700
+   ],
+   "available": [
+    400
+   ],
+   "synthesized": [
+    "700"
+   ],
+   "roles": [
+    "heading",
+    "body",
+    "label"
+   ],
+   "chars": 151
+  },
+  {
+   "script": "latin",
+   "face": "Inter",
+   "system": false,
+   "defaultFace": false,
+   "weights": [
+    400,
+    700
+   ],
+   "available": [
+    400,
+    700
+   ],
+   "synthesized": [],
+   "roles": [
+    "body",
+    "label",
+    "heading"
+   ],
+   "chars": 130
+  },
+  {
+   "script": "latin",
+   "face": "Manrope",
+   "system": false,
+   "defaultFace": false,
+   "weights": [
+    700
+   ],
+   "available": [
+    400,
+    700
+   ],
+   "synthesized": [],
+   "roles": [
+    "heading"
+   ],
+   "chars": 29
+  },
+  {
+   "script": "latin",
+   "face": "Cormorant Garamond",
+   "system": false,
+   "defaultFace": false,
+   "weights": [
+    400
+   ],
+   "available": [
+    400
+   ],
+   "synthesized": [],
+   "roles": [
+    "body"
+   ],
+   "chars": 9
+  }
+ ],
+ "scriptPairs": [
+  {
+   "latin": "Inter",
+   "cjk": "Noto Sans KR",
+   "script": "hangul",
+   "weight": 700,
+   "heightRatio": 1.29,
+   "stemRatio": null,
+   "sample": "Inter, \"Noto Sans KR\", sans-serif"
+  },
+  {
+   "latin": "Cormorant Garamond",
+   "cjk": "Noto Sans KR",
+   "script": "hangul",
+   "weight": 400,
+   "heightRatio": 1.41,
+   "stemRatio": 1.5,
+   "sample": "\"Cormorant Garamond\", \"Noto Sans KR\""
+  }
+ ],
+ "lines": [
+  {
+   "kind": "mid-word",
+   "sel": "body > h2",
+   "text": "지금 바로 무료로 시 / 작하세요 오늘부터",
+   "lines": 2,
+   "heading": true
+  },
+  {
+   "kind": "mid-word",
+   "sel": "body > p",
+   "text": "줄바꿈이 어절 가운데에 / 서 일어날 수 있는지 ",
+   "lines": 3,
+   "heading": false
+  },
+  {
+   "kind": "mid-word",
+   "sel": "body > p",
+   "text": "문이 한 줄에 섞인 문 / 장입니다. 라틴 글꼴은",
+   "lines": 3,
+   "heading": false
+  },
+  {
+   "kind": "mid-word",
+   "sel": "body > p",
+   "text": "가늘고 작아 보이고 한 / 글은 굵게 보입니다 이",
+   "lines": 3,
+   "heading": false
+  },
+  {
+   "kind": "heading-last",
+   "sel": "body > h3",
+   "text": "고르세요",
+   "lines": 2,
+   "heading": true,
+   "share": 0.36,
+   "words": 1,
+   "missing": [
+    "text-wrap: balance"
+   ]
+  }
+ ],
+ "collisions": [
+  {
+   "sel": "body > h1",
+   "overlap": 12.2,
+   "size": 72
+  }
+ ],
+ "color": {
+  "neutral": 0.658,
+  "image": 0.183,
+  "hues": [
+   {
+    "hue": 195,
+    "area": 0.124,
+    "text": 0,
+    "status": false,
+    "where": [
+     "body > div.panel"
+    ]
+   },
+   {
+    "hue": 340,
+    "area": 0.03,
+    "text": 0,
+    "status": false,
+    "where": [
+     "body > div"
+    ]
+   },
+   {
+    "hue": 264,
+    "area": 0.003,
+    "text": 0,
+    "status": false,
+    "where": [
+     "body > a.btn"
+    ]
+   },
+   {
+    "hue": 306,
+    "area": 0.001,
+    "text": 0,
+    "status": false,
+    "where": [
+     "body > span.badge"
+    ]
+   }
+  ]
+ },
+ "spacing": [
+  [
+   13,
+   30
+  ],
+  [
+   24,
+   2
+  ],
+  [
+   10,
+   2
+  ],
+  [
+   9,
+   2
+  ],
+  [
+   11,
+   2
+  ],
+  [
+   19,
+   2
+  ],
+  [
+   5,
+   2
+  ],
+  [
+   3,
+   2
+  ],
+  [
+   7,
+   2
+  ],
+  [
+   22,
+   2
+  ]
+ ],
+ "icons": [
+  {
+   "mode": "stroke",
+   "size": 24,
+   "stroke": 1.5,
+   "count": 1,
+   "sample": "div.icons > button > svg"
+  },
+  {
+   "mode": "stroke",
+   "size": 24,
+   "stroke": 3,
+   "count": 1,
+   "sample": "div.icons > button > svg"
+  },
+  {
+   "mode": "fill",
+   "size": 20,
+   "stroke": null,
+   "count": 1,
+   "sample": "div.icons > button > svg"
+  },
+  {
+   "mode": "fill",
+   "size": 32,
+   "stroke": null,
+   "count": 1,
+   "sample": "div.icons > button > svg"
+  }
+ ],
+ "images": [
+  {
+   "treatment": "r-l shadow",
+   "count": 1,
+   "sample": "body > img.figure-a"
+  },
+  {
+   "treatment": "square filter:grayscale",
+   "count": 1,
+   "sample": "body > img.figure-b"
+  },
+  {
+   "treatment": "r-m border",
+   "count": 1,
+   "sample": "body > img.figure-c"
+  },
+  {
+   "treatment": "r-xl",
+   "count": 1,
+   "sample": "body > img.figure-d"
+  }
+ ],
+ "figures": [
+  {
+   "sel": "body > svg",
+   "fonts": [
+    "Comic Sans MS"
+   ],
+   "hues": [
+    50
+   ]
+  }
+ ],
+ "decorations": [
+  {
+   "sel": "body > div",
+   "w": 200,
+   "h": 200,
+   "kind": "aria-hidden"
+  }
+ ],
+ "limits": []
+}
